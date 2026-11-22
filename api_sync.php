@@ -1941,6 +1941,20 @@ try {
                 $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$unpaid, $sup_id]);
             }
 
+            // تسجيل كود دريم سوفت في جدول الفواتير المحذوفة لمنع ارتدادها بالمزامنة
+            $ds_code = (int)($p['dreamsoft_code'] ?? 0);
+            try {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS deleted_purchases (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    purchase_id INT,
+                    dreamsoft_code INT,
+                    deleted_at DATETIME
+                )");
+                if ($ds_code > 0) {
+                    $pdo->prepare("INSERT INTO deleted_purchases (purchase_id, dreamsoft_code, deleted_at) VALUES (?, ?, NOW())")->execute([$pid, $ds_code]);
+                }
+            } catch (Exception $e) {}
+
             // حذف الأصناف والفاتورة
             $pdo->prepare("DELETE FROM purchase_items WHERE purchase_id = ?")->execute([$pid]);
             $pdo->prepare("DELETE FROM purchases WHERE id = ?")->execute([$pid]);
@@ -2286,7 +2300,7 @@ try {
             $actual_name = $sup['name'];
 
             // 1. فواتير التوريد من جدول purchases
-            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, (total_amount - paid_amount) as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
+            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, GREATEST(0.0, (total_amount - paid_amount)) as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
             $purch_params = [$actual_id, $actual_code, $actual_name];
             if (!empty($from_date)) {
                 $purch_sql .= " AND (date >= ? OR created_at >= ?)";
@@ -2328,7 +2342,7 @@ try {
             foreach ($purch_rows as $pr) {
                 $tot = (float)$pr['total_amount'];
                 $paid = (float)$pr['paid_amount'];
-                $rem = (float)$pr['remaining'];
+                $rem = max(0.0, (float)$pr['remaining']);
                 $total_purchases += $tot;
 
                 $transactions[] = [

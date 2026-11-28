@@ -1669,10 +1669,29 @@ try {
                 }
 
                 if ($existing_prod_id) {
+                    // قراءة السعر الحالي قبل التحديث لمزامنة تغييرات سعر البيع إلى دريم سوفت
+                    $prev_price = 0.0;
+                    $prev_loc = $p_loc;
+                    try {
+                        $prev_st = $pdo->prepare("SELECT price, local_code FROM products WHERE id = ? LIMIT 1");
+                        $prev_st->execute([$existing_prod_id]);
+                        $prev_r = $prev_st->fetch(PDO::FETCH_ASSOC);
+                        if ($prev_r) {
+                            $prev_price = (float)($prev_r['price'] ?? 0);
+                            if (empty($prev_loc)) $prev_loc = trim((string)($prev_r['local_code'] ?? ''));
+                        }
+                    } catch (Exception $e) {}
+
                     // تحديث المخزون + سعر التكلفة وسعر البيع إذا كان أكبر من 0
                     if ($p_price > 0) {
                         $upd = $pdo->prepare("UPDATE products SET stock = stock + ?, cost = ?, price = ?, is_pos_visible = 1 WHERE id = ?");
                         $upd->execute([$p_qty, $p_cost, $p_price, $existing_prod_id]);
+                        if (abs($p_price - $prev_price) >= 0.01) {
+                            try {
+                                $qStmt = $pdo->prepare("INSERT INTO price_changes_queue (product_id, local_code, new_price, synced_to_dreamsoft) VALUES (?, ?, ?, 0)");
+                                $qStmt->execute([$existing_prod_id, $prev_loc, $p_price]);
+                            } catch (Exception $e) {}
+                        }
                     } else {
                         $upd = $pdo->prepare("UPDATE products SET stock = stock + ?, cost = ?, is_pos_visible = 1 WHERE id = ?");
                         $upd->execute([$p_qty, $p_cost, $existing_prod_id]);
@@ -3571,6 +3590,38 @@ try {
                 $upd->execute([$name, $category, $sub_category, $price, $final_old_price, $cost, $stock, $barcode, $barcode2, $barcode3, $all_barcodes, $local_code, $final_desc, $final_img, $is_weight_based, $unit_type, $has_pack, $pack_name, $pack_barcode, $pack_price, $pack_qty, $existing_id]);
                 $final_id = $existing_id;
                 $action_done = 'updated';
+
+                // إضافة تعديل السعر/التكلفة/الاسم/الباركود إلى طابور المزامنة لدريم سوفت
+                $price_changed = ($price > 0 && abs($price - (float)($old_prod_row['price'] ?? 0)) >= 0.01);
+                $cost_changed = ($cost > 0 && abs($cost - (float)($old_prod_row['cost'] ?? 0)) >= 0.01);
+                $name_changed = ($name !== '' && $name !== trim((string)($old_prod_row['name'] ?? '')));
+                $bc_changed = ($barcode !== '' && $barcode !== trim((string)($old_prod_row['barcode'] ?? '')));
+                if (empty($data['skip_dreamsoft_queue']) && ($price_changed || $cost_changed || $name_changed || $bc_changed)) {
+                    try {
+                        $pdo->exec("CREATE TABLE IF NOT EXISTS price_changes_queue (
+                            id INT AUTO_INCREMENT PRIMARY KEY,
+                            product_id INT NOT NULL,
+                            local_code VARCHAR(50) DEFAULT '',
+                            new_price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                            new_name VARCHAR(255) DEFAULT NULL,
+                            new_cost DECIMAL(10,2) DEFAULT NULL,
+                            new_barcode VARCHAR(100) DEFAULT NULL,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            synced_to_dreamsoft TINYINT(1) DEFAULT 0,
+                            INDEX idx_synced (synced_to_dreamsoft)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                        $q_loc = $local_code !== '' ? $local_code : trim((string)($old_prod_row['local_code'] ?? ''));
+                        $qStmt = $pdo->prepare("INSERT INTO price_changes_queue (product_id, local_code, new_price, new_name, new_cost, new_barcode, synced_to_dreamsoft) VALUES (?, ?, ?, ?, ?, ?, 0)");
+                        $qStmt->execute([
+                            $final_id,
+                            $q_loc,
+                            $price_changed ? $price : 0.0,
+                            $name_changed ? $name : null,
+                            $cost_changed ? $cost : null,
+                            $bc_changed ? $barcode : null
+                        ]);
+                    } catch (Exception $e) {}
+                }
 
                 $old_stock_val = (float)($old_prod_row['stock'] ?? 0);
                 if ($old_prod_row && abs($stock - $old_stock_val) >= 0.0005 && ($track_adjustment || $adjustment_reason !== '')) {

@@ -4263,11 +4263,17 @@ try {
                 exit;
             }
 
-            if ($cust_id > 0 || $cust_code > 0) {
-                $upd = $pdo->prepare("UPDATE customers SET balance = balance + ?, remind = GREATEST(0, remind - ?), total_spent = total_spent + ? WHERE id = ? OR code = ?");
-                $upd->execute([$amount, $amount, $amount, $cust_id, $cust_code]);
+            if ($cust_id > 0) {
+                $upd = $pdo->prepare("UPDATE customers SET balance = balance + ?, remind = GREATEST(0, remind - ?), total_spent = total_spent + ? WHERE id = ?");
+                $upd->execute([$amount, $amount, $amount, $cust_id]);
                 if (empty($cust_name)) {
-                    $cust_name = $pdo->query("SELECT name FROM customers WHERE id = {$cust_id} OR code = {$cust_code}")->fetchColumn() ?: "عميل #{$cust_id}";
+                    $cust_name = $pdo->query("SELECT name FROM customers WHERE id = {$cust_id}")->fetchColumn() ?: "عميل #{$cust_id}";
+                }
+            } elseif ($cust_code > 0) {
+                $upd = $pdo->prepare("UPDATE customers SET balance = balance + ?, remind = GREATEST(0, remind - ?), total_spent = total_spent + ? WHERE code = ? OR client_code = ?");
+                $upd->execute([$amount, $amount, $amount, $cust_code, $cust_code]);
+                if (empty($cust_name)) {
+                    $cust_name = $pdo->query("SELECT name FROM customers WHERE code = {$cust_code} OR client_code = {$cust_code}")->fetchColumn() ?: "عميل #{$cust_code}";
                 }
             } elseif (!empty($cust_name)) {
                 $upd = $pdo->prepare("UPDATE customers SET balance = balance + ?, remind = GREATEST(0, remind - ?), total_spent = total_spent + ? WHERE name = ?");
@@ -4303,11 +4309,17 @@ try {
                 exit;
             }
 
-            if ($cust_id > 0 || $cust_code > 0) {
-                $upd = $pdo->prepare("UPDATE customers SET balance = balance - ?, remind = IF((balance - ?) < 0, ABS(balance - ?), 0.00) WHERE id = ? OR code = ?");
-                $upd->execute([$amount, $amount, $amount, $cust_id, $cust_code]);
+            if ($cust_id > 0) {
+                $upd = $pdo->prepare("UPDATE customers SET balance = balance - ?, remind = IF((balance - ?) < 0, ABS(balance - ?), 0.00) WHERE id = ?");
+                $upd->execute([$amount, $amount, $amount, $cust_id]);
                 if (empty($cust_name)) {
-                    $cust_name = $pdo->query("SELECT name FROM customers WHERE id = {$cust_id} OR code = {$cust_code}")->fetchColumn() ?: "عميل #{$cust_id}";
+                    $cust_name = $pdo->query("SELECT name FROM customers WHERE id = {$cust_id}")->fetchColumn() ?: "عميل #{$cust_id}";
+                }
+            } elseif ($cust_code > 0) {
+                $upd = $pdo->prepare("UPDATE customers SET balance = balance - ?, remind = IF((balance - ?) < 0, ABS(balance - ?), 0.00) WHERE code = ? OR client_code = ?");
+                $upd->execute([$amount, $amount, $amount, $cust_code, $cust_code]);
+                if (empty($cust_name)) {
+                    $cust_name = $pdo->query("SELECT name FROM customers WHERE code = {$cust_code} OR client_code = {$cust_code}")->fetchColumn() ?: "عميل #{$cust_code}";
                 }
             }
 

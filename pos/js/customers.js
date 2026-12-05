@@ -459,7 +459,7 @@ class CustomersController {
     const amountInp = document.getElementById('cust-voucher-amount');
     if (!select || !amountInp) return;
     const custId = parseInt(select.value, 10);
-    const cust = this.customers.find(c => c.id === custId || c.code === custId);
+    const cust = this.customers.find(c => Number(c.id) === custId) || this.customers.find(c => Number(c.code) === custId);
     if (cust && cust.balance < 0) {
       amountInp.value = Math.abs(cust.balance).toFixed(2);
       amountInp.focus();
@@ -473,7 +473,7 @@ class CustomersController {
     const noteInp = document.getElementById('cust-voucher-note');
 
     const custId = select ? parseInt(select.value, 10) : 0;
-    const cust = this.customers.find(c => c.id === custId || c.code === custId);
+    const cust = this.customers.find(c => Number(c.id) === custId) || this.customers.find(c => Number(c.code) === custId);
     const amount = parseFloat(amountInp?.value || 0);
     const method = methodSelect?.value || 'كاش من الدرج';
     const note = noteInp?.value.trim() || '';

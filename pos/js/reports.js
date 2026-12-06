@@ -43,8 +43,8 @@ class ReportsController {
   }
 
   init() {
-    // Set default dates in custom date filter inputs to today
-    const todayStr = new Date().toISOString().split('T')[0];
+    // Set default dates in custom date filter inputs to today (Cairo local date)
+    const todayStr = window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().split('T')[0];
     const fromInput = document.getElementById('rep-filter-from-date');
     const toInput = document.getElementById('rep-filter-to-date');
     if (fromInput && !fromInput.value) fromInput.value = todayStr;

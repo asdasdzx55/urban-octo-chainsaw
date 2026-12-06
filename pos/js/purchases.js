@@ -16,6 +16,7 @@ class PurchasesController {
     this.selectedSupplierId = null;
     this.paymentMethod = 'نقدي'; // 'نقدي', 'آجل', 'انستا باي', 'فودافون كاش'
     this.paidAmount = 0;
+    this.discountAmount = 0;
     this.items = []; // Array of items in current purchase invoice
     this.activeCategory = 'all';
     this.loadFromStorage();
@@ -41,14 +42,20 @@ class PurchasesController {
     this.renderCatalogGrid();
     this.renderCart();
     this.setMobileTab(this.mobileTab || 'catalog');
+    const mobPaidEl = document.getElementById('purch-paid-amount');
+    if (mobPaidEl && !mobPaidEl.dataset.boundSync) {
+      mobPaidEl.dataset.boundSync = '1';
+      mobPaidEl.addEventListener('input', (e) => this.onMobilePaidInput(e.target.value));
+    }
     this.isInitialized = true;
   }
 
   generateInvoiceNumber() {
     const rand = Math.floor(1000 + Math.random() * 9000);
-    const dateStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+    const localDate = window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10);
+    const dateStr = localDate.slice(2, 10).replace(/-/g, '');
     this.invoiceNumber = 'PUR-' + dateStr + '-' + rand;
-    this.invoiceDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    this.invoiceDate = window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ');
     
     const badge = document.getElementById('purch-auto-invoice-badge');
     if (badge) {
@@ -312,10 +319,14 @@ class PurchasesController {
 
   /* ==================== PAYMENT METHODS ==================== */
   setPaymentMethod(pm) {
+    const wasCredit = (this.paymentMethod === 'آجل');
     this.paymentMethod = pm;
     const paidBox = document.getElementById('purch-credit-paid-box');
     const paidInput = document.getElementById('purch-paid-amount');
+    const dsPaidInput = document.getElementById('ds-purch-paid-input');
     const total = this.calcTotalAmount();
+    const disc = parseFloat(this.discountAmount || 0) || 0;
+    const netTotal = Math.max(0, total - disc);
 
     document.querySelectorAll('.purch-pm-btn').forEach(btn => {
       if (btn.getAttribute('data-pm') === pm) {
@@ -327,11 +338,18 @@ class PurchasesController {
 
     if (pm === 'آجل') {
       paidBox?.classList.remove('hidden');
-      if (paidInput && !paidInput.value) paidInput.value = '0.00';
+      if (!wasCredit || !paidInput?.value) {
+        this.paidAmount = 0;
+        if (paidInput) paidInput.value = '0.00';
+        if (dsPaidInput) dsPaidInput.value = '0.00';
+      }
     } else {
       paidBox?.classList.add('hidden');
-      if (paidInput) paidInput.value = total.toFixed(2);
+      this.paidAmount = netTotal;
+      if (paidInput) paidInput.value = netTotal.toFixed(2);
+      if (dsPaidInput) dsPaidInput.value = netTotal.toFixed(2);
     }
+    this.updateTotalsDisplay();
   }
 
   /* ==================== CATALOG & SEARCH ==================== */
@@ -787,6 +805,14 @@ class PurchasesController {
 
   clearPurchaseCart() {
     this.items = [];
+    this.discountAmount = 0;
+    this.paidAmount = 0;
+    const dsDisc = document.getElementById('ds-purch-discount-input');
+    const dsPaid = document.getElementById('ds-purch-paid-input');
+    const mobPaid = document.getElementById('purch-paid-amount');
+    if (dsDisc) dsDisc.value = '';
+    if (dsPaid) dsPaid.value = '';
+    if (mobPaid) mobPaid.value = this.paymentMethod === 'آجل' ? '0.00' : '';
     try { localStorage.removeItem('pos_purchases_cart'); } catch(e) {}
     this.generateInvoiceNumber();
     this.renderCart();
@@ -825,21 +851,29 @@ class PurchasesController {
       floatingBar?.classList.add('hidden');
     }
 
-    if (this.paymentMethod !== 'آجل' && paidInput) {
-      paidInput.value = total.toFixed(2);
-    }
-
     // Update DreamSoft Purchases Replica Displays
     const dsLedTotal = document.getElementById('ds-purch-led-total');
     const dsSummarySubtotal = document.getElementById('ds-purch-summary-subtotal');
     const dsItemsCount = document.getElementById('ds-purch-items-count');
     const dsQtyCount = document.getElementById('ds-purch-qty-count');
     const dsPaidInput = document.getElementById('ds-purch-paid-input');
+    const dsDiscInput = document.getElementById('ds-purch-discount-input');
     const dsRemind = document.getElementById('ds-purch-led-remind');
     const dsInvoiceNum = document.getElementById('ds-purch-invoice-num');
     const dsInvoiceDate = document.getElementById('ds-purch-invoice-date');
 
-    if (dsLedTotal) dsLedTotal.textContent = total.toFixed(3);
+    const discVal = Math.max(0, parseFloat(dsDiscInput ? (dsDiscInput.value || this.discountAmount || 0) : (this.discountAmount || 0)) || 0);
+    this.discountAmount = discVal;
+    const netTotal = Math.max(0, total - discVal);
+    const isCredit = (this.paymentMethod === 'آجل');
+
+    if (!isCredit) {
+      this.paidAmount = netTotal;
+      if (paidInput) paidInput.value = netTotal.toFixed(2);
+      if (dsPaidInput) dsPaidInput.value = netTotal.toFixed(2);
+    }
+
+    if (dsLedTotal) dsLedTotal.textContent = netTotal.toFixed(3);
     if (dsSummarySubtotal) dsSummarySubtotal.value = total.toFixed(3);
     if (dsItemsCount) dsItemsCount.textContent = count;
     if (dsQtyCount) dsQtyCount.textContent = qty;
@@ -849,14 +883,8 @@ class PurchasesController {
       dsInvoiceDate.value = now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     }
 
-    if (this.paymentMethod === 'كاش' && dsPaidInput) {
-      dsPaidInput.value = total.toFixed(2);
-      this.paidAmount = total;
-    }
-
-    const paidVal = dsPaidInput ? parseFloat(dsPaidInput.value || 0) : (parseFloat(this.paidAmount) || 0);
-    const discVal = parseFloat(this.discountAmount || 0);
-    const remain = Math.max(0, total - paidVal - discVal);
+    const paidVal = isCredit ? Math.max(0, parseFloat(this.paidAmount || 0) || 0) : netTotal;
+    const remain = Math.max(0, netTotal - paidVal);
     if (dsRemind) dsRemind.textContent = remain.toFixed(2);
   }
 
@@ -1033,8 +1061,17 @@ class PurchasesController {
     }
 
     const totalAmount = this.calcTotalAmount();
+    const dsDiscInput = document.getElementById('ds-purch-discount-input');
+    const discountAmount = Math.max(0, parseFloat(dsDiscInput?.value ?? this.discountAmount ?? 0) || 0);
+    const netAmount = Math.max(0, totalAmount - discountAmount);
     const paidInput = document.getElementById('purch-paid-amount');
-    const paidAmount = this.paymentMethod === 'آجل' ? parseFloat(paidInput?.value || 0) : totalAmount;
+    const dsPaidInput = document.getElementById('ds-purch-paid-input');
+    const isDesktopDs = !!(dsPaidInput && dsPaidInput.offsetParent !== null);
+    const rawCreditPaid = isDesktopDs
+      ? parseFloat(dsPaidInput?.value || this.paidAmount || 0)
+      : parseFloat(paidInput?.value || this.paidAmount || 0);
+    const paidAmount = this.paymentMethod === 'آجل' ? Math.max(0, rawCreditPaid || 0) : netAmount;
+    const nowDt = window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ');
 
     const payload = {
       supplier_id: supplierId,
@@ -1043,8 +1080,9 @@ class PurchasesController {
       invoice_number: this.invoiceNumber || ('PUR-' + Date.now()),
       payment_method: this.paymentMethod,
       total_amount: totalAmount,
+      discount: discountAmount,
       paid_amount: paidAmount,
-      date: this.invoiceDate || new Date().toISOString().slice(0, 19).replace('T', ' '),
+      date: this.invoiceDate || nowDt,
       items: this.items.map(i => ({
         barcode: (i.barcode || '').trim(),
         name: (i.name || '').trim(),
@@ -1455,12 +1493,25 @@ class PurchasesController {
   }
 
   onDsPaidInput(val) {
-    this.paidAmount = parseFloat(val || 0);
+    this.paidAmount = Math.max(0, parseFloat(val || 0) || 0);
+    const mobPaid = document.getElementById('purch-paid-amount');
+    if (mobPaid && document.activeElement !== mobPaid) {
+      mobPaid.value = val === '' ? '' : String(val);
+    }
+    this.updateTotalsDisplay();
+  }
+
+  onMobilePaidInput(val) {
+    this.paidAmount = Math.max(0, parseFloat(val || 0) || 0);
+    const dsPaid = document.getElementById('ds-purch-paid-input');
+    if (dsPaid && document.activeElement !== dsPaid) {
+      dsPaid.value = val === '' ? '' : String(val);
+    }
     this.updateTotalsDisplay();
   }
 
   onDsDiscountInput(val) {
-    this.discountAmount = parseFloat(val || 0);
+    this.discountAmount = Math.max(0, parseFloat(val || 0) || 0);
     this.updateTotalsDisplay();
   }
 

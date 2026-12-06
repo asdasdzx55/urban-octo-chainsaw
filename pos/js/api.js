@@ -3,6 +3,19 @@
  * Handles communication with https://syrianhouse.almagd555.com/api_sync.php
  */
 
+if (typeof window !== 'undefined') {
+  window.getLocalISODate = function (d = new Date()) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const pad = n => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  };
+  window.getLocalISODateTime = function (d = new Date()) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const pad = n => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+  };
+}
+
 class SyrianHomeAPI {
   constructor() {
     if (typeof window !== 'undefined' && window.location && window.location.origin) {

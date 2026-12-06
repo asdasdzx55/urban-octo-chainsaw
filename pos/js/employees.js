@@ -6,7 +6,7 @@ class EmployeesController {
   constructor() {
     this.employees = [];
     this.recentPayouts = [];
-    this.currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+    this.currentMonth = (window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)).slice(0, 7); // YYYY-MM
     this.searchQuery = '';
     this.statusFilter = 'active'; // all, active, inactive
     this.currentSubView = 'list'; // list, form, payout, ledger
@@ -18,7 +18,7 @@ class EmployeesController {
    * تهيئة متحكم العمال عند فتح الشاشة
    */
   init() {
-    this.currentMonth = new Date().toISOString().slice(0, 7);
+    this.currentMonth = (window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)).slice(0, 7);
     const monthInput = document.getElementById('emp-month-filter');
     if (monthInput && !monthInput.value) {
       monthInput.value = this.currentMonth;
@@ -370,7 +370,7 @@ class EmployeesController {
     setVal('emp-form-role', 'بائع أجبان وألبان');
     setVal('emp-form-salary-type', 'monthly');
     setVal('emp-form-base-salary', '5000');
-    setVal('emp-form-hire-date', new Date().toISOString().slice(0, 10));
+    setVal('emp-form-hire-date', window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10));
     setVal('emp-form-notes', '');
     
     const actEl = document.getElementById('emp-form-active');
@@ -402,7 +402,7 @@ class EmployeesController {
     setVal('emp-form-role', emp.role || 'عامل');
     setVal('emp-form-salary-type', emp.salary_type || 'monthly');
     setVal('emp-form-base-salary', emp.base_salary || 0);
-    setVal('emp-form-hire-date', emp.hire_date || new Date().toISOString().slice(0, 10));
+    setVal('emp-form-hire-date', emp.hire_date || (window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)));
     setVal('emp-form-notes', emp.notes || '');
 
     const actEl = document.getElementById('emp-form-active');
@@ -555,11 +555,12 @@ class EmployeesController {
     const typeEl = document.getElementById('emp-payout-type');
     if (typeEl) typeEl.value = payoutType;
 
+    const todayLoc = window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10);
     const dateEl = document.getElementById('emp-payout-date');
-    if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+    if (dateEl) dateEl.value = todayLoc;
 
     const monthEl = document.getElementById('emp-payout-month');
-    if (monthEl) monthEl.value = this.currentMonth || new Date().toISOString().slice(0, 7);
+    if (monthEl) monthEl.value = this.currentMonth || todayLoc.slice(0, 7);
 
     this.onPayoutEmployeeChange();
     this.onPayoutTypeChange();
@@ -654,7 +655,7 @@ class EmployeesController {
       type: document.getElementById('emp-payout-type')?.value || 'سلفة',
       amount: amount,
       payment_method: document.getElementById('emp-payout-method')?.value || 'كاش من الدرج',
-      date: document.getElementById('emp-payout-date')?.value || new Date().toISOString().slice(0, 10),
+      date: document.getElementById('emp-payout-date')?.value || (window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)),
       month_year: document.getElementById('emp-payout-month')?.value || this.currentMonth,
       notes: document.getElementById('emp-payout-notes')?.value.trim() || '',
       cashier_name: window.app?.currentUser?.name || 'كاشير المحل'

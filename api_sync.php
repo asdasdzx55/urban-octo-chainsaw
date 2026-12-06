@@ -6,6 +6,7 @@ if (!ob_start("ob_gzhandler")) ob_start();
  */
 require_once 'config.php';
 require_once __DIR__ . '/storefront_helpers.php';
+date_default_timezone_set('Africa/Cairo');
 
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
@@ -137,6 +138,59 @@ if (!function_exists('normalize_egypt_phone_variants')) {
             $variants[] = '20' . $digits;
         }
         return array_values(array_unique(array_filter($variants)));
+    }
+}
+
+if (!function_exists('ensure_dreamsoft_sync_queue_schema')) {
+    function ensure_dreamsoft_sync_queue_schema(PDO $pdo): void {
+        static $done = false;
+        if ($done) return;
+        try {
+            $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            if ($driver === 'sqlite') {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS dreamsoft_sync_queue (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    entity_type TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    record_id INTEGER NOT NULL,
+                    dreamsoft_code INTEGER NULL,
+                    payload TEXT NULL,
+                    status INTEGER DEFAULT 0,
+                    error_message TEXT NULL,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    processed_at TEXT NULL
+                );");
+            } else {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS dreamsoft_sync_queue (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    entity_type VARCHAR(32) NOT NULL,
+                    action VARCHAR(16) NOT NULL,
+                    record_id INT NOT NULL,
+                    dreamsoft_code INT NULL,
+                    payload LONGTEXT NULL,
+                    status TINYINT DEFAULT 0,
+                    error_message TEXT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    processed_at DATETIME NULL,
+                    INDEX idx_status (status),
+                    INDEX idx_entity (entity_type, record_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+            }
+            $done = true;
+        } catch (Exception $e) {}
+    }
+}
+
+if (!function_exists('enqueue_dreamsoft_mutation')) {
+    function enqueue_dreamsoft_mutation(PDO $pdo, string $entity_type, string $action, int $record_id, $dreamsoft_code = null, array $payload = []): void {
+        ensure_dreamsoft_sync_queue_schema($pdo);
+        $ds_val = ($dreamsoft_code !== null && (int)$dreamsoft_code > 0) ? (int)$dreamsoft_code : null;
+        $json = !empty($payload) ? json_encode($payload, JSON_UNESCAPED_UNICODE) : null;
+        $now_dt = date('Y-m-d H:i:s');
+        try {
+            $stmt = $pdo->prepare("INSERT INTO dreamsoft_sync_queue (entity_type, action, record_id, dreamsoft_code, payload, status, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)");
+            $stmt->execute([$entity_type, $action, $record_id, $ds_val, $json, $now_dt]);
+        } catch (Exception $e) {}
     }
 }
 
@@ -1571,10 +1625,11 @@ try {
             $invoice_number = trim($data['invoice_number'] ?? ('INV-' . time()));
             $payment_method = trim($data['payment_method'] ?? 'نقدي');
             $total_amount = (float)($data['total_amount'] ?? 0);
-            $discount = (float)($data['discount'] ?? 0);
-            $paid_amount = isset($data['paid_amount']) ? (float)$data['paid_amount'] : ($payment_method === 'آجل' ? 0 : $total_amount);
+            $discount = max(0.0, (float)($data['discount'] ?? 0));
+            $net_expected = max(0.0, $total_amount - $discount);
+            $paid_amount = isset($data['paid_amount']) ? (float)$data['paid_amount'] : ($payment_method === 'آجل' ? 0.0 : $net_expected);
             $date = $data['date'] ?? date('Y-m-d H:i:s');
-            $status = trim($data['status'] ?? 'مكتملة');
+            $status = trim($data['status'] ?? '');
             $source = trim($data['source'] ?? 'web_pos');
             $items = $data['items'] ?? [];
 
@@ -1603,17 +1658,21 @@ try {
                 } catch (Exception $e) {}
             }
 
-            // إذا لم يتم تحديد المجموع الإجمالي، حسابه من العناصر
+            // إذا لم يتم تحديد المجموع الإجمالي، حسابه من العناصر (total_amount يُحفظ قبل الخصم)
             if ($total_amount <= 0) {
                 foreach ($items as $it) {
                     $q = (float)($it['qty'] ?? 1);
                     $c = (float)($it['cost_price'] ?? $it['cost'] ?? 0);
                     $total_amount += ($q * $c);
                 }
-                $total_amount = max(0, $total_amount - $discount);
-                if (!isset($data['paid_amount']) && $payment_method !== 'آجل') {
-                    $paid_amount = $total_amount;
-                }
+            }
+            $net_amount = max(0.0, $total_amount - $discount);
+            if (!isset($data['paid_amount']) && $payment_method !== 'آجل') {
+                $paid_amount = $net_amount;
+            }
+            $rem_calc = max(0.0, $net_amount - $paid_amount);
+            if ($status === '' || ($payment_method === 'آجل' && $rem_calc > 0.01 && $status === 'مكتملة')) {
+                $status = ($rem_calc <= 0.01) ? 'مكتملة' : 'آجل';
             }
 
             // حفظ رأس فاتورة المشتريات
@@ -1726,8 +1785,8 @@ try {
             }
 
             // إذا كانت الفاتورة آجلة، تحديث رصيد المورد
-            $remaining = $total_amount - $paid_amount;
-            if ($remaining > 0 && $supplier_id > 0) {
+            $remaining = max(0.0, $total_amount - $discount - $paid_amount);
+            if ($remaining > 0.001 && $supplier_id > 0) {
                 try {
                     $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$remaining, $supplier_id]);
                 } catch (Exception $e) {}
@@ -1827,22 +1886,32 @@ try {
                 break;
             }
 
+            $is_ds_src = (($old_p['source'] ?? '') === 'dreamsoft');
             $old_tot = (float)$old_p['total_amount'];
             $old_paid = (float)$old_p['paid_amount'];
             $old_disc = (float)$old_p['discount'];
             $old_sup_id = (int)$old_p['supplier_id'];
-            $old_unpaid = max(0.0, $old_tot - $old_paid - $old_disc);
+            $old_net = $is_ds_src ? $old_tot : max(0.0, $old_tot - $old_disc);
+            $old_unpaid = max(0.0, $old_net - $old_paid);
 
             $new_inv_num = trim($data['invoice_number'] ?? $old_p['invoice_number']);
             $new_sup_id = isset($data['supplier_id']) ? (int)$data['supplier_id'] : $old_sup_id;
             $new_sup_name = trim($data['supplier_name'] ?? $old_p['supplier_name']);
             $new_pm = trim($data['payment_method'] ?? $old_p['payment_method']);
             $new_tot = isset($data['total_amount']) ? (float)$data['total_amount'] : $old_tot;
-            $new_paid = isset($data['paid_amount']) ? (float)$data['paid_amount'] : ($new_pm === 'آجل' ? 0.0 : $new_tot);
             $new_disc = isset($data['discount']) ? (float)$data['discount'] : $old_disc;
+            $new_net = $is_ds_src ? max(0.0, $new_tot - ($new_disc - $old_disc)) : max(0.0, $new_tot - $new_disc);
+            $new_paid = isset($data['paid_amount']) ? (float)$data['paid_amount'] : ($new_pm === 'آجل' ? 0.0 : $new_net);
             $new_date = !empty($data['date']) ? $data['date'] : $old_p['date'];
-            $new_unpaid = max(0.0, $new_tot - $new_paid - $new_disc);
+            $new_unpaid = max(0.0, $new_net - $new_paid);
             $new_status = ($new_unpaid <= 0) ? 'مكتملة' : 'آجل';
+
+            $old_items_snapshot = [];
+            try {
+                $oi_st = $pdo->prepare("SELECT pi.product_id, pi.barcode, pi.name, pi.qty, pi.cost_price, pi.selling_price, pr.local_code FROM purchase_items pi LEFT JOIN products pr ON pi.product_id = pr.id WHERE pi.purchase_id = ?");
+                $oi_st->execute([$pid]);
+                $old_items_snapshot = $oi_st->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Exception $e) {}
 
             // إذا تغير المورد أو اسمه، تأكد من وجوده
             if ($new_sup_id > 0 && empty($new_sup_name)) {
@@ -1919,6 +1988,36 @@ try {
                 }
             }
 
+            // جلب كود المورد وإرسال التعديل لطابور مزامنة دريم سوفت
+            $new_sup_code = 0;
+            $old_sup_code = 0;
+            try {
+                if ($new_sup_id > 0) {
+                    $new_sup_code = (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$new_sup_id}")->fetchColumn() ?: 0);
+                }
+                if ($old_sup_id > 0) {
+                    $old_sup_code = ($old_sup_id === $new_sup_id) ? $new_sup_code : (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$old_sup_id}")->fetchColumn() ?: 0);
+                }
+            } catch (Exception $e) {}
+            enqueue_dreamsoft_mutation($pdo, 'purchase', 'edit', $pid, $old_p['dreamsoft_code'] ?? null, [
+                'source' => $old_p['source'] ?? 'web_pos',
+                'invoice_number' => $new_inv_num,
+                'old_invoice_number' => $old_p['invoice_number'],
+                'supplier_id' => $new_sup_id,
+                'supplier_code' => $new_sup_code,
+                'old_supplier_id' => $old_sup_id,
+                'old_supplier_code' => $old_sup_code,
+                'supplier_name' => $new_sup_name,
+                'payment_method' => $new_pm,
+                'total_amount' => $is_ds_src ? ($new_net + $new_disc) : $new_tot,
+                'net_amount' => $new_net,
+                'paid_amount' => $new_paid,
+                'discount' => $new_disc,
+                'date' => $new_date,
+                'old_items' => (!empty($data['items']) && is_array($data['items'])) ? $old_items_snapshot : null,
+                'new_items' => (!empty($data['items']) && is_array($data['items'])) ? $data['items'] : null,
+            ]);
+
             // جلب الرصيد المحدث للمورد
             $current_bal = 0.0;
             if ($new_sup_id > 0) {
@@ -1954,11 +2053,32 @@ try {
                 break;
             }
 
-            $unpaid = max(0.0, (float)$p['total_amount'] - (float)$p['paid_amount'] - (float)$p['discount']);
+            $is_ds_del = (($p['source'] ?? '') === 'dreamsoft');
+            $disc_del = $is_ds_del ? 0.0 : (float)$p['discount'];
+            $unpaid = max(0.0, (float)$p['total_amount'] - (float)$p['paid_amount'] - $disc_del);
             $sup_id = (int)$p['supplier_id'];
             if ($sup_id > 0 && $unpaid > 0) {
                 $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$unpaid, $sup_id]);
             }
+
+            // جلب الأصناف قبل الحذف لعكس الكميات في المخزون وفي دريم سوفت
+            $del_items = [];
+            $sup_code_del = 0;
+            try {
+                $di_st = $pdo->prepare("SELECT pi.product_id, pi.barcode, pi.name, pi.qty, pr.local_code FROM purchase_items pi LEFT JOIN products pr ON pi.product_id = pr.id WHERE pi.purchase_id = ?");
+                $di_st->execute([$pid]);
+                $del_items = $di_st->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($del_items as $di) {
+                    $dpid = (int)($di['product_id'] ?? 0);
+                    $dqty = (float)($di['qty'] ?? 0);
+                    if ($dpid > 0 && $dqty > 0) {
+                        $pdo->prepare("UPDATE products SET stock = GREATEST(0, stock - ?) WHERE id = ?")->execute([$dqty, $dpid]);
+                    }
+                }
+                if ($sup_id > 0) {
+                    $sup_code_del = (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0);
+                }
+            } catch (Exception $e) {}
 
             // تسجيل كود دريم سوفت في جدول الفواتير المحذوفة لمنع ارتدادها بالمزامنة
             $ds_code = (int)($p['dreamsoft_code'] ?? 0);
@@ -1973,6 +2093,13 @@ try {
                     $pdo->prepare("INSERT INTO deleted_purchases (purchase_id, dreamsoft_code, deleted_at) VALUES (?, ?, NOW())")->execute([$pid, $ds_code]);
                 }
             } catch (Exception $e) {}
+
+            enqueue_dreamsoft_mutation($pdo, 'purchase', 'delete', $pid, $ds_code ?: null, [
+                'invoice_number' => $p['invoice_number'],
+                'supplier_id' => $sup_id,
+                'supplier_code' => $sup_code_del,
+                'items' => $del_items,
+            ]);
 
             // حذف الأصناف والفاتورة
             $pdo->prepare("DELETE FROM purchase_items WHERE purchase_id = ?")->execute([$pid]);
@@ -2055,15 +2182,26 @@ try {
             }
 
             $old_amount = (float)$old_exp['amount'];
-            $sup_id = (int)($data['supplier_id'] ?? $old_exp['supplier_id']);
+            $old_sup_id = (int)$old_exp['supplier_id'];
+            $sup_id = (int)($data['supplier_id'] ?? $old_sup_id);
 
-            // حساب الفرق: السداد يقلل رصيد المورد. إذا زاد السداد، ينقص الرصيد أكثر
-            $diff = $new_amount - $old_amount;
-            if ($sup_id > 0 && abs($diff) > 0.001) {
-                $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$diff, $sup_id]);
+            // حساب الفرق: السداد يقلل رصيد المورد. معالجة تغيير المورد أو المبلغ بدقة
+            if ($old_sup_id === $sup_id && $sup_id > 0) {
+                $diff = $new_amount - $old_amount;
+                if (abs($diff) > 0.001) {
+                    $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$diff, $sup_id]);
+                }
+            } else {
+                if ($old_sup_id > 0 && $old_amount > 0) {
+                    $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$old_amount, $old_sup_id]);
+                }
+                if ($sup_id > 0 && $new_amount > 0) {
+                    $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$new_amount, $sup_id]);
+                }
             }
 
-            $sup_name = $pdo->query("SELECT name FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: '';
+            $sup_name = $sup_id > 0 ? ($pdo->query("SELECT name FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: '') : '';
+            $sup_code_pay = $sup_id > 0 ? (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0) : 0;
             $final_note = !empty($new_note) ? $new_note : $old_exp['note'];
             if (!empty($sup_name) && strpos($final_note, '[سداد مورد:') === false) {
                 $final_note = "[سداد مورد: {$sup_name}] " . $final_note;
@@ -2077,6 +2215,16 @@ try {
                 date = COALESCE(?, date)
                 WHERE id = ?");
             $upd->execute([$new_amount, $new_pm, $final_note, $sup_id ?: null, $new_date, $exp_id]);
+
+            enqueue_dreamsoft_mutation($pdo, 'supplier_payment', 'edit', $exp_id, $old_exp['dreamsoft_code'] ?? null, [
+                'supplier_id' => $sup_id,
+                'supplier_code' => $sup_code_pay,
+                'supplier_name' => $sup_name,
+                'amount' => $new_amount,
+                'payment_method' => $new_pm,
+                'note' => $final_note,
+                'date' => $new_date ?: $old_exp['date'],
+            ]);
 
             $new_bal = $sup_id > 0 ? (float)($pdo->query("SELECT balance FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0.0) : 0.0;
 
@@ -2110,10 +2258,19 @@ try {
 
             $amount = (float)$exp['amount'];
             $sup_id = (int)$exp['supplier_id'];
+            $sup_code_pay = $sup_id > 0 ? (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0) : 0;
             if ($sup_id > 0 && $amount > 0) {
                 // إلغاء السداد يرد الرصيد (يزيد الدين)
                 $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$amount, $sup_id]);
             }
+
+            enqueue_dreamsoft_mutation($pdo, 'supplier_payment', 'delete', $exp_id, $exp['dreamsoft_code'] ?? null, [
+                'supplier_id' => $sup_id,
+                'supplier_code' => $sup_code_pay,
+                'amount' => $amount,
+                'date' => $exp['date'],
+                'note' => $exp['note'],
+            ]);
 
             $pdo->prepare("DELETE FROM expenses WHERE id = ?")->execute([$exp_id]);
 
@@ -2145,20 +2302,56 @@ try {
             }
 
             $old_amount = (float)$old_rec['amount'];
-            $sup_id = (int)$old_rec['supplier_id'];
-            $diff = $new_amount - $old_amount;
-            if ($sup_id > 0 && abs($diff) > 0.001) {
-                // سند القبض من المورد يزيد رصيد المورد (دينه)
-                $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$diff, $sup_id]);
+            $old_sup_id = (int)$old_rec['supplier_id'];
+            $sup_id = (int)($data['supplier_id'] ?? $old_sup_id);
+            if ($old_sup_id === $sup_id && $sup_id > 0) {
+                $diff = $new_amount - $old_amount;
+                if (abs($diff) > 0.001) {
+                    // سند القبض من المورد يزيد رصيد المورد (دينه)
+                    $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$diff, $sup_id]);
+                }
+            } else {
+                if ($old_sup_id > 0 && $old_amount > 0) {
+                    $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$old_amount, $old_sup_id]);
+                }
+                if ($sup_id > 0 && $new_amount > 0) {
+                    $pdo->prepare("UPDATE suppliers SET balance = balance + ? WHERE id = ?")->execute([$new_amount, $sup_id]);
+                }
             }
 
+            $sup_code_rec = (int)($old_rec['supplier_code'] ?? 0);
+            $sup_name_rec = $old_rec['supplier_name'] ?? '';
+            if ($sup_id > 0) {
+                try {
+                    $srow = $pdo->query("SELECT name, supplier_code FROM suppliers WHERE id = {$sup_id}")->fetch(PDO::FETCH_ASSOC);
+                    if ($srow) {
+                        $sup_name_rec = $srow['name'] ?: $sup_name_rec;
+                        if (!empty($srow['supplier_code'])) $sup_code_rec = (int)$srow['supplier_code'];
+                    }
+                } catch (Exception $e) {}
+            }
+
+            $final_rec_note = $new_note ?: $old_rec['note'];
             $upd = $pdo->prepare("UPDATE supplier_receipts SET 
+                supplier_id = ?,
+                supplier_code = COALESCE(NULLIF(?, 0), supplier_code),
+                supplier_name = COALESCE(NULLIF(?, ''), supplier_name),
                 amount = ?, 
                 payment_method = ?, 
                 note = ?, 
                 date = COALESCE(?, date)
                 WHERE id = ?");
-            $upd->execute([$new_amount, $new_pm, $new_note ?: $old_rec['note'], $new_date, $rec_id]);
+            $upd->execute([$sup_id ?: null, $sup_code_rec, $sup_name_rec, $new_amount, $new_pm, $final_rec_note, $new_date, $rec_id]);
+
+            enqueue_dreamsoft_mutation($pdo, 'supplier_receipt', 'edit', $rec_id, $old_rec['dreamsoft_code'] ?? null, [
+                'supplier_id' => $sup_id,
+                'supplier_code' => $sup_code_rec,
+                'supplier_name' => $sup_name_rec,
+                'amount' => $new_amount,
+                'payment_method' => $new_pm,
+                'note' => $final_rec_note,
+                'date' => $new_date ?: $old_rec['date'],
+            ]);
 
             $new_bal = $sup_id > 0 ? (float)($pdo->query("SELECT balance FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0.0) : 0.0;
 
@@ -2192,9 +2385,21 @@ try {
 
             $amount = (float)$rec['amount'];
             $sup_id = (int)$rec['supplier_id'];
+            $sup_code_rec = (int)($rec['supplier_code'] ?? 0);
+            if ($sup_code_rec <= 0 && $sup_id > 0) {
+                $sup_code_rec = (int)($pdo->query("SELECT supplier_code FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: 0);
+            }
             if ($sup_id > 0 && $amount > 0) {
                 $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?")->execute([$amount, $sup_id]);
             }
+
+            enqueue_dreamsoft_mutation($pdo, 'supplier_receipt', 'delete', $rec_id, $rec['dreamsoft_code'] ?? null, [
+                'supplier_id' => $sup_id,
+                'supplier_code' => $sup_code_rec,
+                'amount' => $amount,
+                'date' => $rec['date'],
+                'note' => $rec['note'],
+            ]);
 
             $pdo->prepare("DELETE FROM supplier_receipts WHERE id = ?")->execute([$rec_id]);
 
@@ -2319,7 +2524,7 @@ try {
             $actual_name = $sup['name'];
 
             // 1. فواتير التوريد من جدول purchases
-            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, GREATEST(0.0, (total_amount - paid_amount)) as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
+            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, discount, source, CASE WHEN source = 'dreamsoft' THEN GREATEST(0.0, (total_amount - paid_amount)) ELSE GREATEST(0.0, (total_amount - COALESCE(discount, 0) - paid_amount)) END as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
             $purch_params = [$actual_id, $actual_code, $actual_name];
             if (!empty($from_date)) {
                 $purch_sql .= " AND (date >= ? OR created_at >= ?)";
@@ -3711,6 +3916,9 @@ try {
                     product_id INT NOT NULL,
                     local_code VARCHAR(50) DEFAULT '',
                     new_price DECIMAL(10,2) NOT NULL,
+                    new_name VARCHAR(255) DEFAULT NULL,
+                    new_cost DECIMAL(10,2) DEFAULT NULL,
+                    new_barcode VARCHAR(100) DEFAULT NULL,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     synced_to_dreamsoft TINYINT(1) DEFAULT 0,
                     INDEX idx_synced (synced_to_dreamsoft)
@@ -3978,6 +4186,225 @@ try {
             ], JSON_UNESCAPED_UNICODE);
             break;
 
+        case 'get_web_orders':
+            $req_status = trim($_GET['status'] ?? $json_payload['status'] ?? 'pending');
+            $limit = max(1, min(150, (int)($_GET['limit'] ?? 60)));
+
+            $status_groups = [
+                'pending' => ['pending', 'جديد', 'new', 'معلق'],
+                'processing' => ['processing', 'قيد التجهيز'],
+                'shipped' => ['shipped', 'قيد التوصيل', 'مع الطيار'],
+                'delivered' => ['delivered', 'تم التسليم', 'completed', 'مكتمل'],
+                'cancelled' => ['cancelled', 'canceled', 'ملغي'],
+            ];
+
+            $where_parts = ["(source IN ('web', 'online', 'storefront', 'website') OR order_type = 'online')"];
+            $params = [];
+            if ($req_status !== 'all' && $req_status !== '') {
+                $allowed = $status_groups[$req_status] ?? [$req_status];
+                $placeholders = implode(',', array_fill(0, count($allowed), '?'));
+                $where_parts[] = "status IN ({$placeholders})";
+                $params = array_merge($params, $allowed);
+            }
+
+            $sql = "SELECT * FROM orders WHERE " . implode(' AND ', $where_parts) . " ORDER BY id DESC LIMIT {$limit}";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $normalize_status = function ($raw) {
+                $s = trim((string)$raw);
+                if (in_array($s, ['pending', 'جديد', 'new', 'معلق'], true)) return 'pending';
+                if (in_array($s, ['processing', 'قيد التجهيز'], true)) return 'processing';
+                if (in_array($s, ['shipped', 'قيد التوصيل', 'مع الطيار'], true)) return 'shipped';
+                if (in_array($s, ['delivered', 'تم التسليم', 'completed', 'مكتمل'], true)) return 'delivered';
+                if (in_array($s, ['cancelled', 'canceled', 'ملغي'], true)) return 'cancelled';
+                return $s ?: 'pending';
+            };
+
+            $formatted = [];
+            foreach ($rows as $r) {
+                $items = parseOrderItemsForDisplay($r);
+                if (empty($items) && !empty($r['order_details'])) {
+                    foreach (array_filter(array_map('trim', preg_split('/[\r\n،]+/', (string)$r['order_details']))) as $line) {
+                        $items[] = ['name' => $line, 'qty' => 1, 'price' => 0];
+                    }
+                }
+                $formatted[] = [
+                    'id' => (int)$r['id'],
+                    'customer_name' => $r['customer_name'] ?: 'عميل المتجر',
+                    'customer_phone' => $r['customer_phone'] ?: '',
+                    'address' => $r['customer_address'] ?: '',
+                    'payment_method' => $r['payment_method'] ?: 'كاش',
+                    'instapay_ref' => $r['transaction_ref'] ?: '',
+                    'total' => (float)($r['total_price'] ?? 0),
+                    'total_price' => (float)($r['total_price'] ?? 0),
+                    'discount' => (float)($r['discount_amount'] ?? 0),
+                    'delivery_fee' => (float)($r['delivery_fee'] ?? $r['shipping_cost'] ?? 0),
+                    'delivery_person' => $r['delivery_person'] ?: '',
+                    'invoice_barcode' => $r['invoice_barcode'] ?: ('INV-' . $r['id']),
+                    'status' => $normalize_status($r['status'] ?? ''),
+                    'created_at' => $r['created_at'] ?? '',
+                    'items' => $items,
+                ];
+            }
+
+            echo json_encode([
+                'success' => true,
+                'count' => count($formatted),
+                'orders' => $formatted
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'process_return':
+            $data = !empty($json_payload) ? $json_payload : $_POST;
+            $order_id = (int)($data['order_id'] ?? $data['id'] ?? 0);
+            $reason = trim($data['reason'] ?? 'رغبة العميل');
+            $cashier = trim($data['cashier_name'] ?? 'كاشير المحل');
+            $req_items = $data['items'] ?? $data['return_items'] ?? $data['returned_items'] ?? [];
+            if (is_string($req_items)) {
+                $req_items = json_decode($req_items, true) ?: [];
+            }
+
+            if ($order_id <= 0 || !is_array($req_items) || empty($req_items)) {
+                echo json_encode(['success' => false, 'error' => 'بيانات المرتجع غير مكتملة'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+
+            try {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS sales_returns (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    order_id INT NOT NULL,
+                    invoice_barcode VARCHAR(100) DEFAULT NULL,
+                    reason TEXT NULL,
+                    total_refund DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                    cashier_name VARCHAR(100) DEFAULT NULL,
+                    items_json LONGTEXT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_order_id (order_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+            } catch (Exception $e) {}
+
+            $o_stmt = $pdo->prepare("SELECT * FROM orders WHERE id = ? LIMIT 1");
+            $o_stmt->execute([$order_id]);
+            $ord = $o_stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$ord) {
+                echo json_encode(['success' => false, 'error' => 'الفاتورة غير موجودة في النظام'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+
+            $order_items = json_decode((string)($ord['items_json'] ?? '[]'), true);
+            if (!is_array($order_items)) {
+                $order_items = [];
+            }
+
+            $processed_items = [];
+            $computed_refund = 0.0;
+
+            foreach ($req_items as $ri) {
+                $pid = (int)($ri['product_id'] ?? $ri['id'] ?? 0);
+                $ret_qty = (float)($ri['qty'] ?? $ri['quantity'] ?? 0);
+                if ($ret_qty <= 0) continue;
+
+                $matched_idx = null;
+                foreach ($order_items as $idx => $oi) {
+                    $oi_pid = (int)($oi['product_id'] ?? $oi['id'] ?? 0);
+                    if ($pid > 0 && $oi_pid === $pid) {
+                        $matched_idx = $idx;
+                        break;
+                    }
+                }
+
+                $unit_price = 0.0;
+                $item_bc = '';
+                $item_name = trim((string)($ri['name'] ?? ''));
+                if ($matched_idx !== null) {
+                    $orig_qty = (float)($order_items[$matched_idx]['qty'] ?? $order_items[$matched_idx]['quantity'] ?? 1);
+                    $already_ret = (float)($order_items[$matched_idx]['returned_qty'] ?? 0);
+                    $max_rem = max(0.0, $orig_qty - $already_ret);
+                    if ($ret_qty > $max_rem && $max_rem > 0) {
+                        $ret_qty = $max_rem;
+                    } elseif ($max_rem <= 0) {
+                        continue;
+                    }
+                    $order_items[$matched_idx]['returned_qty'] = round($already_ret + $ret_qty, 3);
+                    $unit_price = (float)($order_items[$matched_idx]['price'] ?? $order_items[$matched_idx]['unit_price'] ?? 0);
+                    $item_bc = trim((string)($order_items[$matched_idx]['barcode'] ?? ''));
+                    if ($item_name === '') $item_name = (string)($order_items[$matched_idx]['name'] ?? '');
+                }
+
+                $line_refund = isset($ri['refund_amount']) && (float)$ri['refund_amount'] > 0
+                    ? round((float)$ri['refund_amount'], 2)
+                    : round($ret_qty * $unit_price, 2);
+                $computed_refund += $line_refund;
+
+                $prod_row = null;
+                if ($pid > 0) {
+                    $p_st = $pdo->prepare("SELECT * FROM products WHERE id = ? LIMIT 1");
+                    $p_st->execute([$pid]);
+                    $prod_row = $p_st->fetch(PDO::FETCH_ASSOC);
+                }
+                if (!$prod_row && $item_bc !== '') {
+                    $p_st = $pdo->prepare("SELECT * FROM products WHERE barcode = ? OR local_code = ? LIMIT 1");
+                    $p_st->execute([$item_bc, $item_bc]);
+                    $prod_row = $p_st->fetch(PDO::FETCH_ASSOC);
+                }
+                if (!$prod_row && $item_name !== '') {
+                    $p_st = $pdo->prepare("SELECT * FROM products WHERE name = ? LIMIT 1");
+                    $p_st->execute([$item_name]);
+                    $prod_row = $p_st->fetch(PDO::FETCH_ASSOC);
+                }
+
+                if ($prod_row) {
+                    $cur_stock = (float)($prod_row['stock'] ?? 0);
+                    applyInventoryAdjustment($pdo, $prod_row, $cur_stock + $ret_qty, [
+                        'reason_code' => 'surplus_gain',
+                        'cashier_name' => $cashier,
+                        'note' => "مرتجع فاتورة #{$order_id} - {$reason}",
+                    ]);
+                }
+
+                $processed_items[] = [
+                    'product_id' => $prod_row ? (int)$prod_row['id'] : $pid,
+                    'name' => $item_name ?: ($prod_row['name'] ?? ''),
+                    'qty' => $ret_qty,
+                    'refund_amount' => $line_refund,
+                ];
+            }
+
+            if (empty($processed_items)) {
+                echo json_encode(['success' => false, 'error' => 'لم تبقَ كميات قابلة للإرجاع في هذه الفاتورة'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+
+            $final_refund = round($computed_refund > 0 ? $computed_refund : (float)($data['total_refund'] ?? $data['refund_amount'] ?? 0), 2);
+            $inv_bc = $ord['invoice_barcode'] ?: ('INV-' . $order_id);
+            $now_dt = date('Y-m-d H:i:s');
+
+            $pdo->prepare("UPDATE orders SET items_json = ? WHERE id = ?")
+                ->execute([json_encode($order_items, JSON_UNESCAPED_UNICODE), $order_id]);
+
+            $ret_ins = $pdo->prepare("INSERT INTO sales_returns (order_id, invoice_barcode, reason, total_refund, cashier_name, items_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            $ret_ins->execute([$order_id, $inv_bc, $reason, $final_refund, $cashier, json_encode($processed_items, JSON_UNESCAPED_UNICODE), $now_dt]);
+            $return_id = (int)$pdo->lastInsertId();
+
+            if ($final_refund > 0) {
+                try {
+                    $pdo->prepare("INSERT INTO expenses (category, amount, note, date, payment_method) VALUES ('مرتجع مبيعات', ?, ?, ?, ?)")
+                        ->execute([$final_refund, "مرتجع فاتورة مبيعات #{$order_id} - {$reason}", $now_dt, $ord['payment_method'] ?: 'كاش']);
+                } catch (Exception $e) {}
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => "✅ تم تسجيل المرتجع واستعادة المخزون للفاتورة #{$order_id} بقيمة {$final_refund} ج.م",
+                'return_id' => $return_id,
+                'order_id' => $order_id,
+                'total_refund' => $final_refund,
+                'returned_items' => $processed_items,
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
         // ============================================================
         // 5. تسجيل مصروف عام (Record Expense)
         // ============================================================
@@ -4009,6 +4436,7 @@ try {
         case 'pay_supplier':
             $data = !empty($json_payload) ? $json_payload : $_POST;
             $sup_id = (int)($data['supplier_id'] ?? 0);
+            $sup_code = (int)($data['supplier_code'] ?? 0);
             $sup_name = trim($data['supplier_name'] ?? '');
             $amount = (float)($data['amount'] ?? 0);
             $note = trim($data['note'] ?? '');
@@ -4020,13 +4448,36 @@ try {
                 exit;
             }
             
-            // تحديث رصيد المورد
+            // البحث بدقة عن المورد بالمعرف أو الكود أو الاسم
+            $found_sup = null;
             if ($sup_id > 0) {
+                $st = $pdo->prepare("SELECT id, supplier_code, name FROM suppliers WHERE id = ? LIMIT 1");
+                $st->execute([$sup_id]);
+                $found_sup = $st->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!$found_sup && $sup_code > 0) {
+                $st = $pdo->prepare("SELECT id, supplier_code, name FROM suppliers WHERE supplier_code = ? LIMIT 1");
+                $st->execute([$sup_code]);
+                $found_sup = $st->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!$found_sup && !empty($sup_name)) {
+                $st = $pdo->prepare("SELECT id, supplier_code, name FROM suppliers WHERE name = ? LIMIT 1");
+                $st->execute([$sup_name]);
+                $found_sup = $st->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!$found_sup && $sup_id > 0) {
+                $st = $pdo->prepare("SELECT id, supplier_code, name FROM suppliers WHERE supplier_code = ? LIMIT 1");
+                $st->execute([$sup_id]);
+                $found_sup = $st->fetch(PDO::FETCH_ASSOC);
+            }
+
+            if ($found_sup) {
+                $sup_id = (int)$found_sup['id'];
+                if (empty($sup_name)) {
+                    $sup_name = $found_sup['name'] ?: "مورد #{$sup_id}";
+                }
                 $upd = $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE id = ?");
                 $upd->execute([$amount, $sup_id]);
-                if (empty($sup_name)) {
-                    $sup_name = $pdo->query("SELECT name FROM suppliers WHERE id = {$sup_id}")->fetchColumn() ?: "مورد #{$sup_id}";
-                }
             } elseif (!empty($sup_name)) {
                 $upd = $pdo->prepare("UPDATE suppliers SET balance = balance - ? WHERE name = ?");
                 $upd->execute([$amount, $sup_name]);
@@ -4374,12 +4825,15 @@ try {
                         reference, 
                         created_at as date 
                     FROM customer_vouchers 
-                    WHERE (customer_id = ? AND customer_id > 0) 
-                       OR (customer_code = ? AND customer_code > 0) 
-                       OR (customer_name = ? AND customer_name != '') 
+                    WHERE (
+                        (customer_id = ? AND customer_id > 0) 
+                        OR ((customer_id IS NULL OR customer_id = 0) AND customer_code = ? AND customer_code > 0) 
+                        OR ((customer_id IS NULL OR customer_id = 0) AND (customer_code IS NULL OR customer_code = 0) AND customer_name = ? AND customer_name != '')
+                    )
+                      AND (customer_name IS NULL OR customer_name = '' OR customer_name != 'عميل تجربة' OR ? = 'عميل تجربة')
                     ORDER BY id DESC LIMIT 100
                 ");
-                $stmt->execute([$actual_id, $actual_code, $actual_name]);
+                $stmt->execute([$actual_id, $actual_code, $actual_name, $actual_name]);
                 $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             } catch (Exception $e) {}
 

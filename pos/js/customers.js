@@ -498,7 +498,7 @@ class CustomersController {
       amount: amount,
       payment_method: method,
       note: note,
-      date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      date: window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ')
     };
 
     window.app?.showLoading(true, 'جاري تسجيل السند وتحديث الحساب...');
@@ -523,9 +523,9 @@ class CustomersController {
   async populateInlineLedger(preselectedId = null) {
     let cust = null;
     if (preselectedId !== null && preselectedId !== undefined && preselectedId !== '') {
-      cust = this.customers.find(c => c.id == preselectedId) || 
-             this.customers.find(c => c.code == preselectedId) ||
-             this.customers.find(c => String(c.id) === String(preselectedId) || String(c.code) === String(preselectedId));
+      const preNum = Number(preselectedId);
+      cust = this.customers.find(c => Number(c.id) === preNum || String(c.id) === String(preselectedId)) ||
+             this.customers.find(c => Number(c.code) === preNum || String(c.code) === String(preselectedId));
     }
     if (!cust) {
       cust = this.customers.find(c => c.balance < 0) || this.customers[0];
@@ -680,7 +680,6 @@ class CustomersController {
     if (this.isSubmitting) return;
     if (!this.selectedCustomer) return;
 
-    this.isSubmitting = true;
     const amountInp = document.getElementById('cust-modal-voucher-amount') || document.getElementById('cust-voucher-amount');
     const noteInp = document.getElementById('cust-modal-voucher-note') || document.getElementById('cust-voucher-note');
     const pmInp = document.getElementById('cust-modal-voucher-method') || document.getElementById('cust-voucher-method');
@@ -695,6 +694,7 @@ class CustomersController {
       return;
     }
 
+    this.isSubmitting = true;
     const action = this.currentReceiptModalType === 'receipt' ? 'customer_receipt' : 'pay_customer';
     const payload = {
       customer_id: this.selectedCustomer.id,
@@ -703,7 +703,7 @@ class CustomersController {
       amount: amount,
       payment_method: paymentMethod,
       note: note,
-      date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      date: window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ')
     };
 
     window.app?.showLoading(true, 'جاري تسجيل السند وتحديث الحساب...');

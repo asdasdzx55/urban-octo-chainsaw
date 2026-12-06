@@ -3,7 +3,7 @@
  * Enables PWA installation, offline shell caching, and instant code updates.
  */
 
-const CACHE_NAME = 'syrian-pos-cache-v3.2.3';
+const CACHE_NAME = 'syrian-pos-cache-v3.6.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const SHELL_ASSETS = [
   './css/receipt.css',
   './js/app.js',
   './js/cart.js',
+  './js/categories.js',
+  './js/customers.js',
   './js/barcode-parser.js',
   './js/pos-scanner.js',
   './js/inventory.js',

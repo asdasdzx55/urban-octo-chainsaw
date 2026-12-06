@@ -146,7 +146,7 @@ class ExpensesController {
       amount: amount,
       note: note,
       payment_method: paymentMethod,
-      date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      date: window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ')
     };
 
     try {
@@ -245,6 +245,12 @@ class ExpensesController {
     const note = document.getElementById('sup-note-input')?.value.trim() || '';
     const paymentMethod = document.getElementById('sup-payment-method')?.value || 'كاش';
 
+    if (!supplierId || supplierId <= 0) {
+      window.app?.showToast('يرجى اختيار المورد أولاً', 'error');
+      select?.focus();
+      return;
+    }
+
     if (amount <= 0) {
       window.app?.showToast('يرجى إدخال مبلغ مقبوض صحيح أكبر من الصفر', 'error');
       return;
@@ -256,7 +262,7 @@ class ExpensesController {
       amount: amount,
       note: note,
       payment_method: paymentMethod,
-      date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      date: window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ')
     };
 
     try {
@@ -291,6 +297,12 @@ class ExpensesController {
     const note = document.getElementById('sup-note-input')?.value.trim() || '';
     const paymentMethod = document.getElementById('sup-payment-method')?.value || 'كاش';
 
+    if (!supplierId || supplierId <= 0) {
+      window.app?.showToast('يرجى اختيار المورد أولاً', 'error');
+      select?.focus();
+      return;
+    }
+
     if (amount <= 0) {
       window.app?.showToast('يرجى إدخال مبلغ سداد صحيح أكبر من الصفر', 'error');
       return;
@@ -302,7 +314,7 @@ class ExpensesController {
       amount: amount,
       note: note,
       payment_method: paymentMethod,
-      date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      date: window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString().slice(0, 19).replace('T', ' ')
     };
 
     try {
@@ -759,7 +771,7 @@ class ExpensesController {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `تقرير_الموردين_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `تقرير_الموردين_${window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1225,7 +1237,7 @@ class ExpensesController {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `كشف_حساب_${sup.name}_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `كشف_حساب_${sup.name}_${window.getLocalISODate ? window.getLocalISODate() : new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1364,7 +1376,7 @@ class ExpensesController {
 
     let targetTx = null;
     if (this.currentSupplierLedger && Array.isArray(this.currentSupplierLedger.transactions)) {
-      targetTx = this.currentSupplierLedger.transactions.find(t => t.id == expenseId);
+      targetTx = this.currentSupplierLedger.transactions.find(t => t.id == expenseId && (t.type === 'دفعة نقدية مسددة' || (String(t.type || '').indexOf('سداد') !== -1 || String(t.reference || '').indexOf('سداد') !== -1)));
     }
 
     // If details were not provided in arguments, try from ledger cache or API
@@ -1539,7 +1551,7 @@ class ExpensesController {
 
     let targetTx = null;
     if (this.currentSupplierLedger && Array.isArray(this.currentSupplierLedger.transactions)) {
-      targetTx = this.currentSupplierLedger.transactions.find(t => t.id == receiptId);
+      targetTx = this.currentSupplierLedger.transactions.find(t => t.id == receiptId && (t.type === 'مقبوض من مورد' || String(t.reference || '').indexOf('سند قبض') !== -1));
     }
 
     if (amount === null && targetTx) {

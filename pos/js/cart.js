@@ -2411,9 +2411,10 @@ class POSCart {
 
       // Also keep local copy in heldCarts
       const heldCarts = JSON.parse(localStorage.getItem('pos_held_carts') || '[]');
+      const nowLocalDt = window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString();
       heldCarts.push({
         id: orderId,
-        created_at: new Date().toISOString(),
+        created_at: nowLocalDt,
         customer_name: custName,
         customer_phone: custPhone,
         order_type: ordType,
@@ -2439,9 +2440,10 @@ class POSCart {
       window.app?.showLoading(false);
       console.warn('Hold cart error:', e);
       const heldCarts = JSON.parse(localStorage.getItem('pos_held_carts') || '[]');
+      const nowLocalDt = window.getLocalISODateTime ? window.getLocalISODateTime() : new Date().toISOString();
       heldCarts.push({
         id: 'held_' + Date.now(),
-        created_at: new Date().toISOString(),
+        created_at: nowLocalDt,
         customer_name: custName,
         customer_phone: custPhone,
         order_type: ordType,

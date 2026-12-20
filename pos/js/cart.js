@@ -1410,7 +1410,15 @@ class POSCart {
     if (mobileBadgeEl) mobileBadgeEl.textContent = count;
     if (fabBadge) fabBadge.textContent = count;
     if (fabTotal) fabTotal.textContent = `${total.toFixed(2)} ج.م`;
-    if (centerCartBadge) centerCartBadge.textContent = count;
+    if (centerCartBadge) {
+      const hasDecimals = Math.abs(total - Math.round(total)) >= 0.005;
+      const formattedTotal = total.toLocaleString('en-US', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: hasDecimals ? 2 : 0
+      });
+      centerCartBadge.textContent = `${formattedTotal} ج.م`;
+      centerCartBadge.setAttribute('aria-label', `مبلغ السلة ${formattedTotal} جنيه`);
+    }
 
     // DreamSoft Elements
     const dsTableBody = document.getElementById('dreamsoft-table-body');

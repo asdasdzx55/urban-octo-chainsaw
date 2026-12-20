@@ -1021,11 +1021,16 @@ class ExpensesController {
       const remStr = (t.remaining > 0) ? `<span class="font-bold text-amber-600 dark:text-amber-400 font-mono">${parseFloat(t.remaining).toFixed(2)}</span>` : '<span class="text-emerald-600 font-bold">خالص</span>';
 
       const hasItems = isPurch && Array.isArray(t.items) && t.items.length > 0;
-      const itemsBtn = hasItems 
-        ? `<button type="button" onclick="window.expensesController.toggleTxItems(${t.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[10px] hover:bg-indigo-100 transition border border-indigo-200 dark:border-indigo-800 cursor-pointer">
-             <i data-lucide="boxes" class="w-3 h-3"></i>
-             <span>${t.items.length} أصناف ▾</span>
-           </button>`
+      const itemsBtn = isPurch
+        ? (hasItems
+          ? `<button type="button" onclick="event.stopPropagation(); window.expensesController.toggleTxItems(${t.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[10px] hover:bg-indigo-100 transition border border-indigo-200 dark:border-indigo-800 cursor-pointer">
+               <i data-lucide="boxes" class="w-3 h-3"></i>
+               <span>${t.items.length} أصناف ▾</span>
+             </button>`
+          : `<button type="button" onclick="event.stopPropagation(); window.expensesController.openPurchaseDetailsModal(${t.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[10px] hover:bg-indigo-100 transition border border-indigo-200 dark:border-indigo-800 cursor-pointer">
+               <i data-lucide="eye" class="w-3 h-3"></i>
+               <span>عرض التفاصيل</span>
+             </button>`)
         : `<span class="text-gray-300">-</span>`;
 
       let itemsRow = '';
@@ -1034,9 +1039,12 @@ class ExpensesController {
           <tr id="sup-tx-items-${t.id}" class="hidden bg-gray-50/90 dark:bg-gray-900/60 border-b border-gray-100 dark:border-gray-700/60">
             <td colspan="9" class="p-3">
               <div class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700 shadow-xs">
-                <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1">
-                  <i data-lucide="package" class="w-3.5 h-3.5"></i>
-                  <span>أصناف فاتورة التوريد (${t.reference || t.id}):</span>
+                <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1">
+                    <i data-lucide="package" class="w-3.5 h-3.5"></i>
+                    <span>أصناف فاتورة التوريد (${this._escapeHtml(t.reference || t.id)}):</span>
+                  </div>
+                  <button type="button" onclick="window.expensesController.openPurchaseDetailsModal(${t.id})" class="text-[10px] px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 cursor-pointer">فتح كل التفاصيل ↗</button>
                 </div>
                 <table class="w-full text-right text-[11px] border-collapse">
                   <thead>
@@ -1050,8 +1058,8 @@ class ExpensesController {
                   <tbody>
                     ${t.items.map(it => `
                       <tr class="border-b border-gray-50 dark:border-gray-700/40">
-                        <td class="py-1 px-2 font-bold text-gray-800 dark:text-gray-200">${it.name}</td>
-                        <td class="py-1 px-2 text-center font-mono font-bold">${it.qty} ${it.unit || 'قطعة'}</td>
+                        <td class="py-1 px-2 font-bold text-gray-800 dark:text-gray-200">${this._escapeHtml(it.name)}</td>
+                        <td class="py-1 px-2 text-center font-mono font-bold">${it.qty} ${this._escapeHtml(it.unit || 'قطعة')}</td>
                         <td class="py-1 px-2 text-left font-mono" dir="ltr">${parseFloat(it.cost_price || 0).toFixed(2)} ج.م</td>
                         <td class="py-1 px-2 text-left font-mono font-bold text-indigo-600 dark:text-indigo-400" dir="ltr">${parseFloat(it.total_cost || (it.qty * it.cost_price)).toFixed(2)} ج.م</td>
                       </tr>
@@ -1065,16 +1073,16 @@ class ExpensesController {
       }
 
       return `
-        <tr class="border-b border-gray-100 dark:border-gray-700/60 hover:bg-gray-50/50 dark:hover:bg-gray-700/20 text-xs">
+        <tr class="border-b border-gray-100 dark:border-gray-700/60 hover:bg-gray-50/50 dark:hover:bg-gray-700/20 text-xs ${isPurch ? 'cursor-pointer' : ''}" ${isPurch ? `onclick="window.expensesController.openPurchaseDetailsModal(${t.id})"` : ''}>
           <td class="py-2.5 px-3 font-mono text-[11px] text-gray-500">${t.date || ''}</td>
           <td class="py-2.5 px-3">${typeBadge}</td>
-          <td class="py-2.5 px-3 font-bold font-mono text-gray-700 dark:text-gray-300">${t.reference || '-'}</td>
+          <td class="py-2.5 px-3 font-bold font-mono text-gray-700 dark:text-gray-300 ${isPurch ? 'text-indigo-700 dark:text-indigo-400 underline decoration-dotted underline-offset-4' : ''}">${this._escapeHtml(t.reference || '-')}</td>
           <td class="py-2.5 px-3 text-left" dir="ltr">${creditStr}</td>
           <td class="py-2.5 px-3 text-left" dir="ltr">${debitStr}</td>
           <td class="py-2.5 px-3 text-left" dir="ltr">${remStr}</td>
-          <td class="py-2.5 px-3 text-[11px] text-gray-500">${t.notes || t.note || ''}</td>
+          <td class="py-2.5 px-3 text-[11px] text-gray-500">${this._escapeHtml(t.notes || t.note || '')}</td>
           <td class="py-2.5 px-3 text-center">${itemsBtn}</td>
-          <td class="py-2.5 px-3 text-center">
+          <td class="py-2.5 px-3 text-center" onclick="event.stopPropagation()">
             ${isPurch ? `
               <button type="button" onclick="window.purchasesController?.openEditPurchaseModal(${t.id})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400 font-bold text-[10px] transition border border-amber-200 dark:border-amber-800 cursor-pointer shadow-2xs" title="تعديل الفاتورة وتصحيح المبالغ">
                 <i data-lucide="edit-3" class="w-3 h-3"></i>
@@ -1101,73 +1109,75 @@ class ExpensesController {
     if (mobileContainer) {
       mobileContainer.innerHTML = txs.map(t => {
         const isPurch = t.type === 'فاتورة توريد';
-        const badgeColor = isPurch ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border-indigo-200' : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border-emerald-200';
         const isReceipt = t.type === 'مقبوض من مورد' || (t.type && t.type.includes('قبض'));
-      const typeTitle = isPurch ? 'توريد بضاعة 📥' : (isReceipt ? 'مقبوض من مورد 🧾' : 'سداد نقدي 💵');
-        const amountDisplay = isPurch
+        const badgeColor = isPurch
+          ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+          : (isReceipt
+            ? 'bg-sky-50 dark:bg-sky-950/70 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-800'
+            : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800');
+        const typeTitle = isPurch ? 'توريد بضاعة 📥' : (isReceipt ? 'مقبوض من مورد 🧾' : 'سداد نقدي 💵');
+        const amountDisplay = isPurch || isReceipt
           ? `<span class="text-rose-600 dark:text-rose-400 font-mono font-black" dir="ltr">+${parseFloat(t.credit || 0).toFixed(2)} ج.م</span>`
           : `<span class="text-emerald-600 dark:text-emerald-400 font-mono font-black" dir="ltr">-${parseFloat(t.debit || 0).toFixed(2)} ج.م</span>`;
 
         const hasItems = isPurch && Array.isArray(t.items) && t.items.length > 0;
-        const itemsBtn = hasItems
-          ? `<button type="button" onclick="window.expensesController.toggleTxItems(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-[10px] border border-indigo-200 dark:border-indigo-800">
-               <i data-lucide="package" class="w-3 h-3"></i>
-               <span>الأصناف (${t.items.length}) ▾</span>
+        const itemsBtn = isPurch
+          ? `<button type="button" onclick="event.stopPropagation(); window.expensesController.openPurchaseDetailsModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] border border-indigo-200 dark:border-indigo-800 cursor-pointer active:scale-95 transition">
+               <i data-lucide="package" class="w-3.5 h-3.5"></i>
+               <span>${hasItems ? `الأصناف (${t.items.length})` : 'عرض التفاصيل'}</span>
              </button>`
           : '';
 
-        let itemsAccordion = '';
-        if (hasItems) {
-          itemsAccordion = `
-            <div id="sup-tx-mobile-items-${t.id}" class="hidden flex flex-col gap-1 p-2 rounded-xl bg-gray-50 dark:bg-gray-700/50 text-[11px] mt-1 border border-gray-200 dark:border-gray-600">
-              ${t.items.map(it => `
-                <div class="flex items-center justify-between py-1 border-b border-gray-100 dark:border-gray-700/50">
-                  <span class="font-bold text-gray-800 dark:text-gray-200">${it.name} (${it.qty} ${it.unit || 'قطعة'})</span>
-                  <span class="font-mono text-indigo-600 dark:text-indigo-400 font-bold" dir="ltr">${parseFloat(it.total_cost || (it.qty * it.cost_price)).toFixed(2)} ج.م</span>
-                </div>
-              `).join('')}
-            </div>
-          `;
+        const purchMetaBits = [];
+        if (isPurch && parseFloat(t.paid_amount || 0) > 0) {
+          purchMetaBits.push(`مدفوع: ${parseFloat(t.paid_amount).toFixed(2)}`);
+        }
+        if (isPurch && parseFloat(t.discount || 0) > 0) {
+          purchMetaBits.push(`خصم: ${parseFloat(t.discount).toFixed(2)}`);
         }
 
         return `
-          <div class="bg-white dark:bg-gray-800 rounded-2xl p-3 border border-gray-200 dark:border-gray-700 shadow-2xs flex flex-col gap-2">
-            <div class="flex items-center justify-between">
+          <div ${isPurch ? `onclick="window.expensesController.openPurchaseDetailsModal(${t.id})"` : ''} class="bg-white dark:bg-gray-800 rounded-2xl p-3 border border-gray-200 dark:border-gray-700 shadow-2xs flex flex-col gap-2 ${isPurch ? 'cursor-pointer active:scale-[0.99] transition hover:border-indigo-300 dark:hover:border-indigo-700' : ''}">
+            <div class="flex items-center justify-between gap-2">
               <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${badgeColor}">${typeTitle}</span>
               <span class="font-mono text-[10px] text-gray-400">${t.date || ''}</span>
             </div>
 
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="font-bold text-xs text-gray-800 dark:text-gray-200">${t.reference || ('حركة #' + t.id)}</span>
-                ${(t.notes || t.note) ? `<div class="text-[11px] text-gray-400 mt-0.5">${t.notes || t.note}</div>` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-gray-800 dark:text-gray-200 flex items-center gap-1">
+                  <span class="truncate">${this._escapeHtml(t.reference || ('حركة #' + t.id))}</span>
+                  ${isPurch ? '<i data-lucide="chevron-left" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>' : ''}
+                </div>
+                ${(t.notes || t.note) ? `<div class="text-[11px] text-gray-400 mt-0.5">${this._escapeHtml(t.notes || t.note)}</div>` : ''}
+                ${purchMetaBits.length > 0 ? `<div class="text-[10px] text-gray-500 dark:text-gray-400 font-mono mt-0.5">${purchMetaBits.join(' • ')}</div>` : ''}
+                ${isPurch ? `<div class="text-[10px] text-indigo-600/80 dark:text-indigo-400/90 font-bold mt-0.5">اضغط لعرض كل المنتجات والتفاصيل</div>` : ''}
               </div>
-              <div class="text-left">
+              <div class="text-left shrink-0">
                 <div class="text-sm font-black">${amountDisplay}</div>
-                ${isPurch && t.remaining > 0 ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 font-mono font-bold">متبقي: ${parseFloat(t.remaining).toFixed(2)} ج.م</div>` : ''}
+                ${isPurch && t.remaining > 0 ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 font-mono font-bold">متبقي: ${parseFloat(t.remaining).toFixed(2)} ج.م</div>` : (isPurch ? `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">خالصة ✓</div>` : '')}
               </div>
             </div>
 
-            <div class="pt-1.5 flex items-center justify-between border-t border-gray-100 dark:border-gray-700/60">
+            <div class="pt-1.5 flex items-center justify-between gap-2 border-t border-gray-100 dark:border-gray-700/60" onclick="event.stopPropagation()">
               <div>${itemsBtn}</div>
               ${isPurch ? `
-                <button type="button" onclick="window.purchasesController?.openEditPurchaseModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400 font-bold text-xs transition border border-amber-200 dark:border-amber-800 cursor-pointer">
+                <button type="button" onclick="window.purchasesController?.openEditPurchaseModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400 font-bold text-xs transition border border-amber-200 dark:border-amber-800 cursor-pointer">
                   <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   <span>تعديل الفاتورة ✏️</span>
                 </button>
               ` : (isReceipt ? `
-                <button type="button" onclick="window.expensesController?.openEditReceiptModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400 font-bold text-xs transition border border-emerald-200 dark:border-emerald-800 cursor-pointer">
+                <button type="button" onclick="window.expensesController?.openEditReceiptModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400 font-bold text-xs transition border border-emerald-200 dark:border-emerald-800 cursor-pointer">
                   <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   <span>تعديل المقبوض ✏️</span>
                 </button>
               ` : `
-                <button type="button" onclick="window.expensesController?.openEditPaymentModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-400 font-bold text-xs transition border border-blue-200 dark:border-blue-800 cursor-pointer">
+                <button type="button" onclick="window.expensesController?.openEditPaymentModal(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-400 font-bold text-xs transition border border-blue-200 dark:border-blue-800 cursor-pointer">
                   <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   <span>تعديل الدفعة ✏️</span>
                 </button>
               `)}
             </div>
-            ${itemsAccordion}
           </div>
         `;
       }).join('');
@@ -1176,10 +1186,217 @@ class ExpensesController {
     if (window.lucide) window.lucide.createIcons();
   }
 
+  _escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   toggleTxItems(txId) {
     const row = document.getElementById(`sup-tx-items-${txId}`);
     if (row) {
       row.classList.toggle('hidden');
+    }
+    const mobileRow = document.getElementById(`sup-tx-mobile-items-${txId}`);
+    if (mobileRow) {
+      mobileRow.classList.toggle('hidden');
+    }
+  }
+
+  async openPurchaseDetailsModal(purchaseId) {
+    const pid = parseInt(purchaseId, 10);
+    if (!pid || pid <= 0) return;
+
+    const modal = document.getElementById('purchase-details-modal');
+    const titleEl = document.getElementById('pdm-title');
+    const subtitleEl = document.getElementById('pdm-subtitle');
+    const bodyEl = document.getElementById('pdm-body');
+    if (!modal || !bodyEl) return;
+
+    this._activeDetailsPurchaseId = pid;
+    modal.classList.remove('hidden');
+
+    const cachedTx = (this.currentSupplierLedger?.transactions || []).find(
+      t => t.type === 'فاتورة توريد' && Number(t.id) === pid
+    );
+
+    if (cachedTx && Array.isArray(cachedTx.items) && cachedTx.items.length > 0) {
+      this._renderPurchaseDetailsContent({
+        purchase: {
+          id: cachedTx.id,
+          invoice_number: cachedTx.reference,
+          supplier_name: this.currentSupplierLedger?.supplier?.name || this.activeSupplierName || '',
+          date: cachedTx.date,
+          payment_method: cachedTx.payment_method || '',
+          status: cachedTx.status || '',
+          source: cachedTx.source || '',
+          dreamsoft_code: cachedTx.dreamsoft_code || null,
+          total_amount: cachedTx.credit,
+          paid_amount: cachedTx.paid_amount ?? 0,
+          discount: cachedTx.discount ?? 0,
+          remaining: cachedTx.remaining ?? 0,
+        },
+        items: cachedTx.items
+      });
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = cachedTx ? `فاتورة مشتريات: ${cachedTx.reference || '#' + pid}` : `تفاصيل فاتورة مشتريات #${pid}`;
+    if (subtitleEl) subtitleEl.textContent = cachedTx?.date || 'جاري تحميل البيانات...';
+    bodyEl.innerHTML = `
+      <div class="py-10 text-center text-gray-400 flex flex-col items-center gap-2">
+        <div class="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <span class="text-xs font-bold">جاري تحميل تفاصيل المنتجات...</span>
+      </div>
+    `;
+
+    try {
+      const res = await window.api.getPurchaseDetails(pid);
+      if (res && res.success && res.purchase) {
+        if (this._activeDetailsPurchaseId !== pid) return;
+        this._renderPurchaseDetailsContent({
+          purchase: res.purchase,
+          supplier: res.supplier,
+          items: Array.isArray(res.items) ? res.items : []
+        });
+      } else {
+        throw new Error(res?.error || 'تعذر جلب تفاصيل الفاتورة');
+      }
+    } catch (err) {
+      if (this._activeDetailsPurchaseId !== pid) return;
+      bodyEl.innerHTML = `
+        <div class="py-8 text-center text-rose-500 text-xs font-bold">
+          تعذر تحميل تفاصيل الفاتورة: ${this._escapeHtml(err.message || err)}
+        </div>
+      `;
+    }
+  }
+
+  _renderPurchaseDetailsContent({ purchase, supplier = null, items = [] }) {
+    const titleEl = document.getElementById('pdm-title');
+    const subtitleEl = document.getElementById('pdm-subtitle');
+    const bodyEl = document.getElementById('pdm-body');
+    if (!bodyEl || !purchase) return;
+
+    const invRef = purchase.invoice_number || `#${purchase.id}`;
+    const supName = purchase.supplier_name || supplier?.name || this.activeSupplierName || 'مورد';
+    const isDs = purchase.source === 'dreamsoft';
+    const tot = parseFloat(purchase.total_amount || 0);
+    const disc = parseFloat(purchase.discount || 0);
+    const paid = parseFloat(purchase.paid_amount || 0);
+    const net = isDs ? tot : Math.max(0, tot - disc);
+    const rem = purchase.remaining !== undefined ? Math.max(0, parseFloat(purchase.remaining || 0)) : Math.max(0, net - paid);
+    const pm = purchase.payment_method || (rem > 0.01 ? 'آجل' : 'نقدي');
+    const totalQty = items.reduce((sum, it) => sum + parseFloat(it.qty || 0), 0);
+    const qtyLabel = Number.isInteger(totalQty) ? totalQty : totalQty.toFixed(2);
+
+    if (titleEl) titleEl.textContent = `فاتورة توريد ${invRef}`;
+    if (subtitleEl) subtitleEl.textContent = `${supName} • ${purchase.date || ''}`;
+
+    const sourceBadge = isDs
+      ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">دريم سوفت ${purchase.dreamsoft_code ? `#${purchase.dreamsoft_code}` : ''}</span>`
+      : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">كاشير الهاتف/الويب</span>`;
+
+    const statusBadge = rem > 0.01
+      ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">آجل (متبقي ${rem.toFixed(2)})</span>`
+      : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">خالصة ✓</span>`;
+
+    const itemsHtml = items.length > 0
+      ? `
+        <div class="flex flex-col gap-2">
+          ${items.map((it, idx) => {
+            const q = parseFloat(it.qty || 0);
+            const qStr = Number.isInteger(q) ? q : q.toFixed(2);
+            const cost = parseFloat(it.cost_price || 0);
+            const sell = parseFloat(it.selling_price || 0);
+            const lineTot = parseFloat(it.total_cost || (q * cost));
+            return `
+              <div class="p-3 rounded-2xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700 flex items-start justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start gap-1.5">
+                    <span class="w-5 h-5 rounded-lg bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug break-words">${this._escapeHtml(it.name || 'صنف')}</div>
+                      ${it.barcode ? `<div class="text-[10px] font-mono text-gray-400 mt-0.5">${this._escapeHtml(it.barcode)}</div>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-600 dark:text-gray-300">
+                    <span>الكمية: <b class="font-mono text-gray-900 dark:text-white">${qStr} ${this._escapeHtml(it.unit || 'قطعة')}</b></span>
+                    <span>التكلفة: <b class="font-mono text-gray-900 dark:text-white" dir="ltr">${cost.toFixed(2)}</b> ج.م</span>
+                    ${sell > 0 ? `<span>البيع: <b class="font-mono text-emerald-700 dark:text-emerald-400" dir="ltr">${sell.toFixed(2)}</b> ج.م</span>` : ''}
+                  </div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-[10px] text-gray-400 font-bold">الإجمالي</div>
+                  <div class="text-xs sm:text-sm font-mono font-black text-indigo-600 dark:text-indigo-400" dir="ltr">${lineTot.toFixed(2)} ج.م</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : `
+        <div class="p-6 rounded-2xl bg-gray-50 dark:bg-gray-900/40 border border-dashed border-gray-300 dark:border-gray-700 text-center text-gray-500 dark:text-gray-400 text-xs font-bold">
+          لا توجد أصناف تفصيلية مسجلة لهذه الفاتورة في قاعدة البيانات السحابية.
+        </div>
+      `;
+
+    bodyEl.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${sourceBadge}
+        ${statusBadge}
+        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">${this._escapeHtml(pm)}</span>
+        <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">رقم داخلي #${purchase.id}</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="p-2.5 rounded-2xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 text-center">
+          <div class="text-[10px] text-gray-500 font-bold">إجمالي الفاتورة</div>
+          <div class="text-xs sm:text-sm font-mono font-black text-gray-900 dark:text-white mt-0.5" dir="ltr">${tot.toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 text-center">
+          <div class="text-[10px] text-gray-500 font-bold">الخصم</div>
+          <div class="text-xs sm:text-sm font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5" dir="ltr">${disc.toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-center">
+          <div class="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">المدفوع</div>
+          <div class="text-xs sm:text-sm font-mono font-black text-emerald-700 dark:text-emerald-400 mt-0.5" dir="ltr">${paid.toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-center">
+          <div class="text-[10px] text-amber-700 dark:text-amber-300 font-bold">المتبقي</div>
+          <div class="text-xs sm:text-sm font-mono font-black text-amber-700 dark:text-amber-400 mt-0.5" dir="ltr">${rem.toFixed(2)}</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1 pt-1">
+        <div class="flex items-center gap-1.5 text-xs font-black text-gray-800 dark:text-gray-200">
+          <i data-lucide="boxes" class="w-4 h-4 text-indigo-600"></i>
+          <span>المنتجات والأصناف (${items.length})</span>
+        </div>
+        <span class="text-[11px] font-mono font-bold text-gray-500 dark:text-gray-400">إجمالي الكميات: ${qtyLabel}</span>
+      </div>
+
+      ${itemsHtml}
+    `;
+
+    if (window.lucide) window.lucide.createIcons({ root: modalOrBody(bodyEl) });
+    function modalOrBody(el) { return el.closest('#purchase-details-modal') || el; }
+  }
+
+  closePurchaseDetailsModal() {
+    this._activeDetailsPurchaseId = null;
+    const modal = document.getElementById('purchase-details-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  editCurrentDetailsPurchase() {
+    const pid = this._activeDetailsPurchaseId;
+    this.closePurchaseDetailsModal();
+    if (pid) {
+      window.purchasesController?.openEditPurchaseModal(pid);
     }
   }
 
@@ -1752,5 +1969,11 @@ window.openEditReceiptModal = function(id) {
 window.openEditPurchaseModal = function(id) {
   if (window.purchasesController) {
     window.purchasesController.openEditPurchaseModal(id);
+  }
+};
+
+window.openPurchaseDetailsModal = function(id) {
+  if (window.expensesController) {
+    window.expensesController.openPurchaseDetailsModal(id);
   }
 };

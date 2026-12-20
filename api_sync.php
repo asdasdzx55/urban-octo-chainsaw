@@ -2524,7 +2524,7 @@ try {
             $actual_name = $sup['name'];
 
             // 1. فواتير التوريد من جدول purchases
-            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, discount, source, CASE WHEN source = 'dreamsoft' THEN GREATEST(0.0, (total_amount - paid_amount)) ELSE GREATEST(0.0, (total_amount - COALESCE(discount, 0) - paid_amount)) END as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
+            $purch_sql = "SELECT id, invoice_number, total_amount, paid_amount, discount, payment_method, status, source, dreamsoft_code, CASE WHEN source = 'dreamsoft' THEN GREATEST(0.0, (total_amount - paid_amount)) ELSE GREATEST(0.0, (total_amount - COALESCE(discount, 0) - paid_amount)) END as remaining, date, created_at FROM purchases WHERE (supplier_id = ? OR supplier_id = ? OR supplier_name = ?)";
             $purch_params = [$actual_id, $actual_code, $actual_name];
             if (!empty($from_date)) {
                 $purch_sql .= " AND (date >= ? OR created_at >= ?)";
@@ -2540,6 +2540,31 @@ try {
             $p_stmt = $pdo->prepare($purch_sql);
             $p_stmt->execute($purch_params);
             $purch_rows = $p_stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            // جلب أصناف كل فواتير التوريد دفعة واحدة (استعلام واحد سريع)
+            $items_by_purchase = [];
+            $purch_ids = array_values(array_filter(array_map(function($r) { return (int)$r['id']; }, $purch_rows)));
+            if (!empty($purch_ids)) {
+                try {
+                    $ph = implode(',', array_fill(0, count($purch_ids), '?'));
+                    $pi_stmt = $pdo->prepare("SELECT id, purchase_id, product_id, barcode, name, qty, unit, cost_price, selling_price, total_cost FROM purchase_items WHERE purchase_id IN ({$ph}) ORDER BY id ASC");
+                    $pi_stmt->execute($purch_ids);
+                    foreach ($pi_stmt->fetchAll(PDO::FETCH_ASSOC) as $pi_row) {
+                        $pid_key = (int)$pi_row['purchase_id'];
+                        $items_by_purchase[$pid_key][] = [
+                            'id' => (int)$pi_row['id'],
+                            'product_id' => !empty($pi_row['product_id']) ? (int)$pi_row['product_id'] : null,
+                            'barcode' => (string)($pi_row['barcode'] ?? ''),
+                            'name' => (string)($pi_row['name'] ?? 'صنف'),
+                            'qty' => (float)($pi_row['qty'] ?? 0),
+                            'unit' => (string)($pi_row['unit'] ?? 'قطعة'),
+                            'cost_price' => (float)($pi_row['cost_price'] ?? 0),
+                            'selling_price' => (float)($pi_row['selling_price'] ?? 0),
+                            'total_cost' => (float)($pi_row['total_cost'] ?? 0),
+                        ];
+                    }
+                } catch (Exception $e) {}
+            }
 
             // 2. سندات السداد من جدول expenses
             $exp_sql = "SELECT id, amount, note, date, created_at, payment_method FROM expenses WHERE category = 'سداد موردين' AND (supplier_id = ? OR supplier_id = ? OR note LIKE ?)";
@@ -2566,18 +2591,26 @@ try {
             foreach ($purch_rows as $pr) {
                 $tot = (float)$pr['total_amount'];
                 $paid = (float)$pr['paid_amount'];
+                $disc = (float)($pr['discount'] ?? 0.0);
                 $rem = max(0.0, (float)$pr['remaining']);
+                $pid_int = (int)$pr['id'];
                 $total_purchases += $tot;
 
                 $transactions[] = [
-                    'id' => (int)$pr['id'],
+                    'id' => $pid_int,
                     'date' => $pr['date'] ?: $pr['created_at'],
                     'type' => 'فاتورة توريد',
                     'reference' => $pr['invoice_number'] ?: ('فاتورة #' . $pr['id']),
                     'credit' => $tot,
                     'debit' => 0.0,
+                    'paid_amount' => $paid,
+                    'discount' => $disc,
                     'remaining' => $rem,
-                    'items' => []
+                    'payment_method' => $pr['payment_method'] ?? '',
+                    'status' => $pr['status'] ?? '',
+                    'source' => $pr['source'] ?? '',
+                    'dreamsoft_code' => !empty($pr['dreamsoft_code']) ? (int)$pr['dreamsoft_code'] : null,
+                    'items' => $items_by_purchase[$pid_int] ?? []
                 ];
             }
 

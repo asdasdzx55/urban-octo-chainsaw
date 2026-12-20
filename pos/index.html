@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '2.7.6';
+    window.APP_VERSION = '3.6.1';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -4337,7 +4337,7 @@
     <div class="flex-1 flex items-center justify-center -translate-y-4">
       <button onclick="window.app.toggleMobileCart()" class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white flex flex-col items-center justify-center shadow-lg shadow-indigo-600/40 border-4 border-gray-100 dark:border-gray-900 transform active:scale-95 transition-all relative" title="فتح سلة المشتريات">
         <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-        <span id="center-cart-count" class="absolute -top-1 -end-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-[10px] font-black shadow-sm text-white">0</span>
+        <span id="center-cart-count" dir="rtl" class="absolute -top-2.5 left-1/2 -translate-x-1/2 min-w-[2.4rem] text-center px-2 py-0.5 rounded-full bg-rose-500 text-[10px] leading-tight font-black font-mono shadow-md text-white whitespace-nowrap border border-white dark:border-gray-900">0 ج.م</span>
       </button>
     </div>
 
@@ -6050,11 +6050,11 @@
   <script src="js/sync-manager.js?v=2.7.5"></script>
   <script src="js/pos-scanner.js?v=2.7.5"></script>
   <script src="js/settings.js?v=2.7.5"></script>
-  <script src="js/cart.js?v=3.6.0"></script>
+  <script src="js/cart.js?v=3.6.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
   <script src="js/inventory.js?v=2.9.2"></script>
   <script src="js/purchases.js?v=3.6.0"></script>
-  <script src="js/expenses.js?v=3.6.0"></script>
+  <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.3.0"></script>
   <script src="js/delivery-settlement.js?v=3.3.0"></script>
   <script src="js/returns.js?v=2.7.5"></script>
@@ -6064,6 +6064,45 @@
   <script src="js/auth.js?v=2.7.5"></script>
   <script src="js/customers.js?v=3.6.0"></script>
   <script src="js/app.js?v=3.5.5"></script>
+  <!-- ==================== PURCHASE INVOICE DETAILS MODAL (تفاصيل وأصناف فاتورة الشراء) ==================== -->
+  <div id="purchase-details-modal" class="fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 hidden" onclick="if(event.target === this) window.expensesController?.closePurchaseDetailsModal()">
+    <div class="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-150 text-right">
+      
+      <!-- Header -->
+      <div class="flex items-start justify-between pb-3 border-b border-gray-100 dark:border-gray-700 gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
+            <i data-lucide="package-search" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="pdm-title" class="text-sm sm:text-base font-black text-gray-900 dark:text-white truncate">تفاصيل فاتورة المشتريات</h3>
+            <p id="pdm-subtitle" class="text-[11px] text-gray-500 dark:text-gray-400 font-mono truncate">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.expensesController?.closePurchaseDetailsModal()" class="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-500 flex items-center justify-center transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="pdm-body" class="flex-1 overflow-y-auto flex flex-col gap-3 min-h-[140px] pr-0.5">
+        <!-- Populated dynamically by ExpensesController.openPurchaseDetailsModal -->
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="window.expensesController?.closePurchaseDetailsModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold transition cursor-pointer">
+          إغلاق
+        </button>
+        <button type="button" id="pdm-edit-btn" onclick="window.expensesController?.editCurrentDetailsPurchase()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="edit-3" class="w-4 h-4"></i>
+          <span>تعديل الفاتورة</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- ==================== EDIT PURCHASE INVOICE MODAL (تعديل فاتورة مشتريات) ==================== -->
   <div id="edit-purchase-modal" class="fixed inset-0 z-[80] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target === this) window.purchasesController?.closeEditPurchaseModal()">
     <div class="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 w-full max-w-xl shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[92vh] overflow-y-auto flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150 text-right">

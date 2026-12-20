@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.6.1';
+    window.APP_VERSION = '3.6.2';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -1824,6 +1824,30 @@
               <div class="md:col-span-2">
                 <label class="block text-[11px] font-bold text-gray-500 mb-1">وصف المنتج بالمتجر الإلكتروني (اختياري)</label>
                 <input type="text" id="inv-prod-description" placeholder="وصف مختصر يظهر للعملاء في المتجر..." class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-xs">
+              </div>
+            </div>
+
+            <!-- الأطعمة / النكهات لنفس الباركود بالمتجر الإلكتروني -->
+            <div class="pt-3 border-t border-gray-100 dark:border-gray-700 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span>الأطعمة / النكهات / الخيارات بالمتجر (لنفس الباركود)</span>
+                  </span>
+                  <p class="text-[10px] text-gray-500 dark:text-gray-400">لو المنتج له طعمين أو أكثر بنفس الباركود، أضفهم هنا ليختار العميل الطعم في المتجر.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="window.inventoryController.addTwoFlavorRowsQuick()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition shadow-xs">
+                    + طعمين سريع
+                  </button>
+                  <button type="button" onclick="window.inventoryController.addProductVariantRow('الطعم', '', 0, 100)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold transition">
+                    + خيار
+                  </button>
+                </div>
+              </div>
+              <div id="inv-prod-variants-list" class="flex flex-col gap-1.5"></div>
+              <div id="inv-prod-variants-empty" class="text-[11px] text-gray-400 text-center py-2 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
+                بدون أطعمة محددة (سيظهر المنتج في المتجر كخيار واحد).
               </div>
             </div>
           </div>
@@ -6052,7 +6076,7 @@
   <script src="js/settings.js?v=2.7.5"></script>
   <script src="js/cart.js?v=3.6.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
-  <script src="js/inventory.js?v=2.9.2"></script>
+  <script src="js/inventory.js?v=3.6.2"></script>
   <script src="js/purchases.js?v=3.6.0"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.3.0"></script>

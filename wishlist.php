@@ -123,12 +123,15 @@ if (!empty($wishlist_ids)) {
         </div>
     <?php else: ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="wishlist-grid">
-            <?php foreach ($wishlist_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); ?>
+            <?php $wish_variant_map = getProductVariantSummaryMap($pdo, array_column($wishlist_products, 'id')); ?>
+            <?php foreach ($wishlist_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $wish_variant_map[(int)$p['id']] ?? null; ?>
                 <div class="product-card group relative flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm border border-royal-gold/10 p-3 hover:shadow-lg transition-all duration-300" id="item-card-<?php echo $p['id']; ?>">
                     <!-- الصورة والتأثيرات -->
                     <div class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner">
                         <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
                             <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10">خصم <?php echo $discount; ?>%</span>
+                        <?php elseif(!empty($p_var_info)): ?>
+                            <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10 shadow-sm"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                         <?php endif; ?>
                         
                         <!-- زر حذف من المفضلة -->
@@ -138,11 +141,15 @@ if (!empty($wishlist_ids)) {
 
                         <img src="<?php echo htmlspecialchars($p['image_url']); ?>" class="w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>">
                         
-                        <!-- زر الإضافة للسلة أو اختيار الوزن السريع عند الحوم -->
+                        <!-- زر الإضافة للسلة أو اختيار الوزن / الطعم السريع -->
                         <div class="absolute inset-x-0 bottom-0 p-3 z-10 add-to-cart-btn">
                             <?php if(!empty($p['is_weight_based'])): ?>
                                 <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3.5 transition shadow-lg rounded-xl btn-shine flex items-center justify-center gap-1.5">
                                     ⚖️ اختر الوزن <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                                </a>
+                            <?php elseif(!empty($p_var_info)): ?>
+                                <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3.5 transition shadow-lg rounded-xl btn-shine flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-layer-group text-[11px]"></i> <?php echo htmlspecialchars(getVariantChooseButtonLabel($p_var_info)); ?> <i class="fa-solid fa-arrow-left text-[10px]"></i>
                                 </a>
                             <?php else: ?>
                                 <form method="POST" action="">

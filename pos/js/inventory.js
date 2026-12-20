@@ -645,6 +645,7 @@ class InventoryController {
     this.pendingImageBase64 = null;
     if (document.getElementById('inv-prod-old-price')) document.getElementById('inv-prod-old-price').value = '';
     if (document.getElementById('inv-prod-description')) document.getElementById('inv-prod-description').value = '';
+    this.renderProductVariantsEditor([]);
     if (document.getElementById('inv-adj-cash-amount')) document.getElementById('inv-adj-cash-amount').value = '';
     if (document.getElementById('inv-adj-note')) document.getElementById('inv-adj-note').value = '';
     this.hideSearchResults();
@@ -729,6 +730,85 @@ class InventoryController {
     }
   }
 
+  /* ==================== STOREFRONT FLAVORS / VARIANTS (الأطعمة لنفس الباركود) ==================== */
+  renderProductVariantsEditor(variants = []) {
+    const container = document.getElementById('inv-prod-variants-list');
+    const emptyMsg = document.getElementById('inv-prod-variants-empty');
+    if (!container) return;
+    container.innerHTML = '';
+    const list = Array.isArray(variants) ? variants : [];
+    if (list.length === 0) {
+      if (emptyMsg) emptyMsg.classList.remove('hidden');
+      return;
+    }
+    if (emptyMsg) emptyMsg.classList.add('hidden');
+    list.forEach(v => {
+      this.addProductVariantRow(
+        v.variant_type || v.type || 'الطعم',
+        v.variant_name || v.name || '',
+        v.price_modifier ?? v.price ?? 0,
+        v.stock ?? 100
+      );
+    });
+  }
+
+  addProductVariantRow(type = 'الطعم', name = '', priceMod = 0, stock = 100) {
+    const container = document.getElementById('inv-prod-variants-list');
+    const emptyMsg = document.getElementById('inv-prod-variants-empty');
+    if (!container) return;
+    if (emptyMsg) emptyMsg.classList.add('hidden');
+
+    const row = document.createElement('div');
+    row.className = 'inv-variant-row grid grid-cols-12 gap-1.5 items-center bg-gray-50 dark:bg-gray-700/50 p-2 rounded-xl border border-gray-200 dark:border-gray-600';
+    const types = ['الطعم', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع'];
+    const opts = types.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('');
+    row.innerHTML = `
+      <select class="inv-var-type col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-bold">
+        ${opts}
+      </select>
+      <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(name)}" placeholder="مثال: جبنة / فلفل">
+      <input type="number" step="0.01" class="inv-var-price col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-mono text-center" value="${parseFloat(priceMod || 0) || 0}" placeholder="+سعر" title="فرق السعر الإضافي (0 إذا نفس السعر)">
+      <input type="hidden" class="inv-var-stock" value="${parseInt(stock, 10) || 100}">
+      <button type="button" onclick="this.closest('.inv-variant-row')?.remove(); window.inventoryController.refreshVariantsEmptyState();" class="col-span-1 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center" title="حذف">✕</button>
+    `;
+    container.appendChild(row);
+  }
+
+  addTwoFlavorRowsQuick() {
+    this.addProductVariantRow('الطعم', '', 0, 100);
+    this.addProductVariantRow('الطعم', '', 0, 100);
+    const inputs = document.querySelectorAll('#inv-prod-variants-list .inv-var-name');
+    if (inputs.length >= 2) inputs[inputs.length - 2].focus();
+  }
+
+  refreshVariantsEmptyState() {
+    const container = document.getElementById('inv-prod-variants-list');
+    const emptyMsg = document.getElementById('inv-prod-variants-empty');
+    if (container && emptyMsg) {
+      if (container.children.length === 0) emptyMsg.classList.remove('hidden');
+      else emptyMsg.classList.add('hidden');
+    }
+  }
+
+  collectProductVariantsFromForm() {
+    const rows = document.querySelectorAll('#inv-prod-variants-list .inv-variant-row');
+    const out = [];
+    rows.forEach(r => {
+      const vName = r.querySelector('.inv-var-name')?.value.trim() || '';
+      if (!vName) return;
+      const vType = r.querySelector('.inv-var-type')?.value || 'الطعم';
+      const vPrice = parseFloat(r.querySelector('.inv-var-price')?.value || 0) || 0;
+      const vStock = parseInt(r.querySelector('.inv-var-stock')?.value || 100, 10) || 100;
+      out.push({
+        variant_type: vType,
+        variant_name: vName,
+        price_modifier: vPrice,
+        stock: vStock,
+      });
+    });
+    return out;
+  }
+
   scanPackBarcodeWithCamera() {
     this.isScanningToPackField = true;
     window.posScanner?.openCameraModal();
@@ -785,6 +865,7 @@ class InventoryController {
     if (document.getElementById('inv-prod-description')) {
       document.getElementById('inv-prod-description').value = p.description || '';
     }
+    this.renderProductVariantsEditor(Array.isArray(p.variants) ? p.variants : []);
     if (document.getElementById('inv-adj-cash-amount')) document.getElementById('inv-adj-cash-amount').value = '';
     if (document.getElementById('inv-adj-note')) document.getElementById('inv-adj-note').value = '';
     this.renderProductPhotoState(p.image_url || p.image || '', p.gallery || []);
@@ -891,6 +972,7 @@ class InventoryController {
     const oldPriceRaw = document.getElementById('inv-prod-old-price')?.value;
     const oldPriceVal = oldPriceRaw !== '' && oldPriceRaw !== undefined ? parseFloat(oldPriceRaw) : null;
     const descriptionVal = document.getElementById('inv-prod-description')?.value.trim() || '';
+    const variantsList = this.collectProductVariantsFromForm();
     const stockChanged = !!(this.selectedProduct?.id && !this.selectedProduct?.isNew && Math.abs(stock - (parseFloat(this.originalStock || 0) || 0)) >= 0.0005);
     const adjReason = document.getElementById('inv-adj-reason')?.value || '';
     const adjCashRaw = document.getElementById('inv-adj-cash-amount')?.value;
@@ -913,6 +995,7 @@ class InventoryController {
       local_code: localCode,
       all_barcodes: this.selectedProduct?.all_barcodes || barcode,
       description: descriptionVal,
+      variants: variantsList,
       has_pack: hasPack,
       pack_name: packName,
       pack_barcode: packBarcode,
@@ -970,7 +1053,7 @@ class InventoryController {
           this.pendingImageBase64 = null;
         }
         this.originalStock = stock;
-        const fullProd = { ...normalizedProd, id: newId, image_url: finalImgUrl, has_real_image: finalHasImg };
+        const fullProd = { ...normalizedProd, id: newId, image_url: finalImgUrl, has_real_image: finalHasImg, variants: Array.isArray(res.variants) ? res.variants : variantsList };
 
         // Update or insert into local products list
         const idx = window.app.products.findIndex(p => (this.selectedProduct.id && p.id === this.selectedProduct.id) || (barcode && p.barcode === barcode));

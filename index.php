@@ -285,11 +285,14 @@ document.addEventListener('DOMContentLoaded', function() {
         
         <?php if(!empty($featured_products)): ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                <?php foreach($featured_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); ?>
+                <?php $home_variant_map = getProductVariantSummaryMap($pdo, array_column($featured_products, 'id')); ?>
+                <?php foreach($featured_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $home_variant_map[(int)$p['id']] ?? null; ?>
                     <div class="product-card group relative flex flex-col bg-royal-cream/40 rounded-2xl overflow-hidden shadow-sm border border-royal-gold/10 p-3 hover:shadow-lg transition-all duration-300">
                         <a href="product.php?id=<?php echo $p['id']; ?>" class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner">
                             <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
                                 <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10">خصم <?php echo $discount; ?>%</span>
+                            <?php elseif(!empty($p_var_info)): ?>
+                                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10 shadow-sm"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                             <?php endif; ?>
                             
                             <button type="button" onclick="toggleWishlist(event, <?php echo $p['id']; ?>)" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md transition-all z-20 focus:outline-none hover:scale-110">
@@ -311,6 +314,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <?php if(!empty($p['is_weight_based'])): ?>
                                     <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3.5 transition shadow-lg rounded-xl btn-shine flex items-center justify-center gap-1.5">
                                         ⚖️ اختر الوزن <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                                    </a>
+                                <?php elseif(!empty($p_var_info)): ?>
+                                    <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3.5 transition shadow-lg rounded-xl btn-shine flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-layer-group text-[11px]"></i> <?php echo htmlspecialchars(getVariantChooseButtonLabel($p_var_info)); ?> <i class="fa-solid fa-arrow-left text-[10px]"></i>
                                     </a>
                                 <?php else: ?>
                                     <form method="POST" action="">

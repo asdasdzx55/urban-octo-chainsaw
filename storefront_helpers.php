@@ -786,3 +786,146 @@ if (!function_exists('parseOrderItemsForDisplay')) {
         return $out;
     }
 }
+
+if (!function_exists('ensureProductVariantsSchema')) {
+    function ensureProductVariantsSchema(PDO $pdo): void {
+        static $done = false;
+        if ($done) return;
+        try {
+            $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            if ($driver === 'sqlite') {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS product_variants (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    product_id INTEGER NOT NULL,
+                    variant_type TEXT NOT NULL,
+                    variant_name TEXT NOT NULL,
+                    color_code TEXT NULL,
+                    price_modifier REAL DEFAULT 0,
+                    stock INTEGER DEFAULT 999,
+                    sku TEXT NULL,
+                    is_active INTEGER DEFAULT 1,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+                )");
+            } else {
+                $pdo->exec("CREATE TABLE IF NOT EXISTS product_variants (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    product_id INT NOT NULL,
+                    variant_type VARCHAR(50) NOT NULL,
+                    variant_name VARCHAR(100) NOT NULL,
+                    color_code VARCHAR(50) NULL,
+                    price_modifier DECIMAL(10,2) DEFAULT 0.00,
+                    stock INT DEFAULT 999,
+                    sku VARCHAR(100) NULL,
+                    is_active TINYINT DEFAULT 1,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_product_id (product_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            }
+            $done = true;
+        } catch (Exception $e) {}
+    }
+}
+
+if (!function_exists('saveProductVariantsList')) {
+    /**
+     * Replace active variants/flavors for a product atomically.
+     */
+    function saveProductVariantsList(PDO $pdo, int $product_id, array $variants): void {
+        if ($product_id <= 0) return;
+        ensureProductVariantsSchema($pdo);
+        $pdo->prepare("DELETE FROM product_variants WHERE product_id = ?")->execute([$product_id]);
+        $stmt = $pdo->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, color_code, price_modifier, stock, sku, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
+        foreach ($variants as $v) {
+            if (!is_array($v)) continue;
+            $v_name = trim((string)($v['variant_name'] ?? $v['name'] ?? ''));
+            if ($v_name === '') continue;
+            $v_type = trim((string)($v['variant_type'] ?? $v['type'] ?? 'الطعم'));
+            if ($v_type === '') $v_type = 'الطعم';
+            $v_color_raw = trim((string)($v['color_code'] ?? $v['color'] ?? ''));
+            $v_color = $v_color_raw !== '' ? $v_color_raw : null;
+            $v_price = (float)($v['price_modifier'] ?? $v['price'] ?? 0.0);
+            $v_stock = (isset($v['stock']) && $v['stock'] !== '' && $v['stock'] !== null) ? max(0, (int)$v['stock']) : 999;
+            $v_sku_raw = trim((string)($v['sku'] ?? ''));
+            $v_sku = $v_sku_raw !== '' ? $v_sku_raw : null;
+            $stmt->execute([$product_id, mb_substr($v_type, 0, 50), mb_substr($v_name, 0, 100), $v_color, $v_price, $v_stock, $v_sku]);
+        }
+    }
+}
+
+if (!function_exists('getProductVariantSummaryMap')) {
+    /**
+     * Batch-fetch active variant/flavor summaries for storefront product cards.
+     * Returns: [product_id => ['count' => int, 'primary_type' => string, 'names' => string[]]]
+     */
+    function getProductVariantSummaryMap(PDO $pdo, array $product_ids): array {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $product_ids), fn($x) => $x > 0)));
+        if (empty($ids)) return [];
+        $map = [];
+        try {
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $stmt = $pdo->prepare("SELECT product_id, variant_type, variant_name FROM product_variants WHERE product_id IN ({$ph}) AND is_active = 1 ORDER BY id ASC");
+            $stmt->execute($ids);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $pid = (int)$row['product_id'];
+                if (!isset($map[$pid])) {
+                    $map[$pid] = [
+                        'count' => 0,
+                        'primary_type' => trim((string)($row['variant_type'] ?? 'الطعم')) ?: 'الطعم',
+                        'names' => [],
+                    ];
+                }
+                $map[$pid]['count']++;
+                $nm = trim((string)($row['variant_name'] ?? ''));
+                if ($nm !== '' && count($map[$pid]['names']) < 6) {
+                    $map[$pid]['names'][] = $nm;
+                }
+            }
+        } catch (Exception $e) {}
+        return $map;
+    }
+}
+
+if (!function_exists('getSameBarcodeSiblingProducts')) {
+    /**
+     * Return other storefront-visible products sharing the exact same barcode (if any).
+     */
+    function getSameBarcodeSiblingProducts(PDO $pdo, array $product): array {
+        $pid = (int)($product['id'] ?? 0);
+        $bc = trim((string)($product['barcode'] ?? ''));
+        if ($pid <= 0 || $bc === '' || strlen($bc) < 4) return [];
+        try {
+            $vis = storefrontVisibleProductSql('p');
+            $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p WHERE p.barcode = ? AND p.id <> ? AND {$vis} ORDER BY p.id ASC LIMIT 12");
+            $stmt->execute([$bc, $pid]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            return [];
+        }
+    }
+}
+
+if (!function_exists('getVariantChooseButtonLabel')) {
+    function getVariantChooseButtonLabel(array $summary): string {
+        $type = trim((string)($summary['primary_type'] ?? 'الطعم'));
+        if ($type === 'الطعم') return 'اختر الطعم';
+        if ($type === 'النكهة') return 'اختر النكهة';
+        if ($type === 'الحجم') return 'اختر الحجم';
+        if ($type === 'اللون') return 'اختر اللون';
+        if ($type === 'المقاس') return 'اختر المقاس';
+        return 'اختر الخيار';
+    }
+}
+
+if (!function_exists('getVariantCountBadgeLabel')) {
+    function getVariantCountBadgeLabel(array $summary): string {
+        $cnt = (int)($summary['count'] ?? 0);
+        $type = trim((string)($summary['primary_type'] ?? 'الطعم'));
+        if ($type === 'الطعم' || $type === 'النكهة') {
+            if ($cnt === 1) return 'طعم متاح';
+            if ($cnt === 2) return 'طعمان متاحان';
+            return "{$cnt} أطعمة";
+        }
+        if ($cnt === 2) return 'خياران';
+        return "{$cnt} خيارات";
+    }
+}

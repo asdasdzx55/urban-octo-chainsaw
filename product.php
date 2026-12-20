@@ -56,7 +56,7 @@ $reviews = $reviews_stmt->fetchAll(PDO::FETCH_ASSOC);
 $total_reviews = count($reviews);
 $avg_rating = $total_reviews > 0 ? round(array_sum(array_column($reviews, 'rating')) / $total_reviews, 1) : 0;
 
-// جلب خيارات ومواصفات المنتج (Product Variants)
+// جلب خيارات ومواصفات المنتج (Product Variants / الأطعمة والنكهات)
 $var_stmt = $pdo->prepare("SELECT * FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
 $var_stmt->execute([$id]);
 $product_variants = $var_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -65,6 +65,9 @@ $grouped_variants = [];
 foreach ($product_variants as $v) {
     $grouped_variants[$v['variant_type']][] = $v;
 }
+
+// جلب منتجات أخرى بنفس الباركود (في حال كانت مضافة كمنتجين منفصلين)
+$same_barcode_siblings = getSameBarcodeSiblingProducts($pdo, $p);
 
 include 'header.php';
 ?>
@@ -252,17 +255,41 @@ include 'header.php';
                         </div>
                     <?php endif; ?>
 
-                    <!-- قسم خيارات ومواصفات المنتج (المقاسات، الألوان، السعات) -->
+                    <!-- قسم المنتجات الأخرى التي تشترك بنفس الباركود (إن وُجدت كمنتجات منفصلة) -->
+                    <?php if (!empty($same_barcode_siblings)): ?>
+                        <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/80 space-y-2.5">
+                            <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                                <span>خيارات / أطعمة أخرى متوفرة بنفس الباركود:</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-700 shadow-xs">
+                                    ✓ <?php echo htmlspecialchars($p['name']); ?>
+                                </span>
+                                <?php foreach ($same_barcode_siblings as $sib): ?>
+                                    <a href="product.php?id=<?php echo (int)$sib['id']; ?>" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition flex items-center gap-1.5">
+                                        <span><?php echo htmlspecialchars($sib['name']); ?></span>
+                                        <span class="text-[10px] font-mono text-emerald-700">(<?php echo htmlspecialchars($sib['price']); ?> <?php echo htmlspecialchars($settings['store_currency'] ?? 'ج.م'); ?>)</span>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- قسم خيارات ومواصفات المنتج (الأطعمة، النكهات، الأحجام، الألوان) -->
                     <?php if (!empty($grouped_variants)): ?>
                         <div class="space-y-5 pt-2 border-t border-b border-royal-gold/15 py-5">
                             <?php foreach ($grouped_variants as $v_type => $v_items): 
                                 $is_color_group = ($v_type === 'اللون' || !empty(array_filter($v_items, fn($it) => !empty($it['color_code']))));
+                                $is_flavor_group = ($v_type === 'الطعم' || $v_type === 'النكهة');
                             ?>
                                 <div>
                                     <div class="flex justify-between items-center mb-2.5">
                                         <label class="block text-xs font-bold text-royal-dark flex items-center gap-1.5">
                                             <?php if ($is_color_group): ?>
                                                 <i class="fa-solid fa-palette text-royal-darkgold text-xs"></i>
+                                            <?php elseif ($is_flavor_group): ?>
+                                                <i class="fa-solid fa-utensils text-emerald-600 text-xs"></i>
                                             <?php else: ?>
                                                 <i class="fa-solid fa-sliders text-royal-darkgold text-xs"></i>
                                             <?php endif; ?>
@@ -604,6 +631,7 @@ include 'header.php';
             }
 
             let totalMod = 0;
+            let selectedLabels = [];
             radios.forEach(r => {
                 if (r.checked) {
                     const mod = parseFloat(r.getAttribute('data-price-mod')) || 0;
@@ -611,6 +639,7 @@ include 'header.php';
 
                     const vType = r.getAttribute('data-type');
                     const vName = r.getAttribute('data-name');
+                    if (vName) selectedLabels.push(vName);
                     const lbl = document.querySelector(`.selected-variant-label[data-for-type="${vType}"]`);
                     if (lbl) lbl.textContent = vName;
 
@@ -651,8 +680,13 @@ include 'header.php';
                 priceDisplay.textContent = parseFloat(newTotal);
             }
 
-            if (btnCart && isWeightBased && currentWeightLabel) {
-                btnCart.innerHTML = `إضافة (${safeEscape(currentWeightLabel)}) للحقيبة <i class="fa-solid fa-bag-shopping ms-1"></i>`;
+            if (btnCart) {
+                const chosenParts = [];
+                if (isWeightBased && currentWeightLabel) chosenParts.push(currentWeightLabel);
+                if (selectedLabels.length > 0) chosenParts.push(selectedLabels.join(' - '));
+                if (chosenParts.length > 0) {
+                    btnCart.innerHTML = `إضافة (${safeEscape(chosenParts.join(' | '))}) للحقيبة <i class="fa-solid fa-bag-shopping ms-1"></i>`;
+                }
             }
         }
 

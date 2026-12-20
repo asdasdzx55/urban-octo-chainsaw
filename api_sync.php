@@ -481,6 +481,27 @@ try {
                 }
             } catch (Exception $e) {}
 
+            $variants_map = [];
+            try {
+                $var_rows = $pdo->query("
+                    SELECT id, product_id, variant_type, variant_name, color_code, price_modifier, stock
+                    FROM product_variants
+                    WHERE is_active = 1
+                    ORDER BY id ASC
+                ")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($var_rows as $vr) {
+                    $vpid = (int)$vr['product_id'];
+                    $variants_map[$vpid][] = [
+                        'id' => (int)$vr['id'],
+                        'variant_type' => (string)$vr['variant_type'],
+                        'variant_name' => (string)$vr['variant_name'],
+                        'color_code' => $vr['color_code'] ?: '',
+                        'price_modifier' => (float)($vr['price_modifier'] ?? 0),
+                        'stock' => (int)($vr['stock'] ?? 999),
+                    ];
+                }
+            } catch (Exception $e) {}
+
             // تنسيق الأرقام والحقول
             foreach ($products as &$p) {
                 $p['id'] = (int)$p['id'];
@@ -504,6 +525,7 @@ try {
                 $p['pack_barcode'] = $p['pack_barcode'] ?? '';
                 $p['pack_price'] = (float)($p['pack_price'] ?? 0);
                 $p['pack_qty'] = (float)($p['pack_qty'] ?? 1);
+                $p['variants'] = $variants_map[$p['id']] ?? [];
             }
             unset($p);
             echo json_encode([
@@ -3882,12 +3904,23 @@ try {
                 $action_done = 'inserted';
             }
 
+            if (array_key_exists('variants', $data) && is_array($data['variants'])) {
+                saveProductVariantsList($pdo, (int)$final_id, $data['variants']);
+            }
+
             $fresh_stmt = $pdo->prepare("SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, local_code, all_barcodes, image_url, description, has_pack, pack_name, pack_barcode, pack_price, pack_qty, is_weight_based, unit_type FROM products WHERE id = ? LIMIT 1");
             $fresh_stmt->execute([$final_id]);
             $fresh_prod = $fresh_stmt->fetch(PDO::FETCH_ASSOC) ?: [];
             if (!empty($fresh_prod)) {
                 $fresh_prod['image_url'] = resolveProductDisplayImage($pdo, $fresh_prod);
                 $fresh_prod['has_real_image'] = ($fresh_prod['image_url'] !== '');
+                try {
+                    $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
+                    $v_st->execute([(int)$final_id]);
+                    $fresh_prod['variants'] = $v_st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                } catch (Exception $e) {
+                    $fresh_prod['variants'] = [];
+                }
             }
 
             echo json_encode([
@@ -3895,10 +3928,34 @@ try {
                 'action' => $action_done,
                 'product_id' => (int)$final_id,
                 'product' => $fresh_prod,
+                'variants' => $fresh_prod['variants'] ?? [],
                 'image_url' => $fresh_prod['image_url'] ?? '',
                 'has_real_image' => !empty($fresh_prod['has_real_image']),
                 'adjustment' => $adj_result,
                 'message' => "✅ تم حفظ بيانات الصنف ({$name}) بنجاح" . ($adj_result && !empty($adj_result['adjusted']) ? " وتسوية الجرد ({$adj_result['reason_label']})." : ".")
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'save_product_variants':
+            $data = !empty($json_payload) ? $json_payload : $_POST;
+            $product_id = (int)($data['product_id'] ?? $data['id'] ?? 0);
+            $variants = $data['variants'] ?? [];
+            if (is_string($variants)) {
+                $variants = json_decode($variants, true) ?: [];
+            }
+            if ($product_id <= 0 || !is_array($variants)) {
+                echo json_encode(['success' => false, 'error' => 'معرف المنتج أو قائمة الأطعمة غير صحيحة'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+            saveProductVariantsList($pdo, $product_id, $variants);
+            $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
+            $v_st->execute([$product_id]);
+            $saved = $v_st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            echo json_encode([
+                'success' => true,
+                'product_id' => $product_id,
+                'variants' => $saved,
+                'message' => '✅ تم حفظ الأطعمة / الخيارات للمنتج بنجاح.'
             ], JSON_UNESCAPED_UNICODE);
             break;
 

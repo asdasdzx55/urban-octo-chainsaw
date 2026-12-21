@@ -24,6 +24,8 @@ class PurchasesController {
     this.unitFilter = 'all';
     this.costMin = null;
     this.costMax = null;
+    this.priceMin = null;
+    this.priceMax = null;
     this.loadFromStorage();
     this.searchQuery = '';
     this.categories = [];
@@ -423,6 +425,8 @@ class PurchasesController {
     const unitSel = document.getElementById('purch-filter-unit');
     const minEl = document.getElementById('purch-filter-cost-min');
     const maxEl = document.getElementById('purch-filter-cost-max');
+    const pMinEl = document.getElementById('purch-filter-price-min');
+    const pMaxEl = document.getElementById('purch-filter-price-max');
 
     if (catSel) this.activeCategory = catSel.value || 'all';
     if (!keepSub) {
@@ -437,6 +441,10 @@ class PurchasesController {
     const maxVal = maxEl && maxEl.value !== '' ? parseFloat(maxEl.value) : NaN;
     this.costMin = !isNaN(minVal) ? minVal : null;
     this.costMax = !isNaN(maxVal) ? maxVal : null;
+    const pMinVal = pMinEl && pMinEl.value !== '' ? parseFloat(pMinEl.value) : NaN;
+    const pMaxVal = pMaxEl && pMaxEl.value !== '' ? parseFloat(pMaxEl.value) : NaN;
+    this.priceMin = !isNaN(pMinVal) ? pMinVal : null;
+    this.priceMax = !isNaN(pMaxVal) ? pMaxVal : null;
 
     this.catalogLimit = 40;
     this.updateFilterBadge();
@@ -451,6 +459,8 @@ class PurchasesController {
     this.unitFilter = 'all';
     this.costMin = null;
     this.costMax = null;
+    this.priceMin = null;
+    this.priceMax = null;
     this.searchQuery = '';
     const sInp = document.getElementById('purch-search-input');
     if (sInp) sInp.value = '';
@@ -458,6 +468,10 @@ class PurchasesController {
     if (minEl) minEl.value = '';
     const maxEl = document.getElementById('purch-filter-cost-max');
     if (maxEl) maxEl.value = '';
+    const pMinEl = document.getElementById('purch-filter-price-min');
+    if (pMinEl) pMinEl.value = '';
+    const pMaxEl = document.getElementById('purch-filter-price-max');
+    if (pMaxEl) pMaxEl.value = '';
     this.catalogLimit = 40;
     this.populateFilterPanelSelects();
     this.renderCategories();
@@ -473,6 +487,8 @@ class PurchasesController {
     if (this.unitFilter && this.unitFilter !== 'all') count++;
     if (this.costMin !== null) count++;
     if (this.costMax !== null) count++;
+    if (this.priceMin !== null) count++;
+    if (this.priceMax !== null) count++;
     const badge = document.getElementById('purch-active-filter-badge');
     const btn = document.getElementById('btn-purch-toggle-filter');
     if (badge) {
@@ -594,6 +610,10 @@ class PurchasesController {
       const cost = parseFloat(p.cost || 0);
       if (this.costMin !== null && cost < this.costMin) return false;
       if (this.costMax !== null && cost > this.costMax) return false;
+
+      const sellPrice = parseFloat(p.price || 0);
+      if (this.priceMin !== null && sellPrice < this.priceMin) return false;
+      if (this.priceMax !== null && sellPrice > this.priceMax) return false;
 
       if (!this.searchQuery) return true;
 

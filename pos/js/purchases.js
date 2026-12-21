@@ -19,9 +19,15 @@ class PurchasesController {
     this.discountAmount = 0;
     this.items = []; // Array of items in current purchase invoice
     this.activeCategory = 'all';
+    this.activeSubCategory = 'all';
+    this.stockFilter = 'all';
+    this.unitFilter = 'all';
+    this.costMin = null;
+    this.costMax = null;
     this.loadFromStorage();
     this.searchQuery = '';
     this.categories = [];
+    this.subCategoriesMap = {};
     this.invoiceNumber = '';
     this.invoiceDate = '';
     this.history = [];
@@ -352,23 +358,144 @@ class PurchasesController {
     this.updateTotalsDisplay();
   }
 
-  /* ==================== CATALOG & SEARCH ==================== */
+  /* ==================== CATALOG, FILTER PANEL & SEARCH ==================== */
   extractCategories() {
     const products = window.app?.products || [];
     const set = new Set();
+    const subMap = {};
     products.forEach(p => {
       const cat = (p.category && p.category.trim()) || 'عام';
       set.add(cat);
+      const sub = (p.sub_category || p.subcategory || '').trim();
+      if (sub) {
+        if (!subMap[cat]) subMap[cat] = new Set();
+        subMap[cat].add(sub);
+      }
     });
     this.categories = Array.from(set);
+    this.subCategoriesMap = subMap;
+    this.populateFilterPanelSelects();
+  }
+
+  populateFilterPanelSelects() {
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const catSel = document.getElementById('purch-filter-category');
+    if (catSel) {
+      catSel.innerHTML = '<option value="all">-- كل الأقسام --</option>' +
+        this.categories.map(c => '<option value="' + escHtml(c) + '"' + (this.activeCategory === c ? ' selected' : '') + '>' + escHtml(c) + '</option>').join('');
+    }
+    const subSel = document.getElementById('purch-filter-subcategory');
+    if (subSel) {
+      const subsSet = new Set();
+      if (this.activeCategory && this.activeCategory !== 'all' && this.subCategoriesMap[this.activeCategory]) {
+        this.subCategoriesMap[this.activeCategory].forEach(s => subsSet.add(s));
+      } else {
+        Object.values(this.subCategoriesMap || {}).forEach(st => st.forEach(s => subsSet.add(s)));
+      }
+      const subs = Array.from(subsSet);
+      subSel.innerHTML = '<option value="all">-- كل الفرعي --</option>' +
+        subs.map(s => '<option value="' + escHtml(s) + '"' + (this.activeSubCategory === s ? ' selected' : '') + '>' + escHtml(s) + '</option>').join('');
+    }
+    const stockSel = document.getElementById('purch-filter-stock');
+    if (stockSel) stockSel.value = this.stockFilter || 'all';
+    const unitSel = document.getElementById('purch-filter-unit');
+    if (unitSel) unitSel.value = this.unitFilter || 'all';
+    this.updateFilterBadge();
+  }
+
+  toggleFilterPanel(forceState = null) {
+    const panel = document.getElementById('purch-filter-panel');
+    if (!panel) return;
+    const shouldShow = forceState !== null ? !!forceState : panel.classList.contains('hidden');
+    if (shouldShow) {
+      this.extractCategories();
+      panel.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons({ root: panel });
+    } else {
+      panel.classList.add('hidden');
+    }
+  }
+
+  onFilterPanelChange(keepSub = false) {
+    const catSel = document.getElementById('purch-filter-category');
+    const subSel = document.getElementById('purch-filter-subcategory');
+    const stockSel = document.getElementById('purch-filter-stock');
+    const unitSel = document.getElementById('purch-filter-unit');
+    const minEl = document.getElementById('purch-filter-cost-min');
+    const maxEl = document.getElementById('purch-filter-cost-max');
+
+    if (catSel) this.activeCategory = catSel.value || 'all';
+    if (!keepSub) {
+      this.activeSubCategory = 'all';
+      this.populateFilterPanelSelects();
+    } else if (subSel) {
+      this.activeSubCategory = subSel.value || 'all';
+    }
+    if (stockSel) this.stockFilter = stockSel.value || 'all';
+    if (unitSel) this.unitFilter = unitSel.value || 'all';
+    const minVal = minEl && minEl.value !== '' ? parseFloat(minEl.value) : NaN;
+    const maxVal = maxEl && maxEl.value !== '' ? parseFloat(maxEl.value) : NaN;
+    this.costMin = !isNaN(minVal) ? minVal : null;
+    this.costMax = !isNaN(maxVal) ? maxVal : null;
+
+    this.catalogLimit = 40;
+    this.updateFilterBadge();
+    this.renderCategories();
+    this.renderCatalogGrid();
+  }
+
+  resetFilters() {
+    this.activeCategory = 'all';
+    this.activeSubCategory = 'all';
+    this.stockFilter = 'all';
+    this.unitFilter = 'all';
+    this.costMin = null;
+    this.costMax = null;
+    this.searchQuery = '';
+    const sInp = document.getElementById('purch-search-input');
+    if (sInp) sInp.value = '';
+    const minEl = document.getElementById('purch-filter-cost-min');
+    if (minEl) minEl.value = '';
+    const maxEl = document.getElementById('purch-filter-cost-max');
+    if (maxEl) maxEl.value = '';
+    this.catalogLimit = 40;
+    this.populateFilterPanelSelects();
+    this.renderCategories();
+    this.renderCatalogGrid();
+    window.app?.showToast('تمت إعادة ضبط فلاتر المشتريات', 'info');
+  }
+
+  updateFilterBadge() {
+    let count = 0;
+    if (this.activeCategory && this.activeCategory !== 'all') count++;
+    if (this.activeSubCategory && this.activeSubCategory !== 'all') count++;
+    if (this.stockFilter && this.stockFilter !== 'all') count++;
+    if (this.unitFilter && this.unitFilter !== 'all') count++;
+    if (this.costMin !== null) count++;
+    if (this.costMax !== null) count++;
+    const badge = document.getElementById('purch-active-filter-badge');
+    const btn = document.getElementById('btn-purch-toggle-filter');
+    if (badge) {
+      badge.textContent = String(count);
+      if (count > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+    if (btn) {
+      if (count > 0) {
+        btn.classList.add('ring-2', 'ring-indigo-400');
+      } else {
+        btn.classList.remove('ring-2', 'ring-indigo-400');
+      }
+    }
   }
 
   renderCategories() {
     const bar = document.getElementById('purch-categories-bar');
+    const subBar = document.getElementById('purch-subcategories-bar');
     if (!bar) return;
 
     const products = window.app?.products || [];
-    let html = '<button onclick="window.purchasesController.filterCategory(\'all\')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ' + 
+    let html = '<button type="button" onclick="window.purchasesController.filterCategory(\'all\')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ' + 
       (this.activeCategory === 'all' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-indigo-300') + '">' +
       'جميع الأصناف (' + products.length + ')' +
     '</button>';
@@ -384,11 +511,45 @@ class PurchasesController {
     });
 
     bar.innerHTML = html;
+
+    if (subBar) {
+      if (this.activeCategory !== 'all' && this.subCategoriesMap && this.subCategoriesMap[this.activeCategory] && this.subCategoriesMap[this.activeCategory].size > 0) {
+        const subs = Array.from(this.subCategoriesMap[this.activeCategory]);
+        let subHtml = '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">' +
+          '<span class="text-[11px] font-bold text-gray-400 shrink-0">فرعي:</span>' +
+          '<button type="button" onclick="window.purchasesController.filterSubCategory(\'all\')" class="px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition border ' +
+            (this.activeSubCategory === 'all' ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700') + '">الكل</button>';
+        subs.forEach(sub => {
+          const isSel = this.activeSubCategory === sub;
+          subHtml += '<button type="button" data-sub="' + escAttr(sub) + '" onclick="window.purchasesController.filterSubCategory(this.getAttribute(\'data-sub\'))" class="px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition border ' +
+            (isSel ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700') + '">' +
+            escAttr(sub) + '</button>';
+        });
+        subHtml += '</div>';
+        subBar.innerHTML = subHtml;
+        subBar.classList.remove('hidden');
+      } else {
+        subBar.innerHTML = '';
+        subBar.classList.add('hidden');
+      }
+    }
   }
 
   filterCategory(cat) {
     this.activeCategory = cat;
+    this.activeSubCategory = 'all';
     this.catalogLimit = 40;
+    this.populateFilterPanelSelects();
+    this.renderCategories();
+    this.renderCatalogGrid();
+  }
+
+  filterSubCategory(sub) {
+    this.activeSubCategory = sub || 'all';
+    this.catalogLimit = 40;
+    const subSel = document.getElementById('purch-filter-subcategory');
+    if (subSel) subSel.value = this.activeSubCategory;
+    this.updateFilterBadge();
     this.renderCategories();
     this.renderCatalogGrid();
   }
@@ -415,6 +576,25 @@ class PurchasesController {
     let filtered = products.filter(p => {
       const matchCat = this.activeCategory === 'all' || (p.category || 'عام') === this.activeCategory;
       if (!matchCat) return false;
+
+      if (this.activeSubCategory && this.activeSubCategory !== 'all') {
+        const pSub = (p.sub_category || p.subcategory || '').trim();
+        if (pSub !== this.activeSubCategory) return false;
+      }
+
+      const stock = parseFloat(p.stock || 0);
+      if (this.stockFilter === 'zero' && stock > 0) return false;
+      if (this.stockFilter === 'low' && (stock <= 0 || stock > 3)) return false;
+      if (this.stockFilter === 'in_stock' && stock <= 0) return false;
+
+      const isWeight = p.unit_type === 'weight' || p.unit === 'كجم' || p.is_weight;
+      if (this.unitFilter === 'piece' && isWeight) return false;
+      if (this.unitFilter === 'weight' && !isWeight) return false;
+
+      const cost = parseFloat(p.cost || 0);
+      if (this.costMin !== null && cost < this.costMin) return false;
+      if (this.costMax !== null && cost > this.costMax) return false;
+
       if (!this.searchQuery) return true;
 
       const nameMatch = (p.name || '').toLowerCase().includes(this.searchQuery);

@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.6.3';
+    window.APP_VERSION = '3.6.4';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -2574,12 +2574,19 @@
           <!-- Right Column: Products Catalog & Search (8 cols on Desktop) -->
           <div id="purch-catalog-column" class="col-span-1 lg:col-span-8 xl:col-span-8 2xl:col-span-8 flex flex-col gap-3 sm:gap-3.5">
             
-            <!-- Search Bar, Camera Scan & Add Custom Product Button -->
+            <!-- Search Bar, Filter, Camera Scan & Add Custom Product Button -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl p-2.5 sm:p-3 border border-gray-200/80 dark:border-gray-700 shadow-xs flex items-center gap-2 flex-wrap sm:flex-nowrap">
-              <div class="relative flex-1 min-w-[200px]">
+              <div class="relative flex-1 min-w-[150px]">
                 <i data-lucide="search" class="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 <input type="text" id="purch-search-input" oninput="window.purchasesController.onSearchInput(this.value)" placeholder="ابحث باسم الصنف، كوده، أو امسح الباركود..." class="w-full bg-gray-50 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-xl ps-9 pe-3 py-2 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-indigo-500">
               </div>
+
+              <!-- Filter Toggle Button (Mobile & Desktop) -->
+              <button type="button" id="btn-purch-toggle-filter" onclick="window.purchasesController.toggleFilterPanel()" class="h-9 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-bold text-xs transition flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800 shrink-0 cursor-pointer" title="فلترة وتصفية الأصناف حسب القسم أو المخزون أو التكلفة">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span>فلترة</span>
+                <span id="purch-active-filter-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-mono font-black flex items-center justify-center">0</span>
+              </button>
 
               <!-- Camera Scanner Button (Mobile only) -->
               <button type="button" onclick="window.purchasesController.openCameraScanner()" class="lg:hidden h-9 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs hover:bg-indigo-100 transition flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800 shrink-0" title="مسح باركود الصنف بكاميرا الهاتف">
@@ -2590,12 +2597,79 @@
               <!-- Add Custom Product Button -->
               <button type="button" onclick="window.purchasesController.openNewCustomProductModal()" class="h-9 px-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold text-xs hover:bg-gray-200 transition flex items-center gap-1 shrink-0 border border-gray-200 dark:border-gray-600" title="إضافة صنف جديد غير موجود بالكتالوج">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>+ صنف جديد</span>
+                <span>صنف جديد</span>
               </button>
+            </div>
+
+            <!-- Collapsible Filter Panel for Purchases -->
+            <div id="purch-filter-panel" class="hidden bg-gradient-to-r from-indigo-50/90 via-sky-50/70 to-purple-50/70 dark:from-gray-800 dark:via-gray-800 dark:to-gray-800/90 p-3 sm:p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm flex flex-col gap-2.5 shrink-0">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-indigo-100 dark:border-gray-700/80">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-2xs">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span class="text-xs font-bold text-gray-900 dark:text-white">فلترة أصناف المشتريات</span>
+                </div>
+                <button type="button" onclick="window.purchasesController.toggleFilterPanel(false)" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xs font-bold px-2 py-0.5 rounded-lg hover:bg-gray-200/60 dark:hover:bg-gray-700 transition cursor-pointer">
+                  ✕ إخفاء
+                </button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">القسم الرئيسي:</label>
+                  <select id="purch-filter-category" onchange="window.purchasesController.onFilterPanelChange()" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                    <option value="all">-- كل الأقسام --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">القسم الفرعي:</label>
+                  <select id="purch-filter-subcategory" onchange="window.purchasesController.onFilterPanelChange(true)" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                    <option value="all">-- كل الفرعي --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">حالة المخزون:</label>
+                  <select id="purch-filter-stock" onchange="window.purchasesController.onFilterPanelChange(true)" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                    <option value="all">الكل (يشمل كمية 0)</option>
+                    <option value="zero">كمية صفر أو ناقص (للشراء)</option>
+                    <option value="low">مخزون منخفض (3 أو أقل)</option>
+                    <option value="in_stock">متوفر بالمخزن (أكبر من 0)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">نوع الوحدة:</label>
+                  <select id="purch-filter-unit" onchange="window.purchasesController.onFilterPanelChange(true)" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                    <option value="all">الكل (قطعة ووزن)</option>
+                    <option value="piece">قطعة فقط</option>
+                    <option value="weight">وزن / ميزان فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">أقل تكلفة (ج.م):</label>
+                  <input type="number" id="purch-filter-cost-min" min="0" step="0.5" placeholder="من" oninput="window.purchasesController.onFilterPanelChange(true)" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1">أعلى تكلفة (ج.م):</label>
+                  <input type="number" id="purch-filter-cost-max" min="0" step="0.5" placeholder="إلى" oninput="window.purchasesController.onFilterPanelChange(true)" class="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div class="col-span-2 flex items-center gap-1.5">
+                  <button type="button" onclick="window.purchasesController.resetFilters()" class="flex-1 py-1.5 px-3 rounded-xl bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold transition cursor-pointer">
+                    إعادة ضبط
+                  </button>
+                  <button type="button" onclick="window.purchasesController.toggleFilterPanel(false)" class="flex-1 py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                    عرض النتائج
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Categories Bar -->
             <div id="purch-categories-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Sub Categories Pill Bar -->
+            <div id="purch-subcategories-bar" class="hidden shrink-0">
               <!-- Rendered dynamically -->
             </div>
 
@@ -6080,7 +6154,7 @@
   <script src="js/cart.js?v=3.6.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
   <script src="js/inventory.js?v=3.6.3"></script>
-  <script src="js/purchases.js?v=3.6.3"></script>
+  <script src="js/purchases.js?v=3.6.4"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.3.0"></script>
   <script src="js/delivery-settlement.js?v=3.3.0"></script>

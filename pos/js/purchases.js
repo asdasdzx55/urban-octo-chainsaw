@@ -373,12 +373,13 @@ class PurchasesController {
       'جميع الأصناف (' + products.length + ')' +
     '</button>';
 
+    const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     this.categories.forEach(cat => {
       const count = products.filter(p => (p.category || 'عام') === cat).length;
       const isSelected = this.activeCategory === cat;
-      html += '<button onclick="window.purchasesController.filterCategory(\'' + cat + '\')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ' + 
+      html += '<button type="button" data-cat="' + escAttr(cat) + '" onclick="window.purchasesController.filterCategory(this.getAttribute(\'data-cat\'))" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ' + 
         (isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-indigo-300') + '">' +
-        cat + ' (' + count + ')' +
+        escAttr(cat) + ' (' + count + ')' +
       '</button>';
     });
 
@@ -419,7 +420,9 @@ class PurchasesController {
       const nameMatch = (p.name || '').toLowerCase().includes(this.searchQuery);
       const barcodeMatch = (p.barcode || '').toLowerCase().includes(this.searchQuery);
       const codeMatch = (p.local_code || '').toLowerCase().includes(this.searchQuery);
-      return nameMatch || barcodeMatch || codeMatch;
+      const allBcMatch = (p.all_barcodes || '').toLowerCase().includes(this.searchQuery);
+      const subMatch = (p.sub_category || p.subcategory || '').toLowerCase().includes(this.searchQuery);
+      return nameMatch || barcodeMatch || codeMatch || allBcMatch || subMatch || String(p.id) === this.searchQuery;
     });
 
     if (filtered.length === 0) {
@@ -438,25 +441,27 @@ class PurchasesController {
     const currentLimit = this.catalogLimit || 40;
     const toRender = filtered.slice(0, currentLimit);
 
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     let html = toRender.map(p => {
       const cost = parseFloat(p.cost || 0);
       const price = parseFloat(p.price || 0);
       const stock = parseFloat(p.stock || 0);
       const isWeight = p.unit_type === 'weight' || p.unit === 'كجم' || p.is_weight;
+      const isZeroOrNeg = stock <= 0;
 
-      return '<div onclick="window.purchasesController.openProductEntryModal(' + p.id + ')" class="p-3.5 bg-white dark:bg-gray-800 rounded-3xl border border-gray-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-indigo-500 dark:hover:border-indigo-400 cursor-pointer flex flex-col justify-between gap-2.5 select-none active:scale-98 transition group">' +
+      return '<div onclick="window.purchasesController.openProductEntryModal(' + Number(p.id) + ')" class="p-3.5 bg-white dark:bg-gray-800 rounded-3xl border border-gray-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-indigo-500 dark:hover:border-indigo-400 cursor-pointer flex flex-col justify-between gap-2.5 select-none active:scale-98 transition group">' +
         '<div class="flex items-center justify-between gap-1 text-[10px]">' +
           (isWeight 
             ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold border border-amber-200 dark:border-amber-800">⚖️ ميزان</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800">📦 قطعة</span>'
           ) +
-          '<span class="font-bold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-mono">' +
+          '<span class="font-bold px-2 py-0.5 rounded-full font-mono ' + (isZeroOrNeg ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300') + '">' +
             'مخزن: ' + stock + ' ' + (isWeight ? 'كجم' : 'ق') +
           '</span>' +
         '</div>' +
 
         '<div class="my-0.5">' +
-          '<h4 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 min-h-[2.2rem]">' + p.name + '</h4>' +
+          '<h4 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 min-h-[2.2rem]">' + escHtml(p.name) + '</h4>' +
           (p.barcode ? '<p class="text-[10px] text-gray-400 font-mono mt-0.5 truncate">' + p.barcode + '</p>' : '') +
         '</div>' +
 
@@ -489,7 +494,7 @@ class PurchasesController {
 
   /* ==================== PURCHASE CART ACTIONS ==================== */
   addProductToPurchaseCart(productId, customQty = null) {
-    const prod = window.app?.products?.find(p => p.id === productId);
+    const prod = window.app?.products?.find(p => Number(p.id) === Number(productId));
     if (!prod) return;
 
     const isWeight = prod.unit_type === 'weight' || prod.unit === 'كجم' || prod.is_weight;
@@ -549,7 +554,7 @@ class PurchasesController {
     const unitLabel = document.getElementById('purch-modal-unit-label');
 
     if (productId) {
-      const prod = window.app?.products?.find(p => p.id === productId);
+      const prod = window.app?.products?.find(p => Number(p.id) === Number(productId));
       if (!prod) return;
       this.activeModalProduct = prod;
 

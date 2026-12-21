@@ -30,12 +30,13 @@ if ($is_edit) {
     $product_gallery = $gal_stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // جلب خيارات ومواصفات المنتج (Variants)
+    ensureProductVariantsSchema($pdo);
     $var_stmt = $pdo->prepare("SELECT * FROM product_variants WHERE product_id = ? ORDER BY id ASC");
     $var_stmt->execute([$prod_id]);
     $product_variants = $var_stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// دالة مساعدة لحفظ خيارات ومواصفات المنتج
+// دالة مساعدة لحفظ خيارات ومواصفات المنتج مع صورة منفصلة لكل طعم/رائحة
 function saveProductVariantsHelper($pdo, $target_prod_id) {
     $list = [];
     if (isset($_POST['variant_name']) && is_array($_POST['variant_name'])) {
@@ -44,14 +45,33 @@ function saveProductVariantsHelper($pdo, $target_prod_id) {
         $colors = $_POST['variant_color'] ?? [];
         $prices = $_POST['variant_price'] ?? [];
         $stocks = $_POST['variant_stock'] ?? [];
+        $existing_imgs = $_POST['variant_existing_image'] ?? [];
+        $files = $_FILES['variant_image_file'] ?? null;
 
         foreach ($names as $idx => $v_name) {
             $v_name = trim((string)$v_name);
             if ($v_name === '') continue;
+
+            $v_img = trim((string)($existing_imgs[$idx] ?? ''));
+            if (is_array($files) && isset($files['name'][$idx]) && ($files['error'][$idx] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && !empty($files['tmp_name'][$idx])) {
+                $single_file = [
+                    'name' => $files['name'][$idx],
+                    'type' => $files['type'][$idx] ?? '',
+                    'tmp_name' => $files['tmp_name'][$idx],
+                    'error' => $files['error'][$idx],
+                    'size' => $files['size'][$idx] ?? 0,
+                ];
+                $uploaded = uploadImage($single_file);
+                if ($uploaded && isRealProductImage($uploaded)) {
+                    $v_img = $uploaded;
+                }
+            }
+
             $list[] = [
                 'variant_type' => trim((string)($types[$idx] ?? 'الطعم')) ?: 'الطعم',
                 'variant_name' => $v_name,
                 'color_code' => !empty($colors[$idx]) ? trim((string)$colors[$idx]) : null,
+                'image_url' => ($v_img !== '' && isRealProductImage($v_img)) ? $v_img : null,
                 'price_modifier' => (float)($prices[$idx] ?? 0.00),
                 'stock' => (isset($stocks[$idx]) && $stocks[$idx] !== '') ? (int)$stocks[$idx] : 999,
             ];
@@ -119,16 +139,16 @@ if (isset($_POST['add_product'])) {
     $category = trim($_POST['category']);
     $sub_category = !empty($_POST['sub_category']) ? trim($_POST['sub_category']) : null;
     $description = trim($_POST['description']);
+    $price = (float)$_POST['price'];
+    $old_price = !empty($_POST['old_price']) ? (float)$_POST['old_price'] : null;
+
+    $is_weight_based = isset($_POST['is_weight_based']) ? 1 : 0;
     if ($description === '' && !empty($name)) {
         $ai_gen = generateAiProductDescription($name, $category, $sub_category ?? '', $price, (bool)$is_weight_based);
         if ($ai_gen['success'] && !empty($ai_gen['description'])) {
             $description = $ai_gen['description'];
         }
     }
-    $price = (float)$_POST['price'];
-    $old_price = !empty($_POST['old_price']) ? (float)$_POST['old_price'] : null;
-
-    $is_weight_based = isset($_POST['is_weight_based']) ? 1 : 0;
     $weight_unit = trim($_POST['weight_unit'] ?? 'كيلو');
     $weight_options_arr = [];
     if (!empty($_POST['weight_val']) && is_array($_POST['weight_val'])) {
@@ -459,8 +479,9 @@ include 'admin_nav.php';
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" onclick="addVariantPreset('two_flavors')" class="bg-emerald-600 text-white hover:bg-emerald-700 text-[10px] font-bold px-3 py-1.5 rounded-lg transition shadow-sm">+ طعمين سريع</button>
-                            <button type="button" onclick="addVariantRow('الطعم', '', '', 0, 100)" class="bg-royal-charcoal text-white hover:bg-royal-gold hover:text-royal-charcoal text-[10px] font-bold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1">
-                                <i class="fa-solid fa-plus"></i> إضافة طعم / خيار
+                            <button type="button" onclick="addVariantPreset('scents')" class="bg-sky-600 text-white hover:bg-sky-700 text-[10px] font-bold px-3 py-1.5 rounded-lg transition shadow-sm">+ روائح (ليمون/فانيليا/لافندر)</button>
+                            <button type="button" onclick="addVariantRow('الطعم', '', '', 0, 100, '')" class="bg-royal-charcoal text-white hover:bg-royal-gold hover:text-royal-charcoal text-[10px] font-bold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> إضافة طعم / رائحة / خيار
                             </button>
                             <button type="button" onclick="addVariantPreset('sizes')" class="bg-white border border-gray-200 hover:border-royal-gold text-[10px] font-bold text-gray-700 px-2.5 py-1.5 rounded-lg transition shadow-sm">+ أحجام</button>
                             <button type="button" onclick="addVariantPreset('colors')" class="bg-white border border-gray-200 hover:border-royal-gold text-[10px] font-bold text-gray-700 px-2.5 py-1.5 rounded-lg transition shadow-sm">+ ألوان</button>
@@ -471,10 +492,11 @@ include 'admin_nav.php';
                         <table class="w-full text-right text-xs">
                             <thead class="bg-emerald-500/10 text-gray-600 text-[10px] border-b border-emerald-200/70">
                                 <tr>
-                                    <th class="p-2.5 font-bold w-1/5">نوع الخيار</th>
-                                    <th class="p-2.5 font-bold w-1/4">اسم الطعم / الخيار</th>
-                                    <th class="p-2.5 font-bold w-1/4 text-center">اللون (اختياري)</th>
-                                    <th class="p-2.5 font-bold w-1/5">فرق السعر (+ الإضافي)</th>
+                                    <th class="p-2.5 font-bold w-24">نوع الخيار</th>
+                                    <th class="p-2.5 font-bold">اسم الطعم / الرائحة</th>
+                                    <th class="p-2.5 font-bold w-40 text-center">صورة الخيار</th>
+                                    <th class="p-2.5 font-bold w-28 text-center">اللون (اختياري)</th>
+                                    <th class="p-2.5 font-bold w-24">فرق السعر (+)</th>
                                     <th class="p-2.5 font-bold w-16 text-center">المخزون</th>
                                     <th class="p-2.5 font-bold w-10 text-center">حذف</th>
                                 </tr>
@@ -482,7 +504,7 @@ include 'admin_nav.php';
                             <tbody id="variants-tbody" class="divide-y divide-emerald-100"></tbody>
                         </table>
                         <div id="no-variants-msg" class="hidden text-center py-5 text-gray-400 text-xs">
-                            لا توجد أطعمة أو خيارات مضافة بعد لهذا المنتج (سيظهر كمنتج عادي بدون اختيار طعم).
+                            لا توجد أطعمة أو روائح أو خيارات مضافة بعد لهذا المنتج (مثال: مولتو شوكولاتة/كراميل أو منظف ليمون/فانيليا/لافندر مع صورة لكل نوع).
                         </div>
                     </div>
                 </div>
@@ -671,14 +693,14 @@ function checkVariantsEmpty() {
     }
 }
 
-function addVariantRow(type = 'الطعم', name = '', color = '', price = 0, stock = 100) {
+function addVariantRow(type = 'الطعم', name = '', color = '', price = 0, stock = 100, imageUrl = '') {
     const tbody = document.getElementById('variants-tbody');
     if (!tbody) return;
 
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-royal-sand/20 transition-colors';
 
-    const typesList = ['الطعم', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع', 'السعة', 'الخامة', 'أخرى'];
+    const typesList = ['الطعم', 'الرائحة', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع', 'السعة', 'الخامة', 'أخرى'];
     let typeOptions = '';
     typesList.forEach(t => {
         const isSel = (t === type) ? 'selected' : '';
@@ -687,6 +709,7 @@ function addVariantRow(type = 'الطعم', name = '', color = '', price = 0, st
 
     const defaultColor = color ? color : (type === 'اللون' ? '#111827' : '');
     const colorVisibility = (type === 'اللون' || color) ? '' : 'opacity-40 grayscale';
+    const hasImg = !!(imageUrl && String(imageUrl).trim() !== '');
 
     tr.innerHTML = `
         <td class="py-2.5 pr-1">
@@ -695,12 +718,23 @@ function addVariantRow(type = 'الطعم', name = '', color = '', price = 0, st
             </select>
         </td>
         <td class="py-2.5 px-2">
-            <input type="text" name="variant_name[]" value="${escapeHtml(name)}" required placeholder="مثال: جبنة / فلفل / فراولة / شوكولاتة" class="w-full p-2 border border-gray-200 bg-white rounded-lg text-xs outline-none focus:border-royal-gold font-semibold">
+            <input type="text" name="variant_name[]" value="${escapeHtml(name)}" required placeholder="مثال: شوكولاتة / كراميل / ليمون / لافندر" class="w-full p-2 border border-gray-200 bg-white rounded-lg text-xs outline-none focus:border-royal-gold font-semibold">
         </td>
         <td class="py-2.5 px-2 text-center">
-            <div class="color-picker-box flex items-center justify-center gap-1.5 ${colorVisibility} transition-all">
-                <input type="color" value="${defaultColor || '#111827'}" oninput="syncColorInput(this, 'picker')" class="w-7 h-7 rounded-lg cursor-pointer border border-gray-200 p-0 bg-transparent shrink-0">
-                <input type="text" name="variant_color[]" value="${escapeHtml(color)}" oninput="syncColorInput(this, 'text')" placeholder="#HEX" class="w-20 p-1.5 border border-gray-200 bg-white rounded-lg text-[10px] font-mono text-center outline-none focus:border-royal-gold uppercase font-bold" dir="ltr">
+            <div class="flex items-center justify-center gap-1.5">
+                <img src="${hasImg ? escapeHtml(imageUrl) : ''}" class="variant-img-preview w-9 h-9 rounded-lg object-cover border border-gray-200 bg-gray-100 shrink-0 ${hasImg ? '' : 'hidden'}" alt="">
+                <input type="hidden" name="variant_existing_image[]" class="variant-existing-image" value="${escapeHtml(imageUrl || '')}">
+                <label class="cursor-pointer px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold transition whitespace-nowrap">
+                    <i class="fa-solid fa-camera ml-1"></i>${hasImg ? 'تغيير' : 'رفع صورة'}
+                    <input type="file" name="variant_image_file[]" accept="image/*" class="hidden" onchange="previewVariantImageInput(this)">
+                </label>
+                <button type="button" onclick="clearVariantRowImage(this)" class="variant-clear-img-btn text-red-500 hover:text-red-700 text-xs font-bold px-1 ${hasImg ? '' : 'hidden'}" title="إزالة الصورة">×</button>
+            </div>
+        </td>
+        <td class="py-2.5 px-2 text-center">
+            <div class="color-picker-box flex items-center justify-center gap-1 ${colorVisibility} transition-all">
+                <input type="color" value="${defaultColor || '#111827'}" oninput="syncColorInput(this, 'picker')" class="w-6 h-6 rounded-lg cursor-pointer border border-gray-200 p-0 bg-transparent shrink-0">
+                <input type="text" name="variant_color[]" value="${escapeHtml(color)}" oninput="syncColorInput(this, 'text')" placeholder="#HEX" class="w-16 p-1 border border-gray-200 bg-white rounded-lg text-[10px] font-mono text-center outline-none focus:border-royal-gold uppercase font-bold" dir="ltr">
             </div>
         </td>
         <td class="py-2.5 px-2">
@@ -721,6 +755,35 @@ function addVariantRow(type = 'الطعم', name = '', color = '', price = 0, st
 
     tbody.appendChild(tr);
     checkVariantsEmpty();
+}
+
+function previewVariantImageInput(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const td = inputEl.closest('td');
+    const preview = td ? td.querySelector('.variant-img-preview') : null;
+    const clearBtn = td ? td.querySelector('.variant-clear-img-btn') : null;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        if (preview) {
+            preview.src = ev.target.result;
+            preview.classList.remove('hidden');
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearVariantRowImage(btn) {
+    const td = btn.closest('td');
+    if (!td) return;
+    const preview = td.querySelector('.variant-img-preview');
+    const hidden = td.querySelector('.variant-existing-image');
+    const fileInput = td.querySelector('input[type="file"]');
+    if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+    if (hidden) hidden.value = '';
+    if (fileInput) fileInput.value = '';
+    btn.classList.add('hidden');
 }
 
 function syncColorInput(el, source) {
@@ -768,8 +831,12 @@ function removeVariantRow(btn) {
 
 function addVariantPreset(preset) {
     if (preset === 'two_flavors') {
-        addVariantRow('الطعم', '', '', 0, 100);
-        addVariantRow('الطعم', '', '', 0, 100);
+        addVariantRow('الطعم', '', '', 0, 100, '');
+        addVariantRow('الطعم', '', '', 0, 100, '');
+    } else if (preset === 'scents') {
+        addVariantRow('الرائحة', 'ليمون', '', 0, 100, '');
+        addVariantRow('الرائحة', 'فانيليا', '', 0, 100, '');
+        addVariantRow('الرائحة', 'لافندر', '', 0, 100, '');
     } else if (preset === 'sizes') {
         const sizes = ['صغير', 'وسط', 'كبير', 'عائلي'];
         sizes.forEach(s => addVariantRow('الحجم', s, '', 0, 50));
@@ -817,7 +884,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // تعبئة الخيارات الحالية
     if (existingVariants && existingVariants.length > 0) {
         existingVariants.forEach(v => {
-            addVariantRow(v.variant_type, v.variant_name, v.color_code || '', v.price_modifier, v.stock);
+            addVariantRow(v.variant_type, v.variant_name, v.color_code || '', v.price_modifier, v.stock, v.image_url || '');
         });
     }
     checkVariantsEmpty();

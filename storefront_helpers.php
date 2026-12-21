@@ -800,12 +800,21 @@ if (!function_exists('ensureProductVariantsSchema')) {
                     variant_type TEXT NOT NULL,
                     variant_name TEXT NOT NULL,
                     color_code TEXT NULL,
+                    image_url TEXT NULL,
                     price_modifier REAL DEFAULT 0,
                     stock INTEGER DEFAULT 999,
                     sku TEXT NULL,
                     is_active INTEGER DEFAULT 1,
                     created_at TEXT DEFAULT CURRENT_TIMESTAMP
                 )");
+                $cols = $pdo->query("PRAGMA table_info(product_variants)")->fetchAll(PDO::FETCH_ASSOC);
+                $has_img = false;
+                foreach ($cols as $c) {
+                    if (($c['name'] ?? '') === 'image_url') { $has_img = true; break; }
+                }
+                if (!$has_img) {
+                    $pdo->exec("ALTER TABLE product_variants ADD COLUMN image_url TEXT NULL");
+                }
             } else {
                 $pdo->exec("CREATE TABLE IF NOT EXISTS product_variants (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -813,6 +822,7 @@ if (!function_exists('ensureProductVariantsSchema')) {
                     variant_type VARCHAR(50) NOT NULL,
                     variant_name VARCHAR(100) NOT NULL,
                     color_code VARCHAR(50) NULL,
+                    image_url VARCHAR(500) NULL,
                     price_modifier DECIMAL(10,2) DEFAULT 0.00,
                     stock INT DEFAULT 999,
                     sku VARCHAR(100) NULL,
@@ -820,6 +830,10 @@ if (!function_exists('ensureProductVariantsSchema')) {
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     INDEX idx_product_id (product_id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                $chk = $pdo->query("SHOW COLUMNS FROM product_variants LIKE 'image_url'")->fetch(PDO::FETCH_ASSOC);
+                if (!$chk) {
+                    $pdo->exec("ALTER TABLE product_variants ADD COLUMN image_url VARCHAR(500) NULL AFTER color_code");
+                }
             }
             $done = true;
         } catch (Exception $e) {}
@@ -828,13 +842,14 @@ if (!function_exists('ensureProductVariantsSchema')) {
 
 if (!function_exists('saveProductVariantsList')) {
     /**
-     * Replace active variants/flavors for a product atomically.
+     * Replace active variants/flavors/scents for a product atomically (supports per-variant image_url).
      */
     function saveProductVariantsList(PDO $pdo, int $product_id, array $variants): void {
         if ($product_id <= 0) return;
         ensureProductVariantsSchema($pdo);
         $pdo->prepare("DELETE FROM product_variants WHERE product_id = ?")->execute([$product_id]);
-        $stmt = $pdo->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, color_code, price_modifier, stock, sku, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
+        $stmt = $pdo->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, color_code, image_url, price_modifier, stock, sku, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)");
+        $first_real_variant_image = '';
         foreach ($variants as $v) {
             if (!is_array($v)) continue;
             $v_name = trim((string)($v['variant_name'] ?? $v['name'] ?? ''));
@@ -843,28 +858,59 @@ if (!function_exists('saveProductVariantsList')) {
             if ($v_type === '') $v_type = 'الطعم';
             $v_color_raw = trim((string)($v['color_code'] ?? $v['color'] ?? ''));
             $v_color = $v_color_raw !== '' ? $v_color_raw : null;
+            $v_img_raw = trim((string)($v['image_url'] ?? $v['image'] ?? ''));
+            $v_img = ($v_img_raw !== '' && isRealProductImage($v_img_raw)) ? mb_substr($v_img_raw, 0, 500) : null;
+            if ($v_img !== null && $first_real_variant_image === '') {
+                $first_real_variant_image = $v_img;
+            }
             $v_price = (float)($v['price_modifier'] ?? $v['price'] ?? 0.0);
             $v_stock = (isset($v['stock']) && $v['stock'] !== '' && $v['stock'] !== null) ? max(0, (int)$v['stock']) : 999;
             $v_sku_raw = trim((string)($v['sku'] ?? ''));
             $v_sku = $v_sku_raw !== '' ? $v_sku_raw : null;
-            $stmt->execute([$product_id, mb_substr($v_type, 0, 50), mb_substr($v_name, 0, 100), $v_color, $v_price, $v_stock, $v_sku]);
+            $stmt->execute([$product_id, mb_substr($v_type, 0, 50), mb_substr($v_name, 0, 100), $v_color, $v_img, $v_price, $v_stock, $v_sku]);
+        }
+
+        // If the product itself has no real main image yet, promote the first variant photo so it publishes on storefront.
+        if ($first_real_variant_image !== '') {
+            try {
+                $cur_stmt = $pdo->prepare("SELECT image_url FROM products WHERE id = ? LIMIT 1");
+                $cur_stmt->execute([$product_id]);
+                $cur_img = (string)($cur_stmt->fetchColumn() ?: '');
+                $gal_cnt = 0;
+                $gal_stmt = $pdo->prepare("SELECT image_path FROM product_images WHERE product_id = ?");
+                $gal_stmt->execute([$product_id]);
+                foreach ($gal_stmt->fetchAll(PDO::FETCH_COLUMN) as $gp) {
+                    if (isRealProductImage((string)$gp)) $gal_cnt++;
+                }
+                if (!isRealProductImage($cur_img) && $gal_cnt === 0) {
+                    $pdo->prepare("DELETE FROM product_images WHERE product_id = ? AND (LOWER(image_path) LIKE '%placeholder.php%' OR TRIM(COALESCE(image_path,'')) = '')")->execute([$product_id]);
+                    $pdo->prepare("INSERT INTO product_images (product_id, image_path, is_main) VALUES (?, ?, 1)")->execute([$product_id, $first_real_variant_image]);
+                    $pdo->prepare("UPDATE products SET image_url = ? WHERE id = ?")->execute([$first_real_variant_image, $product_id]);
+                }
+            } catch (Exception $e) {}
         }
     }
 }
 
 if (!function_exists('getProductVariantSummaryMap')) {
     /**
-     * Batch-fetch active variant/flavor summaries for storefront product cards.
-     * Returns: [product_id => ['count' => int, 'primary_type' => string, 'names' => string[]]]
+     * Batch-fetch active variant/flavor/scent summaries for storefront product cards.
+     * Returns: [product_id => ['count' => int, 'primary_type' => string, 'names' => string[], 'has_images' => bool]]
      */
     function getProductVariantSummaryMap(PDO $pdo, array $product_ids): array {
         $ids = array_values(array_unique(array_filter(array_map('intval', $product_ids), fn($x) => $x > 0)));
         if (empty($ids)) return [];
+        ensureProductVariantsSchema($pdo);
         $map = [];
         try {
             $ph = implode(',', array_fill(0, count($ids), '?'));
-            $stmt = $pdo->prepare("SELECT product_id, variant_type, variant_name FROM product_variants WHERE product_id IN ({$ph}) AND is_active = 1 ORDER BY id ASC");
-            $stmt->execute($ids);
+            try {
+                $stmt = $pdo->prepare("SELECT product_id, variant_type, variant_name, image_url FROM product_variants WHERE product_id IN ({$ph}) AND is_active = 1 ORDER BY id ASC");
+                $stmt->execute($ids);
+            } catch (Exception $inner) {
+                $stmt = $pdo->prepare("SELECT product_id, variant_type, variant_name, NULL AS image_url FROM product_variants WHERE product_id IN ({$ph}) AND is_active = 1 ORDER BY id ASC");
+                $stmt->execute($ids);
+            }
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $pid = (int)$row['product_id'];
                 if (!isset($map[$pid])) {
@@ -872,9 +918,13 @@ if (!function_exists('getProductVariantSummaryMap')) {
                         'count' => 0,
                         'primary_type' => trim((string)($row['variant_type'] ?? 'الطعم')) ?: 'الطعم',
                         'names' => [],
+                        'has_images' => false,
                     ];
                 }
                 $map[$pid]['count']++;
+                if (isRealProductImage($row['image_url'] ?? '')) {
+                    $map[$pid]['has_images'] = true;
+                }
                 $nm = trim((string)($row['variant_name'] ?? ''));
                 if ($nm !== '' && count($map[$pid]['names']) < 6) {
                     $map[$pid]['names'][] = $nm;
@@ -908,6 +958,7 @@ if (!function_exists('getVariantChooseButtonLabel')) {
     function getVariantChooseButtonLabel(array $summary): string {
         $type = trim((string)($summary['primary_type'] ?? 'الطعم'));
         if ($type === 'الطعم') return 'اختر الطعم';
+        if ($type === 'الرائحة') return 'اختر الرائحة';
         if ($type === 'النكهة') return 'اختر النكهة';
         if ($type === 'الحجم') return 'اختر الحجم';
         if ($type === 'اللون') return 'اختر اللون';
@@ -924,6 +975,11 @@ if (!function_exists('getVariantCountBadgeLabel')) {
             if ($cnt === 1) return 'طعم متاح';
             if ($cnt === 2) return 'طعمان متاحان';
             return "{$cnt} أطعمة";
+        }
+        if ($type === 'الرائحة') {
+            if ($cnt === 1) return 'رائحة متاحة';
+            if ($cnt === 2) return 'رائحتان متاحتان';
+            return "{$cnt} روائح";
         }
         if ($cnt === 2) return 'خياران';
         return "{$cnt} خيارات";

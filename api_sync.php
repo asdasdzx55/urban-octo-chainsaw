@@ -483,8 +483,9 @@ try {
 
             $variants_map = [];
             try {
+                ensureProductVariantsSchema($pdo);
                 $var_rows = $pdo->query("
-                    SELECT id, product_id, variant_type, variant_name, color_code, price_modifier, stock
+                    SELECT id, product_id, variant_type, variant_name, color_code, image_url, price_modifier, stock
                     FROM product_variants
                     WHERE is_active = 1
                     ORDER BY id ASC
@@ -496,6 +497,7 @@ try {
                         'variant_type' => (string)$vr['variant_type'],
                         'variant_name' => (string)$vr['variant_name'],
                         'color_code' => $vr['color_code'] ?: '',
+                        'image_url' => !empty($vr['image_url']) ? trim((string)$vr['image_url']) : '',
                         'price_modifier' => (float)($vr['price_modifier'] ?? 0),
                         'stock' => (int)($vr['stock'] ?? 999),
                     ];
@@ -658,15 +660,32 @@ try {
 
             $ids = array_column($rows, 'id');
             $gal_by_prod = [];
+            $vars_by_prod = [];
             if (!empty($ids)) {
+                $ph = implode(',', array_fill(0, count($ids), '?'));
                 try {
-                    $ph = implode(',', array_fill(0, count($ids), '?'));
                     $gs = $pdo->prepare("SELECT product_id, id, image_path, is_main FROM product_images WHERE product_id IN ({$ph}) ORDER BY is_main DESC, id ASC");
                     $gs->execute($ids);
                     foreach ($gs->fetchAll(PDO::FETCH_ASSOC) as $gr) {
                         if (isRealProductImage($gr['image_path'] ?? '')) {
                             $gal_by_prod[(int)$gr['product_id']][] = $gr;
                         }
+                    }
+                } catch (Exception $e) {}
+                try {
+                    ensureProductVariantsSchema($pdo);
+                    $vs = $pdo->prepare("SELECT id, product_id, variant_type, variant_name, color_code, image_url, price_modifier, stock FROM product_variants WHERE product_id IN ({$ph}) AND is_active = 1 ORDER BY id ASC");
+                    $vs->execute($ids);
+                    foreach ($vs->fetchAll(PDO::FETCH_ASSOC) as $vr) {
+                        $vars_by_prod[(int)$vr['product_id']][] = [
+                            'id' => (int)$vr['id'],
+                            'variant_type' => (string)$vr['variant_type'],
+                            'variant_name' => (string)$vr['variant_name'],
+                            'color_code' => $vr['color_code'] ?: '',
+                            'image_url' => !empty($vr['image_url']) ? trim((string)$vr['image_url']) : '',
+                            'price_modifier' => (float)($vr['price_modifier'] ?? 0),
+                            'stock' => (int)($vr['stock'] ?? 999),
+                        ];
                     }
                 } catch (Exception $e) {}
             }
@@ -680,6 +699,7 @@ try {
                 $r['stock'] = (float)($r['stock'] ?? 0);
                 $r['description'] = $r['description'] ?? '';
                 $r['gallery'] = $gal_by_prod[$rid] ?? [];
+                $r['variants'] = $vars_by_prod[$rid] ?? [];
                 $img = isRealProductImage($r['image_url'] ?? '')
                     ? trim((string)$r['image_url'])
                     : (!empty($r['gallery']) ? trim((string)$r['gallery'][0]['image_path']) : '');
@@ -706,7 +726,9 @@ try {
             $data = !empty($json_payload) ? $json_payload : $_POST;
             $product_id = (int)($data['product_id'] ?? $data['id'] ?? 0);
             $barcode_lookup = trim((string)($data['barcode'] ?? $data['local_code'] ?? ''));
-            $set_main = !isset($data['set_main']) || (bool)$data['set_main'];
+            $variant_only = !empty($data['variant_only']);
+            $variant_id = (int)($data['variant_id'] ?? 0);
+            $set_main = $variant_only ? false : (!isset($data['set_main']) || (bool)$data['set_main']);
 
             if ($product_id <= 0 && $barcode_lookup !== '') {
                 $st = $pdo->prepare("SELECT id FROM products WHERE barcode = ? OR local_code = ? OR pack_barcode = ? LIMIT 1");
@@ -756,6 +778,45 @@ try {
 
             if ($saved_rel_path === '') {
                 echo json_encode(['success' => false, 'error' => 'لم يتم استلام ملف صورة صالح.'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+
+            if ($variant_only) {
+                ensureProductVariantsSchema($pdo);
+                if ($variant_id > 0) {
+                    $pdo->prepare("UPDATE product_variants SET image_url = ? WHERE id = ? AND product_id = ?")
+                        ->execute([$saved_rel_path, $variant_id, $product_id]);
+                }
+                $cur_real = isRealProductImage($prod_row['image_url'] ?? '');
+                $has_real_gal = 0;
+                $gal_chk = $pdo->prepare("SELECT image_path FROM product_images WHERE product_id = ?");
+                $gal_chk->execute([$product_id]);
+                foreach ($gal_chk->fetchAll(PDO::FETCH_COLUMN) as $gp) {
+                    if (isRealProductImage((string)$gp)) $has_real_gal++;
+                }
+                $auto_promoted = false;
+                if (!$cur_real && $has_real_gal === 0) {
+                    $pdo->prepare("DELETE FROM product_images WHERE product_id = ? AND (LOWER(image_path) LIKE '%placeholder.php%' OR TRIM(COALESCE(image_path,'')) = '')")->execute([$product_id]);
+                    $pdo->prepare("INSERT INTO product_images (product_id, image_path, is_main) VALUES (?, ?, 1)")->execute([$product_id, $saved_rel_path]);
+                    $pdo->prepare("UPDATE products SET image_url = ? WHERE id = ?")->execute([$saved_rel_path, $product_id]);
+                    $auto_promoted = true;
+                }
+                $final_main = syncProductPrimaryImage($pdo, $product_id);
+                $gal_list = $pdo->prepare("SELECT id, image_path, is_main FROM product_images WHERE product_id = ? ORDER BY is_main DESC, id ASC");
+                $gal_list->execute([$product_id]);
+                echo json_encode([
+                    'success' => true,
+                    'message' => '✅ تم رفع صورة الخيار بنجاح.',
+                    'product_id' => $product_id,
+                    'variant_id' => $variant_id,
+                    'variant_only' => true,
+                    'auto_promoted_main' => $auto_promoted,
+                    'image_url' => $saved_rel_path,
+                    'product_main_image' => $final_main ?: $saved_rel_path,
+                    'uploaded_path' => $saved_rel_path,
+                    'has_real_image' => true,
+                    'gallery' => $gal_list->fetchAll(PDO::FETCH_ASSOC),
+                ], JSON_UNESCAPED_UNICODE);
                 break;
             }
 
@@ -3915,7 +3976,8 @@ try {
                 $fresh_prod['image_url'] = resolveProductDisplayImage($pdo, $fresh_prod);
                 $fresh_prod['has_real_image'] = ($fresh_prod['image_url'] !== '');
                 try {
-                    $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
+                    ensureProductVariantsSchema($pdo);
+                    $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, image_url, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
                     $v_st->execute([(int)$final_id]);
                     $fresh_prod['variants'] = $v_st->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 } catch (Exception $e) {
@@ -3948,7 +4010,7 @@ try {
                 break;
             }
             saveProductVariantsList($pdo, $product_id, $variants);
-            $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
+            $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, image_url, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
             $v_st->execute([$product_id]);
             $saved = $v_st->fetchAll(PDO::FETCH_ASSOC) ?: [];
             echo json_encode([

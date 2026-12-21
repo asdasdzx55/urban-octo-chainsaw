@@ -241,12 +241,13 @@ class App {
       </button>
     `;
 
+    const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     this.categories.forEach(cat => {
       const count = this.products.filter(p => (p.category || 'عام') === cat).length;
       const isSelected = this.activeCategory === cat;
       html += `
-        <button onclick="window.app.filterByCategory('${cat}')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-indigo-300'}">
-          ${cat} (${count})
+        <button type="button" data-cat="${escAttr(cat)}" onclick="window.app.filterByCategory(this.getAttribute('data-cat'))" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border ${isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-indigo-300'}">
+          ${escAttr(cat)} (${count})
         </button>
       `;
     });
@@ -261,9 +262,9 @@ class App {
 
     if (this.activeCategory && this.activeCategory !== 'all') {
       html += `
-        <button onclick="window.categoryController?.editCategory('${this.activeCategory}')" class="px-2.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border border-blue-300 dark:border-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center gap-1 cursor-pointer shadow-2xs" title="تعديل وتغيير اسم هذا القسم الرئيسي (${this.activeCategory})">
+        <button type="button" data-cat="${escAttr(this.activeCategory)}" onclick="window.categoryController?.editCategory(this.getAttribute('data-cat'))" class="px-2.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border border-blue-300 dark:border-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center gap-1 cursor-pointer shadow-2xs" title="تعديل وتغيير اسم هذا القسم الرئيسي">
           <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-          <span>✏️ تعديل (${this.activeCategory})</span>
+          <span>✏️ تعديل (${escAttr(this.activeCategory)})</span>
         </button>
       `;
     }
@@ -292,22 +293,22 @@ class App {
         subs.forEach(sub => {
           const isSubSelected = this.activeSubCategory === sub;
           subHtml += `
-            <button onclick="window.app.filterBySubCategory('${sub}')" class="px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border ${isSubSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-50'}">
-              ${sub}
+            <button type="button" data-sub="${escAttr(sub)}" onclick="window.app.filterBySubCategory(this.getAttribute('data-sub'))" class="px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border ${isSubSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-50'}">
+              ${escAttr(sub)}
             </button>
           `;
         });
 
         // Quick add subcategory or edit selected subcategory
         subHtml += `
-          <button onclick="window.categoryController?.openCategoryManagerModal('${this.activeCategory}', true)" class="px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border border-dashed border-emerald-300 dark:border-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer" title="إضافة قسم فرعي جديد تحت (${this.activeCategory})">
+          <button type="button" data-cat="${escAttr(this.activeCategory)}" onclick="window.categoryController?.openCategoryManagerModal(this.getAttribute('data-cat'), true)" class="px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border border-dashed border-emerald-300 dark:border-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer" title="إضافة قسم فرعي جديد">
             <span>➕ فرعي جديد</span>
           </button>
         `;
 
         if (this.activeSubCategory && this.activeSubCategory !== 'all') {
           subHtml += `
-            <button onclick="window.categoryController?.editCategory('${this.activeCategory}', '${this.activeSubCategory}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border border-blue-300 dark:border-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center gap-1 cursor-pointer" title="تعديل اسم الفرعي (${this.activeSubCategory})">
+            <button type="button" data-cat="${escAttr(this.activeCategory)}" data-sub="${escAttr(this.activeSubCategory)}" onclick="window.categoryController?.editCategory(this.getAttribute('data-cat'), this.getAttribute('data-sub'))" class="px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border border-blue-300 dark:border-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center gap-1 cursor-pointer" title="تعديل اسم الفرعي">
               <span>✏️ تعديل الفرعي</span>
             </button>
           `;
@@ -498,8 +499,13 @@ class App {
     this.renderProducts();
   }
 
+  loadMoreDetailedProducts() {
+    this._detailedPageLimit = (this._detailedPageLimit || 48) + 48;
+    this.renderProductsWithList(this._detailedFilteredList || []);
+  }
+
   onProductCardClick(productId) {
-    const product = this.products.find(p => p.id === productId);
+    const product = this.products.find(p => Number(p.id) === Number(productId));
     if (product) {
       const isWeight = product.unit_type === 'weight' || product.unit === 'كجم' || product.is_weight;
       if (isWeight) {
@@ -513,7 +519,7 @@ class App {
 
   addPackToCart(event, productId) {
     if (event) event.stopPropagation();
-    const product = this.products.find(p => p.id === productId);
+    const product = this.products.find(p => Number(p.id) === Number(productId));
     if (product) {
       window.posScanner?.playSuccessBeep();
       window.cart?.addPackItem(product, 1);
@@ -699,18 +705,22 @@ class App {
       if (maxPrice !== null && price > maxPrice) {
         return false;
       }
-      // 3. Text Search (Name, Barcode, SKU)
+      // 3. Text Search (Name, Barcode, Local Code, All Barcodes, SKU)
       if (query) {
         const name = (p.name || '').toLowerCase();
         const barcode = (p.barcode || '').toLowerCase();
+        const localCode = (p.local_code || '').toLowerCase();
+        const allBarcodes = (p.all_barcodes || '').toLowerCase();
         const sku = (p.sku || '').toLowerCase();
-        if (!name.includes(query) && !barcode.includes(query) && !sku.includes(query)) {
+        if (!name.includes(query) && !barcode.includes(query) && !localCode.includes(query) && !allBarcodes.includes(query) && !sku.includes(query) && String(p.id) !== query) {
           return false;
         }
       }
       return true;
     });
 
+    this._detailedFilteredList = filtered;
+    this._detailedPageLimit = 48;
     this.renderProductsWithList(filtered);
   }
 
@@ -742,23 +752,24 @@ class App {
       return;
     }
 
-    const toDisplay = list.slice(0, 48);
+    const currentLimit = this._detailedPageLimit || 48;
+    const toDisplay = list.slice(0, currentLimit);
     grid.innerHTML = toDisplay.map(p => {
       const price = parseFloat(p.price || 0);
       const stock = parseFloat(p.stock || 0);
       const isWeight = p.unit_type === 'weight' || p.unit === 'كجم' || p.is_weight;
-      const isOutOfStock = stock <= 0;
+      const isLowStock = stock <= (isWeight ? 2 : 3);
 
       return `
-        <div onclick="window.app.onProductClicked(${p.id})" 
-             class="group relative bg-white dark:bg-gray-800 rounded-2xl p-2.5 border border-gray-200/80 dark:border-gray-700/80 shadow-2xs hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-150 flex flex-col justify-between cursor-pointer select-none ${isOutOfStock ? 'opacity-60 bg-gray-50 dark:bg-gray-900/40' : 'active:scale-98'}">
+        <div onclick="window.app.onProductCardClick(${Number(p.id)})" 
+             class="product-card group relative bg-white dark:bg-gray-800 rounded-2xl p-2.5 border border-gray-200/90 dark:border-gray-700/80 shadow-2xs hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-150 flex flex-col justify-between cursor-pointer select-none active:scale-98">
           
           <div class="flex items-start justify-between gap-1.5 mb-1.5">
             <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isWeight ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300' : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'} truncate max-w-[110px]">
               ${p.category || 'عام'}
             </span>
-            <span class="text-[10px] font-mono font-semibold ${stock <= 3 ? 'text-rose-500 font-bold' : 'text-gray-400 dark:text-gray-500'}">
-              المتاح: ${stock}
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${isLowStock ? 'bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-400 border border-rose-200 dark:border-rose-800' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'}">
+              ${isWeight ? parseFloat(stock).toFixed(2) + ' كجم' : stock + ' ق'}
             </span>
           </div>
 
@@ -774,16 +785,19 @@ class App {
               ${isWeight ? '<span class="text-[9px] text-amber-600 dark:text-amber-400 font-bold">⚖️ وزن ميزان</span>' : ''}
             </div>
 
-            <button type="button" class="w-7 h-7 rounded-xl bg-indigo-50 group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white dark:bg-gray-700 dark:group-hover:bg-indigo-600 dark:text-gray-300 dark:group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+            <button type="button" class="w-7 h-7 rounded-xl bg-indigo-50 group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white dark:bg-gray-700 dark:group-hover:bg-indigo-600 dark:text-gray-300 dark:group-hover:text-white flex items-center justify-center transition-all shadow-2xs pointer-events-none">
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
           </div>
 
         </div>
       `;
-    }).join('') + (list.length > 48 ? `
+    }).join('') + (list.length > currentLimit ? `
       <div class="col-span-full py-4 text-center">
-        <p class="text-xs text-gray-400 font-bold">تم عرض أول 48 نتيجة من إجمالي ${list.length} صنف مطابق</p>
+        <button type="button" onclick="window.app.loadMoreDetailedProducts()" class="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 mx-auto cursor-pointer">
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+          <span>عرض المزيد (متبقي ${list.length - currentLimit} صنف)</span>
+        </button>
       </div>
     ` : '');
 

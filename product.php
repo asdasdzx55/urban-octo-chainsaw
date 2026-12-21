@@ -56,14 +56,21 @@ $reviews = $reviews_stmt->fetchAll(PDO::FETCH_ASSOC);
 $total_reviews = count($reviews);
 $avg_rating = $total_reviews > 0 ? round(array_sum(array_column($reviews, 'rating')) / $total_reviews, 1) : 0;
 
-// جلب خيارات ومواصفات المنتج (Product Variants / الأطعمة والنكهات)
+// جلب خيارات ومواصفات المنتج (Product Variants / الأطعمة، الروائح، النكهات)
+ensureProductVariantsSchema($pdo);
 $var_stmt = $pdo->prepare("SELECT * FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
 $var_stmt->execute([$id]);
 $product_variants = $var_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $grouped_variants = [];
+$existing_gallery_paths = array_map(fn($g) => trim((string)($g['image_path'] ?? '')), $gallery);
 foreach ($product_variants as $v) {
     $grouped_variants[$v['variant_type']][] = $v;
+    $v_img = trim((string)($v['image_url'] ?? ''));
+    if ($v_img !== '' && isRealProductImage($v_img) && !in_array($v_img, $existing_gallery_paths, true)) {
+        $gallery[] = ['image_path' => $v_img, 'variant_image' => true];
+        $existing_gallery_paths[] = $v_img;
+    }
 }
 
 // جلب منتجات أخرى بنفس الباركود (في حال كانت مضافة كمنتجين منفصلين)
@@ -124,7 +131,7 @@ include 'header.php';
                 <div class="swiper-wrapper">
                     <?php if(!empty($gallery)): ?>
                         <?php foreach($gallery as $img): ?>
-                        <div class="swiper-slide flex items-center justify-center bg-gray-50">
+                        <div class="swiper-slide flex items-center justify-center bg-gray-50" data-img-src="<?php echo htmlspecialchars($img['image_path']); ?>">
                             <img src="<?php echo htmlspecialchars($img['image_path']); ?>" class="w-full h-full object-cover" alt="Product Image">
                         </div>
                         <?php endforeach; ?>
@@ -148,7 +155,7 @@ include 'header.php';
             <div class="swiper product-swiper-thumbs mt-4 h-24">
                 <div class="swiper-wrapper">
                     <?php foreach($gallery as $img): ?>
-                    <div class="swiper-slide bg-gray-100">
+                    <div class="swiper-slide bg-gray-100" data-img-src="<?php echo htmlspecialchars($img['image_path']); ?>">
                         <img src="<?php echo htmlspecialchars($img['image_path']); ?>" class="w-full h-full object-cover" alt="Product Thumb" loading="lazy" decoding="async">
                     </div>
                     <?php endforeach; ?>
@@ -209,7 +216,7 @@ include 'header.php';
                     <input type="hidden" name="product_id" value="<?php echo $p['id']; ?>">
                     <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($p['name']); ?>">
                     <input type="hidden" name="product_price" value="<?php echo $p['price']; ?>">
-                    <input type="hidden" name="product_image" value="<?php echo htmlspecialchars($p['image_url']); ?>">
+                    <input type="hidden" name="product_image" id="hidden_product_image" value="<?php echo htmlspecialchars($p['image_url']); ?>">
 
                     <!-- قسم خيارات الوزن لمنتجات الأوزان (ربع، نصف، 3/4، كيلو) -->
                     <?php if (!empty($p['is_weight_based']) && !empty($weight_options)): ?>
@@ -282,6 +289,7 @@ include 'header.php';
                             <?php foreach ($grouped_variants as $v_type => $v_items): 
                                 $is_color_group = ($v_type === 'اللون' || !empty(array_filter($v_items, fn($it) => !empty($it['color_code']))));
                                 $is_flavor_group = ($v_type === 'الطعم' || $v_type === 'النكهة');
+                                $is_scent_group = ($v_type === 'الرائحة');
                             ?>
                                 <div>
                                     <div class="flex justify-between items-center mb-2.5">
@@ -290,6 +298,8 @@ include 'header.php';
                                                 <i class="fa-solid fa-palette text-royal-darkgold text-xs"></i>
                                             <?php elseif ($is_flavor_group): ?>
                                                 <i class="fa-solid fa-utensils text-emerald-600 text-xs"></i>
+                                            <?php elseif ($is_scent_group): ?>
+                                                <i class="fa-solid fa-spray-can-sparkles text-sky-600 text-xs"></i>
                                             <?php else: ?>
                                                 <i class="fa-solid fa-sliders text-royal-darkgold text-xs"></i>
                                             <?php endif; ?>
@@ -319,6 +329,7 @@ include 'header.php';
                                                            data-name="<?php echo htmlspecialchars($item['variant_name']); ?>"
                                                            data-price-mod="<?php echo (float)$item['price_modifier']; ?>"
                                                            data-type="<?php echo htmlspecialchars($v_type); ?>"
+                                                           data-image="<?php echo htmlspecialchars(isRealProductImage($item['image_url'] ?? '') ? trim((string)$item['image_url']) : ''); ?>"
                                                            <?php echo $is_checked; ?> 
                                                            class="variant-radio-input sr-only">
                                                     
@@ -347,15 +358,20 @@ include 'header.php';
                                                 ], JSON_UNESCAPED_UNICODE);
                                                 $is_checked = ($idx === 0) ? 'checked' : '';
                                             ?>
-                                                <label class="variant-pill-label relative cursor-pointer border <?php echo $idx === 0 ? 'border-royal-gold bg-royal-sand/40 text-royal-dark ring-1 ring-royal-gold shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'; ?> py-2 px-4 rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2">
+                                                <?php $v_item_img = isRealProductImage($item['image_url'] ?? '') ? trim((string)$item['image_url']) : ''; ?>
+                                                <label class="variant-pill-label relative cursor-pointer border <?php echo $idx === 0 ? 'border-royal-gold bg-royal-sand/40 text-royal-dark ring-1 ring-royal-gold shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'; ?> <?php echo $v_item_img !== '' ? 'py-1.5 px-2.5' : 'py-2 px-4'; ?> rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2" data-has-thumb="<?php echo $v_item_img !== '' ? '1' : '0'; ?>">
                                                     <input type="radio" 
                                                            name="selected_variants[<?php echo htmlspecialchars($v_type); ?>]" 
                                                            value="<?php echo htmlspecialchars($json_val); ?>" 
                                                            data-name="<?php echo htmlspecialchars($item['variant_name']); ?>"
                                                            data-price-mod="<?php echo (float)$item['price_modifier']; ?>"
                                                            data-type="<?php echo htmlspecialchars($v_type); ?>"
+                                                           data-image="<?php echo htmlspecialchars($v_item_img); ?>"
                                                            <?php echo $is_checked; ?> 
                                                            class="variant-radio-input sr-only">
+                                                    <?php if ($v_item_img !== ''): ?>
+                                                        <img src="<?php echo htmlspecialchars($v_item_img); ?>" alt="<?php echo htmlspecialchars($item['variant_name']); ?>" class="w-8 h-8 rounded-lg object-cover border border-gray-200 shrink-0">
+                                                    <?php endif; ?>
                                                     <span><?php echo htmlspecialchars($item['variant_name']); ?></span>
                                                     <?php if ((float)$item['price_modifier'] > 0): ?>
                                                         <span class="text-[10px] text-royal-darkgold font-mono font-bold bg-white px-1.5 py-0.5 rounded-md border border-royal-gold/20">
@@ -664,9 +680,11 @@ include 'header.php';
                     if (parentLabel) {
                         const siblings = parentLabel.parentElement.querySelectorAll('.variant-pill-label');
                         siblings.forEach(s => {
-                            s.className = 'variant-pill-label relative cursor-pointer border border-gray-200 bg-white text-gray-600 hover:border-gray-300 py-2 px-4 rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2';
+                            const pad = s.getAttribute('data-has-thumb') === '1' ? 'py-1.5 px-2.5' : 'py-2 px-4';
+                            s.className = `variant-pill-label relative cursor-pointer border border-gray-200 bg-white text-gray-600 hover:border-gray-300 ${pad} rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2`;
                         });
-                        parentLabel.className = 'variant-pill-label relative cursor-pointer border border-royal-gold bg-royal-sand/40 text-royal-dark ring-1 ring-royal-gold py-2 px-4 rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2 shadow-sm';
+                        const actPad = parentLabel.getAttribute('data-has-thumb') === '1' ? 'py-1.5 px-2.5' : 'py-2 px-4';
+                        parentLabel.className = `variant-pill-label relative cursor-pointer border border-royal-gold bg-royal-sand/40 text-royal-dark ring-1 ring-royal-gold ${actPad} rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2 shadow-sm`;
                     }
                 }
             });
@@ -690,8 +708,27 @@ include 'header.php';
             }
         }
 
+        function switchToVariantImage(imgSrc) {
+            if (!imgSrc) return;
+            const hiddenImg = document.getElementById('hidden_product_image');
+            if (hiddenImg) hiddenImg.value = imgSrc;
+            const slides = Array.from(document.querySelectorAll('.product-swiper .swiper-slide'));
+            const matchIdx = slides.findIndex(sl => (sl.getAttribute('data-img-src') || '').trim() === imgSrc.trim());
+            if (matchIdx > -1 && mainSwiper) {
+                mainSwiper.slideTo(matchIdx);
+            } else if (slides.length > 0) {
+                const firstImg = slides[0].querySelector('img');
+                if (firstImg) firstImg.src = imgSrc;
+                if (mainSwiper) mainSwiper.slideTo(0);
+            }
+        }
+
         radios.forEach(r => {
-            r.addEventListener('change', updateCalculatedPrice);
+            r.addEventListener('change', function() {
+                updateCalculatedPrice();
+                const vImg = (this.getAttribute('data-image') || '').trim();
+                if (vImg) switchToVariantImage(vImg);
+            });
         });
 
         weightRadios.forEach(wr => {

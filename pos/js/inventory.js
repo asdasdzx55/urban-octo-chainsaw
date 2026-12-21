@@ -643,6 +643,7 @@ class InventoryController {
     document.getElementById('inv-prod-stock').value = '10';
     this.originalStock = 10;
     this.pendingImageBase64 = null;
+    this.pendingVariantImages = {};
     if (document.getElementById('inv-prod-old-price')) document.getElementById('inv-prod-old-price').value = '';
     if (document.getElementById('inv-prod-description')) document.getElementById('inv-prod-description').value = '';
     this.renderProductVariantsEditor([]);
@@ -730,7 +731,7 @@ class InventoryController {
     }
   }
 
-  /* ==================== STOREFRONT FLAVORS / VARIANTS (الأطعمة لنفس الباركود) ==================== */
+  /* ==================== STOREFRONT FLAVORS / SCENTS / VARIANTS (الأطعمة والروائح مع صورة لكل خيار) ==================== */
   renderProductVariantsEditor(variants = []) {
     const container = document.getElementById('inv-prod-variants-list');
     const emptyMsg = document.getElementById('inv-prod-variants-empty');
@@ -747,38 +748,171 @@ class InventoryController {
         v.variant_type || v.type || 'الطعم',
         v.variant_name || v.name || '',
         v.price_modifier ?? v.price ?? 0,
-        v.stock ?? 100
+        v.stock ?? 100,
+        v.image_url || v.image || ''
       );
     });
   }
 
-  addProductVariantRow(type = 'الطعم', name = '', priceMod = 0, stock = 100) {
+  resolveVariantThumbSrc(imgUrl) {
+    const raw = String(imgUrl || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('data:') || raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) {
+      return raw;
+    }
+    return '../' + raw.replace(/^\.\//, '');
+  }
+
+  addProductVariantRow(type = 'الطعم', name = '', priceMod = 0, stock = 100, imageUrl = '') {
     const container = document.getElementById('inv-prod-variants-list');
     const emptyMsg = document.getElementById('inv-prod-variants-empty');
     if (!container) return;
     if (emptyMsg) emptyMsg.classList.add('hidden');
 
+    const rowKey = 'vk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     const row = document.createElement('div');
-    row.className = 'inv-variant-row grid grid-cols-12 gap-1.5 items-center bg-gray-50 dark:bg-gray-700/50 p-2 rounded-xl border border-gray-200 dark:border-gray-600';
-    const types = ['الطعم', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع'];
+    row.dataset.rowKey = rowKey;
+    row.className = 'inv-variant-row flex flex-col gap-1.5 bg-gray-50 dark:bg-gray-700/50 p-2 rounded-xl border border-gray-200 dark:border-gray-600';
+    const types = ['الطعم', 'الرائحة', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع'];
     const opts = types.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('');
+    const hasImg = !!(imageUrl && String(imageUrl).trim() !== '');
+    const thumbSrc = hasImg ? this.resolveVariantThumbSrc(imageUrl) : '';
+
     row.innerHTML = `
-      <select class="inv-var-type col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-bold">
-        ${opts}
-      </select>
-      <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(name)}" placeholder="مثال: جبنة / فلفل">
-      <input type="number" step="0.01" class="inv-var-price col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-mono text-center" value="${parseFloat(priceMod || 0) || 0}" placeholder="+سعر" title="فرق السعر الإضافي (0 إذا نفس السعر)">
-      <input type="hidden" class="inv-var-stock" value="${parseInt(stock, 10) || 100}">
-      <button type="button" onclick="this.closest('.inv-variant-row')?.remove(); window.inventoryController.refreshVariantsEmptyState();" class="col-span-1 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center" title="حذف">✕</button>
+      <div class="grid grid-cols-12 gap-1.5 items-center">
+        <select class="inv-var-type col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-bold">
+          ${opts}
+        </select>
+        <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(name)}" placeholder="شوكولاتة / ليمون / لافندر">
+        <input type="number" step="0.01" class="inv-var-price col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-mono text-center" value="${parseFloat(priceMod || 0) || 0}" placeholder="+سعر" title="فرق السعر الإضافي (0 إذا نفس السعر)">
+        <input type="hidden" class="inv-var-stock" value="${parseInt(stock, 10) || 100}">
+        <input type="hidden" class="inv-var-image" value="${this.escapeHtmlStr(imageUrl || '')}">
+        <button type="button" onclick="window.inventoryController.removeVariantRowEl(this)" class="col-span-1 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center" title="حذف">✕</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <img src="${thumbSrc}" class="inv-var-thumb w-9 h-9 rounded-lg object-cover border border-gray-300 dark:border-gray-500 bg-white ${hasImg ? '' : 'hidden'}" alt="">
+          <span class="inv-var-img-status text-[10px] font-bold ${hasImg ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}">${hasImg ? 'صورة الخيار جاهزة ✓' : 'بدون صورة منفصلة'}</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 hover:bg-emerald-50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700 text-[10px] font-bold flex items-center gap-1 transition">
+            <span>📷</span>
+            <span>${hasImg ? 'تغيير الصورة' : 'صورة الخيار'}</span>
+            <input type="file" accept="image/*" class="hidden" onchange="window.inventoryController.handleVariantImageSelected(this)">
+          </label>
+          <button type="button" onclick="window.inventoryController.clearVariantRowImage(this)" class="inv-var-clear-img px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold ${hasImg ? '' : 'hidden'}" title="حذف صورة الخيار">×</button>
+        </div>
+      </div>
     `;
     container.appendChild(row);
   }
 
+  removeVariantRowEl(btn) {
+    const row = btn.closest('.inv-variant-row');
+    if (row) {
+      const rk = row.dataset.rowKey;
+      if (rk && this.pendingVariantImages) delete this.pendingVariantImages[rk];
+      row.remove();
+    }
+    this.refreshVariantsEmptyState();
+  }
+
+  async handleVariantImageSelected(inputEl) {
+    const file = inputEl?.files?.[0];
+    const row = inputEl?.closest('.inv-variant-row');
+    if (!file || !row) return;
+    const rk = row.dataset.rowKey || '';
+    const thumb = row.querySelector('.inv-var-thumb');
+    const statusEl = row.querySelector('.inv-var-img-status');
+    const hiddenEl = row.querySelector('.inv-var-image');
+    const clearBtn = row.querySelector('.inv-var-clear-img');
+
+    try {
+      const b64 = await this.compressImageToBase64(file, 1000, 0.86);
+      if (thumb) { thumb.src = b64; thumb.classList.remove('hidden'); }
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      if (!this.selectedProduct || !this.selectedProduct.id || this.selectedProduct.isNew) {
+        if (!this.pendingVariantImages) this.pendingVariantImages = {};
+        if (rk) this.pendingVariantImages[rk] = b64;
+        if (statusEl) {
+          statusEl.textContent = 'جاهزة للرفع مع الحفظ 📷';
+          statusEl.className = 'inv-var-img-status text-[10px] font-bold text-amber-600 dark:text-amber-400';
+        }
+        inputEl.value = '';
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = 'جاري رفع الصورة...';
+        statusEl.className = 'inv-var-img-status text-[10px] font-bold text-indigo-600';
+      }
+      window.app?.showLoading(true, 'جاري رفع صورة الخيار...');
+      const res = await window.api.uploadProductImage({
+        product_id: this.selectedProduct.id,
+        image_base64: b64,
+        set_main: false,
+        variant_only: true,
+      });
+      window.app?.showLoading(false);
+      inputEl.value = '';
+
+      if (res && res.success) {
+        const savedPath = res.uploaded_path || res.image_url || '';
+        if (hiddenEl) hiddenEl.value = savedPath;
+        if (thumb && savedPath) thumb.src = this.resolveVariantThumbSrc(savedPath);
+        if (statusEl) {
+          statusEl.textContent = 'تم رفع الصورة ✓ (اضغط حفظ لتثبيت الخيار)';
+          statusEl.className = 'inv-var-img-status text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
+        }
+        if (res.auto_promoted_main && res.product_main_image) {
+          this.selectedProduct.image_url = res.product_main_image;
+          this.selectedProduct.has_real_image = true;
+          this.renderProductPhotoState(res.product_main_image, res.gallery || []);
+        }
+        window.posScanner?.playSuccessBeep?.();
+        window.app?.showToast('📷 تم رفع صورة الخيار بنجاح — اضغط حفظ الصنف لتأكيدها بالمتجر!', 'success');
+      } else {
+        if (statusEl) {
+          statusEl.textContent = 'فشل رفع الصورة';
+          statusEl.className = 'inv-var-img-status text-[10px] font-bold text-rose-600';
+        }
+        window.app?.showToast(res?.error || 'تعذر رفع صورة الخيار', 'error');
+      }
+    } catch (err) {
+      window.app?.showLoading(false);
+      window.app?.showToast('خطأ في رفع صورة الخيار: ' + err.message, 'error');
+    }
+  }
+
+  clearVariantRowImage(btn) {
+    const row = btn.closest('.inv-variant-row');
+    if (!row) return;
+    const rk = row.dataset.rowKey;
+    if (rk && this.pendingVariantImages) delete this.pendingVariantImages[rk];
+    const thumb = row.querySelector('.inv-var-thumb');
+    const statusEl = row.querySelector('.inv-var-img-status');
+    const hiddenEl = row.querySelector('.inv-var-image');
+    if (thumb) { thumb.src = ''; thumb.classList.add('hidden'); }
+    if (hiddenEl) hiddenEl.value = '';
+    if (statusEl) {
+      statusEl.textContent = 'بدون صورة منفصلة';
+      statusEl.className = 'inv-var-img-status text-[10px] font-bold text-gray-400';
+    }
+    btn.classList.add('hidden');
+  }
+
   addTwoFlavorRowsQuick() {
-    this.addProductVariantRow('الطعم', '', 0, 100);
-    this.addProductVariantRow('الطعم', '', 0, 100);
+    this.addProductVariantRow('الطعم', '', 0, 100, '');
+    this.addProductVariantRow('الطعم', '', 0, 100, '');
     const inputs = document.querySelectorAll('#inv-prod-variants-list .inv-var-name');
     if (inputs.length >= 2) inputs[inputs.length - 2].focus();
+  }
+
+  addScentRowsQuick() {
+    this.addProductVariantRow('الرائحة', 'ليمون', 0, 100, '');
+    this.addProductVariantRow('الرائحة', 'فانيليا', 0, 100, '');
+    this.addProductVariantRow('الرائحة', 'لافندر', 0, 100, '');
   }
 
   refreshVariantsEmptyState() {
@@ -799,11 +933,14 @@ class InventoryController {
       const vType = r.querySelector('.inv-var-type')?.value || 'الطعم';
       const vPrice = parseFloat(r.querySelector('.inv-var-price')?.value || 0) || 0;
       const vStock = parseInt(r.querySelector('.inv-var-stock')?.value || 100, 10) || 100;
+      const vImage = r.querySelector('.inv-var-image')?.value.trim() || '';
       out.push({
         variant_type: vType,
         variant_name: vName,
         price_modifier: vPrice,
         stock: vStock,
+        image_url: vImage,
+        _rowKey: r.dataset.rowKey || '',
       });
     });
     return out;
@@ -859,6 +996,7 @@ class InventoryController {
     document.getElementById('inv-prod-stock').value = parseFloat(p.stock || 0);
     this.originalStock = parseFloat(p.stock || 0) || 0;
     this.pendingImageBase64 = null;
+    this.pendingVariantImages = {};
     if (document.getElementById('inv-prod-old-price')) {
       document.getElementById('inv-prod-old-price').value = (p.old_price !== null && p.old_price !== undefined && p.old_price !== '') ? parseFloat(p.old_price) : '';
     }
@@ -1052,8 +1190,53 @@ class InventoryController {
           } catch (upErr) {}
           this.pendingImageBase64 = null;
         }
+        let finalVariants = Array.isArray(res.variants) ? res.variants : variantsList;
+        // Upload any pending per-variant photos captured before a brand-new product had an ID
+        const pendingKeys = Object.keys(this.pendingVariantImages || {});
+        if (pendingKeys.length > 0 && newId) {
+          let anyVarImgUploaded = false;
+          const patchedVariants = [];
+          for (const v of variantsList) {
+            const copy = { ...v };
+            const b64 = v._rowKey ? this.pendingVariantImages[v._rowKey] : null;
+            if (b64) {
+              try {
+                const vUp = await window.api.uploadProductImage({
+                  product_id: newId,
+                  image_base64: b64,
+                  set_main: false,
+                  variant_only: true,
+                });
+                if (vUp && vUp.success) {
+                  copy.image_url = vUp.uploaded_path || vUp.image_url || '';
+                  anyVarImgUploaded = true;
+                  if (vUp.auto_promoted_main && vUp.product_main_image) {
+                    finalImgUrl = vUp.product_main_image;
+                    finalHasImg = true;
+                  }
+                }
+              } catch (ve) {}
+            }
+            delete copy._rowKey;
+            patchedVariants.push(copy);
+          }
+          if (anyVarImgUploaded) {
+            try {
+              const svRes = await window.api.post('save_product_variants', { product_id: newId, variants: patchedVariants });
+              if (svRes && svRes.success && Array.isArray(svRes.variants)) {
+                finalVariants = svRes.variants;
+              } else {
+                finalVariants = patchedVariants;
+              }
+            } catch (se) {
+              finalVariants = patchedVariants;
+            }
+          }
+          this.pendingVariantImages = {};
+        }
+
         this.originalStock = stock;
-        const fullProd = { ...normalizedProd, id: newId, image_url: finalImgUrl, has_real_image: finalHasImg, variants: Array.isArray(res.variants) ? res.variants : variantsList };
+        const fullProd = { ...normalizedProd, id: newId, image_url: finalImgUrl, has_real_image: finalHasImg, variants: finalVariants };
 
         // Update or insert into local products list
         const idx = window.app.products.findIndex(p => (this.selectedProduct.id && p.id === this.selectedProduct.id) || (barcode && p.barcode === barcode));

@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.6.2';
+    window.APP_VERSION = '3.6.3';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -1832,15 +1832,18 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                    <span>الأطعمة / النكهات / الخيارات بالمتجر (لنفس الباركود)</span>
+                    <span>الأطعمة / الروائح / الخيارات بالمتجر (مع صورة لكل خيار)</span>
                   </span>
-                  <p class="text-[10px] text-gray-500 dark:text-gray-400">لو المنتج له طعمين أو أكثر بنفس الباركود، أضفهم هنا ليختار العميل الطعم في المتجر.</p>
+                  <p class="text-[10px] text-gray-500 dark:text-gray-400">أضف الأطعمة (شوكولاتة / كراميل) أو الروائح (ليمون / فانيليا / لافندر) بنفس الباركود وارفع صورة مختلفة لكل خيار.</p>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" onclick="window.inventoryController.addTwoFlavorRowsQuick()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition shadow-xs">
                     + طعمين سريع
                   </button>
-                  <button type="button" onclick="window.inventoryController.addProductVariantRow('الطعم', '', 0, 100)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold transition">
+                  <button type="button" onclick="window.inventoryController.addScentRowsQuick()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold transition shadow-xs">
+                    + روائح (ليمون/فانيليا/لافندر)
+                  </button>
+                  <button type="button" onclick="window.inventoryController.addProductVariantRow('الطعم', '', 0, 100, '')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold transition">
                     + خيار
                   </button>
                 </div>
@@ -2597,7 +2600,7 @@
             </div>
 
             <!-- Products Catalog Grid -->
-            <div id="purch-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-y-auto max-h-[calc(100vh-14rem)] p-0.5">
+            <div id="purch-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-y-auto max-h-[calc(100vh-14rem)] p-0.5 pb-28 lg:pb-2">
               <!-- Rendered dynamically -->
             </div>
 
@@ -6076,8 +6079,8 @@
   <script src="js/settings.js?v=2.7.5"></script>
   <script src="js/cart.js?v=3.6.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
-  <script src="js/inventory.js?v=3.6.2"></script>
-  <script src="js/purchases.js?v=3.6.0"></script>
+  <script src="js/inventory.js?v=3.6.3"></script>
+  <script src="js/purchases.js?v=3.6.3"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.3.0"></script>
   <script src="js/delivery-settlement.js?v=3.3.0"></script>
@@ -6087,7 +6090,7 @@
   <script src="js/pwa.js?v=3.2.2"></script>
   <script src="js/auth.js?v=2.7.5"></script>
   <script src="js/customers.js?v=3.6.0"></script>
-  <script src="js/app.js?v=3.5.5"></script>
+  <script src="js/app.js?v=3.6.3"></script>
   <!-- ==================== PURCHASE INVOICE DETAILS MODAL (تفاصيل وأصناف فاتورة الشراء) ==================== -->
   <div id="purchase-details-modal" class="fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 hidden" onclick="if(event.target === this) window.expensesController?.closePurchaseDetailsModal()">
     <div class="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-150 text-right">

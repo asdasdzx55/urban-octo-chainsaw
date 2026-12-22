@@ -958,6 +958,14 @@ class InventoryController {
       statusEl.textContent = 'صورة المنتج الرئيسية (تلقائي) ✓';
       statusEl.className = 'inv-var-img-status text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
     }
+    const nameInput = firstRow.querySelector('.inv-var-name');
+    if (nameInput && !nameInput.value.trim()) {
+      const vType = firstRow.querySelector('.inv-var-type')?.value || 'الطعم';
+      if (vType === 'الرائحة') nameInput.value = 'رائحة أساسية';
+      else if (vType === 'النكهة') nameInput.value = 'نكهة أساسية';
+      else if (vType === 'الطعم') nameInput.value = 'طعم أساسي';
+      else nameInput.value = 'خيار أساسي';
+    }
   }
 
   addProductVariantRow(type = 'الطعم', name = '', priceMod = 0, stock = 100, imageUrl = '') {
@@ -968,6 +976,7 @@ class InventoryController {
 
     const isFirstRow = container.children.length === 0;
     let effectiveImage = String(imageUrl || '').trim();
+    let effectiveName = String(name || '').trim();
     let autoFromMain = false;
     if (!effectiveImage && isFirstRow) {
       const mainImg = this.getCurrentMainImageForVariant();
@@ -975,6 +984,12 @@ class InventoryController {
         effectiveImage = mainImg;
         autoFromMain = true;
       }
+    }
+    if (!effectiveName && isFirstRow && autoFromMain) {
+      if (type === 'الرائحة') effectiveName = 'رائحة أساسية';
+      else if (type === 'النكهة') effectiveName = 'نكهة أساسية';
+      else if (type === 'الطعم') effectiveName = 'طعم أساسي';
+      else effectiveName = 'خيار أساسي';
     }
 
     const rowKey = 'vk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
@@ -991,7 +1006,7 @@ class InventoryController {
         <select class="inv-var-type col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-bold">
           ${opts}
         </select>
-        <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(name)}" placeholder="شوكولاتة / ليمون / لافندر">
+        <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(effectiveName)}" placeholder="شوكولاتة / ليمون / لافندر">
         <input type="number" step="0.01" class="inv-var-price col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-mono text-center" value="${parseFloat(priceMod || 0) || 0}" placeholder="+سعر" title="فرق السعر الإضافي (0 إذا نفس السعر)">
         <input type="hidden" class="inv-var-stock" value="${parseInt(stock, 10) || 100}">
         <input type="hidden" class="inv-var-image" value="${this.escapeHtmlStr(effectiveImage)}">
@@ -1116,10 +1131,17 @@ class InventoryController {
   }
 
   addTwoFlavorRowsQuick() {
-    this.addProductVariantRow('الطعم', '', 0, 100, '');
+    const container = document.getElementById('inv-prod-variants-list');
+    const wasEmpty = container ? container.children.length === 0 : false;
+    const hasMain = !!this.getCurrentMainImageForVariant();
+    this.addProductVariantRow('الطعم', (wasEmpty && hasMain) ? 'طعم أساسي' : '', 0, 100, '');
     this.addProductVariantRow('الطعم', '', 0, 100, '');
     const inputs = document.querySelectorAll('#inv-prod-variants-list .inv-var-name');
-    if (inputs.length >= 2) inputs[inputs.length - 2].focus();
+    if (wasEmpty && hasMain && inputs.length >= 2) {
+      inputs[inputs.length - 1].focus();
+    } else if (inputs.length >= 2) {
+      inputs[inputs.length - 2].focus();
+    }
   }
 
   addScentRowsQuick() {

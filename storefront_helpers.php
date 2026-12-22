@@ -860,18 +860,27 @@ if (!function_exists('saveProductVariantsList')) {
         } catch (Exception $e) {}
         $first_real_variant_image = '';
         $row_num = 0;
+        $has_main_img_row = false;
+        $first_variant_type = 'الطعم';
         foreach ($variants as $v) {
             if (!is_array($v)) continue;
             $v_name = trim((string)($v['variant_name'] ?? $v['name'] ?? ''));
-            if ($v_name === '') continue;
             $v_type = trim((string)($v['variant_type'] ?? $v['type'] ?? 'الطعم'));
             if ($v_type === '') $v_type = 'الطعم';
+            $v_img_raw = trim((string)($v['image_url'] ?? $v['image'] ?? ''));
+            if ($v_name === '' && $v_img_raw === '') continue;
+            if ($v_name === '' && $v_img_raw !== '') {
+                $v_name = ($v_type === 'الرائحة') ? 'رائحة أساسية' : (($v_type === 'النكهة') ? 'نكهة أساسية' : 'طعم أساسي');
+            }
+            if ($row_num === 0) $first_variant_type = $v_type;
             $v_color_raw = trim((string)($v['color_code'] ?? $v['color'] ?? ''));
             $v_color = $v_color_raw !== '' ? $v_color_raw : null;
-            $v_img_raw = trim((string)($v['image_url'] ?? $v['image'] ?? ''));
             $v_img = ($v_img_raw !== '' && isRealProductImage($v_img_raw)) ? mb_substr($v_img_raw, 0, 500) : null;
             if ($row_num === 0 && $v_img === null && $existing_main_img !== '') {
                 $v_img = mb_substr($existing_main_img, 0, 500);
+            }
+            if ($existing_main_img !== '' && $v_img === $existing_main_img) {
+                $has_main_img_row = true;
             }
             $row_num++;
             if ($v_img !== null && $first_real_variant_image === '') {

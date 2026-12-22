@@ -444,7 +444,9 @@ include 'admin_nav.php';
                                 <span class="text-[10px] text-gray-400">يتم حساب أسعار الكسور (ربع، نصف، إلخ) آلياً كنسبة من سعر الكيلو.</span>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" onclick="loadDefaultSupermarketWeights()" class="bg-amber-100 text-amber-900 hover:bg-amber-200 text-[10px] font-bold px-3 py-1.5 rounded-lg transition border border-amber-300 shadow-2xs">الأوزان القياسية</button>
+                                <button type="button" onclick="loadAllPopularWeights()" class="bg-amber-600 text-white hover:bg-amber-700 text-[10px] font-bold px-3 py-1.5 rounded-lg transition shadow-2xs">الكل (ثمن←كيلو)</button>
+                                <button type="button" onclick="loadDefaultSupermarketWeights()" class="bg-amber-100 text-amber-900 hover:bg-amber-200 text-[10px] font-bold px-3 py-1.5 rounded-lg transition border border-amber-300 shadow-2xs">ربع/نص/3-4/كيلو</button>
+                                <button type="button" onclick="loadHalfAndKiloWeights()" class="bg-white hover:bg-amber-50 text-amber-900 text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition border border-amber-300">نصف وكيلو فقط</button>
                                 <button type="button" onclick="addWeightOptionRow(0.125, 'ثمن كيلو (125 غرام)')" class="bg-white hover:bg-amber-50 text-gray-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition border border-gray-200">+ ثمن كيلو</button>
                                 <button type="button" onclick="addWeightOptionRow(1.5, 'كيلو ونصف (1500 غرام)')" class="bg-white hover:bg-amber-50 text-gray-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition border border-gray-200">+ 1.5 كجم</button>
                                 <button type="button" onclick="addWeightOptionRow(2.0, '2 كيلو (2000 غرام)')" class="bg-white hover:bg-amber-50 text-gray-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition border border-gray-200">+ 2 كجم</button>
@@ -666,6 +668,30 @@ function addWeightOptionRow(weightVal = 0.25, label = 'ربع كيلو (250 غر
         </td>
     `;
     tbody.appendChild(tr);
+}
+
+function loadAllPopularWeights() {
+    const tbody = document.getElementById('weight-options-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const defaults = [
+        { weight: 0.125, label: 'ثمن كيلو (125 غرام)' },
+        { weight: 0.25, label: 'ربع كيلو (250 غرام)' },
+        { weight: 0.50, label: 'نصف كيلو (500 غرام)' },
+        { weight: 0.75, label: '3/4 كيلو (750 غرام)' },
+        { weight: 1.00, label: 'كيلو كامل (1000 غرام)' }
+    ];
+    defaults.forEach(d => addWeightOptionRow(d.weight, d.label));
+}
+
+function loadHalfAndKiloWeights() {
+    const tbody = document.getElementById('weight-options-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    [
+        { weight: 0.50, label: 'نصف كيلو (500 غرام)' },
+        { weight: 1.00, label: 'كيلو كامل (1000 غرام)' }
+    ].forEach(d => addWeightOptionRow(d.weight, d.label));
 }
 
 function loadDefaultSupermarketWeights() {

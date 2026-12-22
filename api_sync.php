@@ -521,7 +521,17 @@ try {
                 $p['image_url'] = $resolved_img;
                 $p['has_real_image'] = ($resolved_img !== '');
                 $p['is_weight_based'] = (!empty($p['is_weight_based']) || ($p['unit_type'] ?? '') === 'weight' || ($p['unit_type'] ?? '') === 'وزن') ? 1 : 0;
-                $p['unit_type'] = !empty($p['unit_type']) ? $p['unit_type'] : ($p['is_weight_based'] ? 'وزن' : 'قطعة');
+                $p['unit_type'] = $p['is_weight_based'] ? 'weight' : 'piece';
+                $p['weight_unit'] = !empty($p['weight_unit']) ? (string)$p['weight_unit'] : 'كيلو';
+                $raw_wo = $p['weight_options'] ?? null;
+                if (is_string($raw_wo) && trim($raw_wo) !== '') {
+                    $dec_wo = json_decode($raw_wo, true);
+                    $p['weight_options'] = is_array($dec_wo) ? array_values($dec_wo) : [];
+                } elseif (is_array($raw_wo)) {
+                    $p['weight_options'] = array_values($raw_wo);
+                } else {
+                    $p['weight_options'] = [];
+                }
                 $p['has_pack'] = !empty($p['has_pack']) ? 1 : 0;
                 $p['pack_name'] = $p['pack_name'] ?? '';
                 $p['pack_barcode'] = $p['pack_barcode'] ?? '';
@@ -549,7 +559,7 @@ try {
                 echo json_encode(['success' => false, 'error' => 'يرجى تحديد الباركود.'], JSON_UNESCAPED_UNICODE);
                 break;
             }
-            $select_cols = "SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, local_code, all_barcodes, image_url, image_url AS image, category AS category_name, description, is_weight_based, unit_type, has_pack, pack_name, pack_barcode, pack_price, pack_qty, COALESCE(is_pos_visible, 1) AS is_pos_visible FROM products";
+            $select_cols = "SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, local_code, all_barcodes, image_url, image_url AS image, category AS category_name, description, is_weight_based, unit_type, weight_unit, weight_options, has_pack, pack_name, pack_barcode, pack_price, pack_qty, COALESCE(is_pos_visible, 1) AS is_pos_visible FROM products";
             if ($req_id > 0) {
                 $stmt = $pdo->prepare("{$select_cols} WHERE id = ? LIMIT 1");
                 $stmt->execute([$req_id]);
@@ -607,6 +617,16 @@ try {
                         }
                     }
                 } catch (Exception $e) {}
+                $prod['is_weight_based'] = (!empty($prod['is_weight_based']) || ($prod['unit_type'] ?? '') === 'weight' || ($prod['unit_type'] ?? '') === 'وزن') ? 1 : 0;
+                $prod['unit_type'] = $prod['is_weight_based'] ? 'weight' : 'piece';
+                $prod['weight_unit'] = !empty($prod['weight_unit']) ? (string)$prod['weight_unit'] : 'كيلو';
+                $p_wo = $prod['weight_options'] ?? null;
+                if (is_string($p_wo) && trim($p_wo) !== '') {
+                    $dec_pwo = json_decode($p_wo, true);
+                    $prod['weight_options'] = is_array($dec_pwo) ? array_values($dec_pwo) : [];
+                } elseif (!is_array($p_wo)) {
+                    $prod['weight_options'] = [];
+                }
                 $prod['has_pack'] = !empty($prod['has_pack']) ? 1 : 0;
                 $prod['pack_price'] = (float)($prod['pack_price'] ?? 0);
                 $prod['pack_qty'] = (float)($prod['pack_qty'] ?? 1);
@@ -649,7 +669,7 @@ try {
             $order = $q !== ''
                 ? "ORDER BY (CASE WHEN barcode = ? OR barcode2 = ? OR barcode3 = ? OR pack_barcode = ? THEN 0 WHEN local_code = ? THEN 1 WHEN name LIKE ? THEN 2 ELSE 3 END), id DESC"
                 : "ORDER BY id DESC";
-            $sql = "SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, local_code, all_barcodes, image_url, description, is_weight_based, unit_type, has_pack, pack_name, pack_barcode, pack_price, pack_qty FROM products WHERE " . implode(' AND ', $where) . " {$order} LIMIT {$limit}";
+            $sql = "SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, local_code, all_barcodes, image_url, description, is_weight_based, unit_type, weight_unit, weight_options, has_pack, pack_name, pack_barcode, pack_price, pack_qty FROM products WHERE " . implode(' AND ', $where) . " {$order} LIMIT {$limit}";
             $stmt = $pdo->prepare($sql);
             if ($q !== '') {
                 $stmt->execute(array_merge($params, [$q, $q, $q, $q, $q, $q . '%']));
@@ -706,6 +726,16 @@ try {
                 $r['image_url'] = $img;
                 $r['image'] = $img;
                 $r['has_real_image'] = ($img !== '');
+                $r['is_weight_based'] = (!empty($r['is_weight_based']) || ($r['unit_type'] ?? '') === 'weight' || ($r['unit_type'] ?? '') === 'وزن') ? 1 : 0;
+                $r['unit_type'] = $r['is_weight_based'] ? 'weight' : 'piece';
+                $r['weight_unit'] = !empty($r['weight_unit']) ? (string)$r['weight_unit'] : 'كيلو';
+                $r_wo = $r['weight_options'] ?? null;
+                if (is_string($r_wo) && trim($r_wo) !== '') {
+                    $dec_rwo = json_decode($r_wo, true);
+                    $r['weight_options'] = is_array($dec_rwo) ? array_values($dec_rwo) : [];
+                } elseif (!is_array($r_wo)) {
+                    $r['weight_options'] = [];
+                }
                 $r['has_pack'] = !empty($r['has_pack']) ? 1 : 0;
                 $r['pack_price'] = (float)($r['pack_price'] ?? 0);
                 $r['pack_qty'] = (float)($r['pack_qty'] ?? 1);
@@ -3830,7 +3860,28 @@ try {
             $adjustment_note = trim((string)($data['adjustment_note'] ?? $data['note'] ?? 'تعديل رصيد من شاشة الجرد بالكاشير'));
             $cashier_name = trim((string)($data['cashier_name'] ?? 'كاشير الجرد'));
             $is_weight_based = (!empty($data['is_weight_based']) || ($data['unit_type'] ?? '') === 'weight' || ($data['unit_type'] ?? '') === 'وزن') ? 1 : 0;
-            $unit_type = trim($data['unit_type'] ?? ($is_weight_based ? 'وزن' : 'قطعة'));
+            $unit_type = $is_weight_based ? 'weight' : 'piece';
+            $weight_unit = trim((string)($data['weight_unit'] ?? 'كيلو')) ?: 'كيلو';
+            $has_weight_options_key = array_key_exists('weight_options', $data);
+            $weight_options_json = null;
+            if ($has_weight_options_key) {
+                $raw_wo = $data['weight_options'];
+                if (is_string($raw_wo)) {
+                    $raw_wo = json_decode($raw_wo, true);
+                }
+                $clean_wo = [];
+                if ($is_weight_based && is_array($raw_wo)) {
+                    foreach ($raw_wo as $wo_it) {
+                        if (!is_array($wo_it)) continue;
+                        $w_num = (float)($wo_it['weight'] ?? 0);
+                        $w_lbl = trim((string)($wo_it['label'] ?? ''));
+                        if ($w_num > 0 && $w_lbl !== '') {
+                            $clean_wo[] = ['weight' => round($w_num, 3), 'label' => $w_lbl];
+                        }
+                    }
+                }
+                $weight_options_json = !empty($clean_wo) ? json_encode($clean_wo, JSON_UNESCAPED_UNICODE) : null;
+            }
             $has_pack = !empty($data['has_pack']) ? 1 : 0;
             $pack_name = trim($data['pack_name'] ?? '');
             $pack_barcode = trim($data['pack_barcode'] ?? '');
@@ -3890,7 +3941,9 @@ try {
             try { $pdo->exec("ALTER TABLE products ADD COLUMN all_barcodes TEXT DEFAULT NULL"); } catch (Exception $e) {}
             try { $pdo->exec("ALTER TABLE products ADD COLUMN local_code VARCHAR(50) DEFAULT NULL"); } catch (Exception $e) {}
             try { $pdo->exec("ALTER TABLE products ADD COLUMN is_weight_based TINYINT DEFAULT 0"); } catch (Exception $e) {}
-            try { $pdo->exec("ALTER TABLE products ADD COLUMN unit_type VARCHAR(50) DEFAULT 'قطعة'"); } catch (Exception $e) {}
+            try { $pdo->exec("ALTER TABLE products ADD COLUMN unit_type VARCHAR(50) DEFAULT 'piece'"); } catch (Exception $e) {}
+            try { $pdo->exec("ALTER TABLE products ADD COLUMN weight_unit VARCHAR(50) DEFAULT 'كيلو'"); } catch (Exception $e) {}
+            try { $pdo->exec("ALTER TABLE products ADD COLUMN weight_options TEXT DEFAULT NULL"); } catch (Exception $e) {}
             try { $pdo->exec("ALTER TABLE products ADD COLUMN has_pack TINYINT DEFAULT 0"); } catch (Exception $e) {}
             try { $pdo->exec("ALTER TABLE products ADD COLUMN pack_name VARCHAR(150) DEFAULT NULL"); } catch (Exception $e) {}
             try { $pdo->exec("ALTER TABLE products ADD COLUMN pack_barcode VARCHAR(100) DEFAULT NULL"); } catch (Exception $e) {}
@@ -3906,9 +3959,11 @@ try {
                 $final_old_price = $has_old_price_key ? $old_price : ($old_prod_row['old_price'] ?? null);
                 $final_desc = $has_desc_key ? $description : ($old_prod_row['description'] ?? '');
                 $final_img = ($has_image_key && isRealProductImage($image_url)) ? $image_url : ($old_prod_row['image_url'] ?? '');
+                $final_weight_unit = $is_weight_based ? $weight_unit : ($old_prod_row['weight_unit'] ?? 'كيلو');
+                $final_weight_options = $has_weight_options_key ? $weight_options_json : ($is_weight_based ? ($old_prod_row['weight_options'] ?? null) : null);
 
-                $upd = $pdo->prepare("UPDATE products SET name = ?, category = ?, sub_category = ?, price = ?, old_price = ?, cost = ?, stock = ?, barcode = ?, barcode2 = ?, barcode3 = ?, all_barcodes = ?, local_code = ?, description = ?, image_url = ?, is_weight_based = ?, unit_type = ?, has_pack = ?, pack_name = ?, pack_barcode = ?, pack_price = ?, pack_qty = ? WHERE id = ?");
-                $upd->execute([$name, $category, $sub_category, $price, $final_old_price, $cost, $stock, $barcode, $barcode2, $barcode3, $all_barcodes, $local_code, $final_desc, $final_img, $is_weight_based, $unit_type, $has_pack, $pack_name, $pack_barcode, $pack_price, $pack_qty, $existing_id]);
+                $upd = $pdo->prepare("UPDATE products SET name = ?, category = ?, sub_category = ?, price = ?, old_price = ?, cost = ?, stock = ?, barcode = ?, barcode2 = ?, barcode3 = ?, all_barcodes = ?, local_code = ?, description = ?, image_url = ?, is_weight_based = ?, unit_type = ?, weight_unit = ?, weight_options = ?, has_pack = ?, pack_name = ?, pack_barcode = ?, pack_price = ?, pack_qty = ? WHERE id = ?");
+                $upd->execute([$name, $category, $sub_category, $price, $final_old_price, $cost, $stock, $barcode, $barcode2, $barcode3, $all_barcodes, $local_code, $final_desc, $final_img, $is_weight_based, $unit_type, $final_weight_unit, $final_weight_options, $has_pack, $pack_name, $pack_barcode, $pack_price, $pack_qty, $existing_id]);
                 $final_id = $existing_id;
                 $action_done = 'updated';
 
@@ -3959,8 +4014,8 @@ try {
                 }
             } else {
                 $clean_insert_img = isRealProductImage($image_url) ? $image_url : '';
-                $ins = $pdo->prepare("INSERT INTO products (name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, all_barcodes, local_code, description, image_url, is_weight_based, unit_type, has_pack, pack_name, pack_barcode, pack_price, pack_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-                $ins->execute([$name, $category, $sub_category, $price, $old_price, $cost, $stock, $barcode, $barcode2, $barcode3, $all_barcodes, $local_code, $description, $clean_insert_img, $is_weight_based, $unit_type, $has_pack, $pack_name, $pack_barcode, $pack_price, $pack_qty]);
+                $ins = $pdo->prepare("INSERT INTO products (name, category, sub_category, price, old_price, cost, stock, barcode, barcode2, barcode3, all_barcodes, local_code, description, image_url, is_weight_based, unit_type, weight_unit, weight_options, has_pack, pack_name, pack_barcode, pack_price, pack_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $ins->execute([$name, $category, $sub_category, $price, $old_price, $cost, $stock, $barcode, $barcode2, $barcode3, $all_barcodes, $local_code, $description, $clean_insert_img, $is_weight_based, $unit_type, $weight_unit, $weight_options_json, $has_pack, $pack_name, $pack_barcode, $pack_price, $pack_qty]);
                 $final_id = $pdo->lastInsertId();
                 $action_done = 'inserted';
             }
@@ -3969,12 +4024,21 @@ try {
                 saveProductVariantsList($pdo, (int)$final_id, $data['variants']);
             }
 
-            $fresh_stmt = $pdo->prepare("SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, local_code, all_barcodes, image_url, description, has_pack, pack_name, pack_barcode, pack_price, pack_qty, is_weight_based, unit_type FROM products WHERE id = ? LIMIT 1");
+            $fresh_stmt = $pdo->prepare("SELECT id, name, category, sub_category, price, old_price, cost, stock, barcode, local_code, all_barcodes, image_url, description, has_pack, pack_name, pack_barcode, pack_price, pack_qty, is_weight_based, unit_type, weight_unit, weight_options FROM products WHERE id = ? LIMIT 1");
             $fresh_stmt->execute([$final_id]);
             $fresh_prod = $fresh_stmt->fetch(PDO::FETCH_ASSOC) ?: [];
             if (!empty($fresh_prod)) {
                 $fresh_prod['image_url'] = resolveProductDisplayImage($pdo, $fresh_prod);
                 $fresh_prod['has_real_image'] = ($fresh_prod['image_url'] !== '');
+                $fresh_prod['is_weight_based'] = (!empty($fresh_prod['is_weight_based']) || ($fresh_prod['unit_type'] ?? '') === 'weight' || ($fresh_prod['unit_type'] ?? '') === 'وزن') ? 1 : 0;
+                $fresh_prod['unit_type'] = $fresh_prod['is_weight_based'] ? 'weight' : 'piece';
+                $f_wo = $fresh_prod['weight_options'] ?? null;
+                if (is_string($f_wo) && trim($f_wo) !== '') {
+                    $dec_fwo = json_decode($f_wo, true);
+                    $fresh_prod['weight_options'] = is_array($dec_fwo) ? array_values($dec_fwo) : [];
+                } elseif (!is_array($f_wo)) {
+                    $fresh_prod['weight_options'] = [];
+                }
                 try {
                     ensureProductVariantsSchema($pdo);
                     $v_st = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, image_url, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");

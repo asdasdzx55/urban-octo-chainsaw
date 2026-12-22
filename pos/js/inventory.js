@@ -639,6 +639,7 @@ class InventoryController {
     }
     if (document.getElementById('inv-prod-unittype')) document.getElementById('inv-prod-unittype').value = 'piece';
     document.getElementById('inv-prod-price').value = '0.00';
+    this.renderWeightOptionsEditor(false, []);
     document.getElementById('inv-prod-cost').value = '0.00';
     document.getElementById('inv-prod-stock').value = '10';
     this.originalStock = 10;
@@ -729,6 +730,177 @@ class InventoryController {
       barcodeInput.value = code;
       window.app?.showToast(`تم توليد باركود دستة تلقائي: ${code}`, 'info');
     }
+  }
+
+  /* ==================== STOREFRONT WEIGHT OPTIONS (الأوزان المشهورة للمتجر) ==================== */
+  getPopularWeightPresets() {
+    return [
+      { weight: 0.125, shortLabel: 'ثمن كيلو', label: 'ثمن كيلو (125 غرام)' },
+      { weight: 0.25,  shortLabel: 'ربع كيلو', label: 'ربع كيلو (250 غرام)' },
+      { weight: 0.5,   shortLabel: 'نصف كيلو', label: 'نصف كيلو (500 غرام)' },
+      { weight: 0.75,  shortLabel: '3/4 كيلو', label: '3/4 كيلو (750 غرام)' },
+      { weight: 1.0,   shortLabel: 'كيلو كامل', label: 'كيلو كامل (1000 غرام)' },
+    ];
+  }
+
+  normalizeWeightOptionsArray(raw) {
+    let arr = raw;
+    if (typeof arr === 'string' && arr.trim() !== '') {
+      try { arr = JSON.parse(arr); } catch (e) { arr = []; }
+    }
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .map(it => ({ weight: parseFloat(it?.weight || 0), label: String(it?.label || '').trim() }))
+      .filter(it => it.weight > 0 && it.label !== '');
+  }
+
+  renderWeightOptionsEditor(isWeight, rawWeightOptions = []) {
+    const card = document.getElementById('inv-weight-options-card');
+    const hint = document.getElementById('inv-convert-to-weight-hint');
+    const grid = document.getElementById('inv-popular-weights-grid');
+    const customList = document.getElementById('inv-custom-weights-list');
+
+    if (card) {
+      if (isWeight) card.classList.remove('hidden');
+      else card.classList.add('hidden');
+    }
+    if (hint) {
+      if (isWeight) hint.classList.add('hidden');
+      else hint.classList.remove('hidden');
+    }
+    if (!grid) return;
+
+    const presets = this.getPopularWeightPresets();
+    const saved = this.normalizeWeightOptionsArray(rawWeightOptions);
+    // If product is weight-based and has no explicit list yet, default to the 4 standard weights (quarter, half, 3/4, kilo)
+    const activeList = saved.length > 0 ? saved : (isWeight ? presets.filter(p => p.weight >= 0.25) : presets.filter(p => p.weight >= 0.25));
+
+    const isPresetChecked = (pw) => activeList.some(it => Math.abs(it.weight - pw) < 0.002);
+
+    grid.innerHTML = presets.map(p => {
+      const checked = isPresetChecked(p.weight);
+      return `
+        <label class="inv-weight-preset-card cursor-pointer flex flex-col items-center justify-center text-center gap-1 p-2.5 rounded-xl border-2 transition select-none ${checked ? 'border-amber-500 bg-white dark:bg-gray-800 ring-2 ring-amber-400/40 shadow-xs' : 'border-gray-200 dark:border-gray-600 bg-white/60 dark:bg-gray-700/40 opacity-75'}">
+          <div class="flex items-center gap-1.5">
+            <input type="checkbox" class="inv-weight-preset-chk w-4 h-4 accent-amber-600 rounded" data-weight="${p.weight}" data-label="${this.escapeHtmlStr(p.label)}" ${checked ? 'checked' : ''} onchange="window.inventoryController.onWeightPresetToggle(this)">
+            <span class="text-xs font-extrabold text-gray-900 dark:text-white">${p.shortLabel}</span>
+          </div>
+          <span class="text-[10px] text-gray-500 dark:text-gray-400">${Math.round(p.weight * 1000)} جم</span>
+          <span class="inv-weight-calc-price text-[11px] font-mono font-black px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300" data-weight="${p.weight}">0.00 ج.م</span>
+        </label>
+      `;
+    }).join('');
+
+    if (customList) {
+      customList.innerHTML = '';
+      const extras = saved.filter(it => !presets.some(p => Math.abs(p.weight - it.weight) < 0.002));
+      extras.forEach(ex => this.addCustomWeightRow(ex.weight, ex.label));
+    }
+
+    this.updateWeightPricesPreview();
+  }
+
+  onWeightPresetToggle(chk) {
+    const label = chk.closest('.inv-weight-preset-card');
+    if (!label) return;
+    if (chk.checked) {
+      label.className = 'inv-weight-preset-card cursor-pointer flex flex-col items-center justify-center text-center gap-1 p-2.5 rounded-xl border-2 transition select-none border-amber-500 bg-white dark:bg-gray-800 ring-2 ring-amber-400/40 shadow-xs';
+    } else {
+      label.className = 'inv-weight-preset-card cursor-pointer flex flex-col items-center justify-center text-center gap-1 p-2.5 rounded-xl border-2 transition select-none border-gray-200 dark:border-gray-600 bg-white/60 dark:bg-gray-700/40 opacity-75';
+    }
+  }
+
+  onUnitTypeChanged(val) {
+    const isWeight = val === 'weight' || val === 'وزن';
+    const card = document.getElementById('inv-weight-options-card');
+    const hint = document.getElementById('inv-convert-to-weight-hint');
+    if (card) {
+      if (isWeight) card.classList.remove('hidden');
+      else card.classList.add('hidden');
+    }
+    if (hint) {
+      if (isWeight) hint.classList.add('hidden');
+      else hint.classList.remove('hidden');
+    }
+    if (isWeight && document.querySelectorAll('#inv-popular-weights-grid .inv-weight-preset-chk').length === 0) {
+      this.renderWeightOptionsEditor(true, this.selectedProduct?.weight_options || []);
+    } else {
+      this.updateWeightPricesPreview();
+    }
+  }
+
+  convertToWeightAndOpenOptions() {
+    const sel = document.getElementById('inv-prod-unittype');
+    if (sel) sel.value = 'weight';
+    this.renderWeightOptionsEditor(true, this.selectedProduct?.weight_options || []);
+    document.getElementById('inv-weight-options-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  applyWeightPreset(mode) {
+    const chks = document.querySelectorAll('#inv-popular-weights-grid .inv-weight-preset-chk');
+    const allowMap = {
+      all: [0.125, 0.25, 0.5, 0.75, 1.0],
+      quarter_half_kilo: [0.25, 0.5, 1.0],
+      half_kilo: [0.5, 1.0],
+      quarter_half: [0.25, 0.5],
+      clear: [],
+    };
+    const allowed = allowMap[mode] || [];
+    chks.forEach(chk => {
+      const w = parseFloat(chk.getAttribute('data-weight') || 0);
+      chk.checked = allowed.some(a => Math.abs(a - w) < 0.002);
+      this.onWeightPresetToggle(chk);
+    });
+    if (mode === 'clear') {
+      const customList = document.getElementById('inv-custom-weights-list');
+      if (customList) customList.innerHTML = '';
+    }
+  }
+
+  addCustomWeightRow(weightVal = '', label = '') {
+    const list = document.getElementById('inv-custom-weights-list');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'inv-custom-weight-row grid grid-cols-12 gap-1.5 items-center bg-white dark:bg-gray-800 p-2 rounded-xl border border-amber-200 dark:border-amber-700';
+    row.innerHTML = `
+      <input type="number" step="0.001" min="0.01" class="inv-cw-val col-span-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-mono font-bold text-center" value="${weightVal}" placeholder="كجم" oninput="window.inventoryController.updateWeightPricesPreview()">
+      <input type="text" class="inv-cw-lbl col-span-5 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(label)}" placeholder="مثال: 1.5 كيلو">
+      <span class="inv-cw-price col-span-3 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-300 text-center">0.00 ج.م</span>
+      <button type="button" onclick="this.closest('.inv-custom-weight-row')?.remove()" class="col-span-1 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center">✕</button>
+    `;
+    list.appendChild(row);
+    this.updateWeightPricesPreview();
+  }
+
+  updateWeightPricesPreview() {
+    const basePrice = parseFloat(document.getElementById('inv-prod-price')?.value || 0) || 0;
+    const disp = document.getElementById('inv-weight-base-price');
+    if (disp) disp.textContent = basePrice.toFixed(2);
+    document.querySelectorAll('#inv-popular-weights-grid .inv-weight-calc-price').forEach(sp => {
+      const w = parseFloat(sp.getAttribute('data-weight') || 0);
+      sp.textContent = (basePrice * w).toFixed(2) + ' ج.م';
+    });
+    document.querySelectorAll('#inv-custom-weights-list .inv-custom-weight-row').forEach(r => {
+      const w = parseFloat(r.querySelector('.inv-cw-val')?.value || 0) || 0;
+      const pEl = r.querySelector('.inv-cw-price');
+      if (pEl) pEl.textContent = (basePrice * w).toFixed(2) + ' ج.م';
+    });
+  }
+
+  collectWeightOptionsFromForm() {
+    const out = [];
+    document.querySelectorAll('#inv-popular-weights-grid .inv-weight-preset-chk:checked').forEach(chk => {
+      const w = parseFloat(chk.getAttribute('data-weight') || 0);
+      const lbl = chk.getAttribute('data-label') || '';
+      if (w > 0 && lbl) out.push({ weight: Math.round(w * 1000) / 1000, label: lbl });
+    });
+    document.querySelectorAll('#inv-custom-weights-list .inv-custom-weight-row').forEach(r => {
+      const w = parseFloat(r.querySelector('.inv-cw-val')?.value || 0) || 0;
+      const lbl = r.querySelector('.inv-cw-lbl')?.value.trim() || '';
+      if (w > 0 && lbl) out.push({ weight: Math.round(w * 1000) / 1000, label: lbl });
+    });
+    out.sort((a, b) => a.weight - b.weight);
+    return out;
   }
 
   /* ==================== STOREFRONT FLAVORS / SCENTS / VARIANTS (الأطعمة والروائح مع صورة لكل خيار) ==================== */
@@ -988,12 +1160,14 @@ class InventoryController {
       document.getElementById('inv-prod-subcategory').value = p.sub_category || p.subcategory || '';
     }
 
+    const resolvedIsWeight = (p.is_weight_based == 1 || p.unit_type === 'weight' || p.unit_type === 'وزن' || p.unit === 'كجم' || p.is_weight === true);
     if (document.getElementById('inv-prod-unittype')) {
-      document.getElementById('inv-prod-unittype').value = p.unit_type || (p.unit === 'كجم' ? 'weight' : 'piece');
+      document.getElementById('inv-prod-unittype').value = resolvedIsWeight ? 'weight' : 'piece';
     }
     document.getElementById('inv-prod-price').value = parseFloat(p.price || 0).toFixed(2);
     document.getElementById('inv-prod-cost').value = parseFloat(p.cost || 0).toFixed(2);
     document.getElementById('inv-prod-stock').value = parseFloat(p.stock || 0);
+    this.renderWeightOptionsEditor(resolvedIsWeight, p.weight_options || []);
     this.originalStock = parseFloat(p.stock || 0) || 0;
     this.pendingImageBase64 = null;
     this.pendingVariantImages = {};
@@ -1111,6 +1285,13 @@ class InventoryController {
     const oldPriceVal = oldPriceRaw !== '' && oldPriceRaw !== undefined ? parseFloat(oldPriceRaw) : null;
     const descriptionVal = document.getElementById('inv-prod-description')?.value.trim() || '';
     const variantsList = this.collectProductVariantsFromForm();
+    const isWeightSelected = (unitType === 'weight');
+    const weightOptionsList = isWeightSelected ? this.collectWeightOptionsFromForm() : [];
+    if (isWeightSelected && weightOptionsList.length === 0) {
+      window.app?.showToast('⚠️ اختر وزناً واحداً على الأقل من الأوزان المشهورة (مثل نصف كيلو أو كيلو)!', 'error');
+      document.getElementById('inv-weight-options-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const stockChanged = !!(this.selectedProduct?.id && !this.selectedProduct?.isNew && Math.abs(stock - (parseFloat(this.originalStock || 0) || 0)) >= 0.0005);
     const adjReason = document.getElementById('inv-adj-reason')?.value || '';
     const adjCashRaw = document.getElementById('inv-adj-cash-amount')?.value;
@@ -1124,7 +1305,10 @@ class InventoryController {
       sub_category: subCategory,
       subcategory: subCategory,
       unit_type: unitType,
-      unit: unitType === 'weight' ? 'كيلو' : 'قطعة',
+      unit: isWeightSelected ? 'كيلو' : 'قطعة',
+      is_weight_based: isWeightSelected ? 1 : 0,
+      weight_unit: 'كيلو',
+      weight_options: weightOptionsList,
       price: price,
       old_price: oldPriceVal,
       cost: cost,
@@ -1157,6 +1341,8 @@ class InventoryController {
       unit_type: unitType,
       unit: isWeight ? 'كجم' : 'قطعة',
       is_weight: isWeight,
+      is_weight_based: isWeight ? 1 : 0,
+      weight_options: weightOptionsList,
       has_pack: hasPack,
       pack_name: packName,
       pack_barcode: packBarcode,

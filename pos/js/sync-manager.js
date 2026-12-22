@@ -115,9 +115,11 @@ class POSSyncManager {
     } else if (pBar && map[pBar]) {
       unitType = map[pBar];
     } 
-    // 2. Check product raw flags
-    else if (product.unit_type === 'weight' || product.unit === 'كجم' || product.is_weight) {
+    // 2. Check product raw flags (honoring server is_weight_based explicitly)
+    else if (product.is_weight_based == 1 || product.unit_type === 'weight' || product.unit_type === 'وزن' || product.unit === 'كجم' || product.is_weight) {
       unitType = 'weight';
+    } else if (product.is_weight_based === 0 || product.is_weight_based === '0' || product.unit_type === 'piece' || product.unit_type === 'قطعة') {
+      unitType = 'piece';
     } 
     // 3. Check scale barcode / local_code heuristics
     // Scale items in Syrian Home: 5-digit local code starting with 10xxx or barcode starting with 20
@@ -140,11 +142,23 @@ class POSSyncManager {
 
     const isWeight = unitType === 'weight';
 
+    let parsedWeights = [];
+    if (Array.isArray(product.weight_options)) {
+      parsedWeights = product.weight_options;
+    } else if (typeof product.weight_options === 'string' && product.weight_options.trim() !== '') {
+      try {
+        const tmp = JSON.parse(product.weight_options);
+        if (Array.isArray(tmp)) parsedWeights = tmp;
+      } catch (e) {}
+    }
+
     return {
       ...product,
       unit_type: unitType,
       unit: isWeight ? 'كجم' : 'قطعة',
-      is_weight: isWeight
+      is_weight: isWeight,
+      is_weight_based: isWeight ? 1 : 0,
+      weight_options: parsedWeights
     };
   }
 

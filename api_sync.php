@@ -617,6 +617,23 @@ try {
                         }
                     }
                 } catch (Exception $e) {}
+                $prod['variants'] = [];
+                try {
+                    ensureProductVariantsSchema($pdo);
+                    $vs = $pdo->prepare("SELECT id, variant_type, variant_name, color_code, image_url, price_modifier, stock FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY id ASC");
+                    $vs->execute([$prod['id']]);
+                    foreach ($vs->fetchAll(PDO::FETCH_ASSOC) as $vr) {
+                        $prod['variants'][] = [
+                            'id' => (int)$vr['id'],
+                            'variant_type' => (string)$vr['variant_type'],
+                            'variant_name' => (string)$vr['variant_name'],
+                            'color_code' => $vr['color_code'] ?: '',
+                            'image_url' => !empty($vr['image_url']) ? trim((string)$vr['image_url']) : '',
+                            'price_modifier' => (float)($vr['price_modifier'] ?? 0),
+                            'stock' => (int)($vr['stock'] ?? 999),
+                        ];
+                    }
+                } catch (Exception $e) {}
                 $prod['is_weight_based'] = (!empty($prod['is_weight_based']) || ($prod['unit_type'] ?? '') === 'weight' || ($prod['unit_type'] ?? '') === 'وزن') ? 1 : 0;
                 $prod['unit_type'] = $prod['is_weight_based'] ? 'weight' : 'piece';
                 $prod['weight_unit'] = !empty($prod['weight_unit']) ? (string)$prod['weight_unit'] : 'كيلو';

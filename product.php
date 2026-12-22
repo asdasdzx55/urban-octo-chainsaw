@@ -97,35 +97,49 @@ include 'header.php';
 <style>
     .product-swiper {
         width: 100%;
+        max-width: 100%;
         border-radius: 12px;
         overflow: hidden;
     }
-    .product-swiper-thumbs {
-        box-sizing: border-box;
-        padding: 10px 0;
+    .product-thumbs-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
     }
-    .product-swiper-thumbs .swiper-slide {
-        width: 25%;
-        height: 100%;
-        opacity: 0.4;
-        cursor: pointer;
-        border-radius: 8px;
+    .product-thumb-btn {
+        flex: 0 0 auto;
+        width: 68px;
+        height: 82px;
+        border-radius: 10px;
         overflow: hidden;
         border: 2px solid transparent;
+        opacity: 0.6;
+        cursor: pointer;
+        background: #f3f4f6;
+        padding: 0;
+        transition: all 0.2s ease;
     }
-    .product-swiper-thumbs .swiper-slide-thumb-active {
+    .product-thumb-btn:hover,
+    .product-thumb-btn.is-active {
         opacity: 1;
         border-color: #D4AF37;
+        box-shadow: 0 2px 8px rgba(212, 175, 55, 0.28);
     }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
 </style>
 
-<div class="container mx-auto px-4 md:px-8 py-12 max-w-6xl animate-fade-in">
+<div class="container mx-auto px-4 md:px-8 py-12 max-w-6xl animate-fade-in overflow-x-hidden">
     <div class="flex flex-col lg:flex-row gap-12 mb-16">
         
         <!-- القسم الأيمن: معرض الصور (Swiper) -->
-        <div class="w-full lg:w-1/2 flex flex-col">
+        <div class="w-full lg:w-1/2 flex flex-col min-w-0">
             <!-- سلايدر الصور الرئيسي -->
             <div class="swiper product-swiper aspect-[4/5] bg-white border border-royal-gold/10 shadow-sm">
                 <div class="swiper-wrapper">
@@ -150,16 +164,14 @@ include 'header.php';
                 </button>
             </div>
             
-            <!-- السلايدر المصغر (الصور المصغرة - Thumbs) -->
+            <!-- شريط الصور المصغرة الثابت والآمن للهاتف -->
             <?php if(count($gallery) > 1): ?>
-            <div class="swiper product-swiper-thumbs mt-4 h-24">
-                <div class="swiper-wrapper">
-                    <?php foreach($gallery as $img): ?>
-                    <div class="swiper-slide bg-gray-100" data-img-src="<?php echo htmlspecialchars($img['image_path']); ?>">
-                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" class="w-full h-full object-cover" alt="Product Thumb" loading="lazy" decoding="async">
-                    </div>
-                    <?php endforeach; ?>
-                </div>
+            <div class="product-thumbs-row" id="product-thumbs-row">
+                <?php foreach($gallery as $g_idx => $img): ?>
+                <button type="button" class="product-thumb-btn <?php echo $g_idx === 0 ? 'is-active' : ''; ?>" data-thumb-idx="<?php echo $g_idx; ?>" data-img-src="<?php echo htmlspecialchars($img['image_path']); ?>" aria-label="عرض الصورة <?php echo $g_idx + 1; ?>">
+                    <img src="<?php echo htmlspecialchars($img['image_path']); ?>" class="w-full h-full object-cover" alt="Product Thumb" loading="eager">
+                </button>
+                <?php endforeach; ?>
             </div>
             <?php endif; ?>
         </div>
@@ -571,28 +583,30 @@ include 'header.php';
 <!-- تشغيل وإعداد Swiper للصور التفاعلية للمنتج -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // إعداد Thumbs slider أولاً إذا كان موجوداً
-        const thumbSlider = document.querySelector('.product-swiper-thumbs');
-        let swiperThumbs = null;
-        if (thumbSlider) {
-            swiperThumbs = new Swiper('.product-swiper-thumbs', {
-                spaceBetween: 10,
-                slidesPerView: 4,
-                freeMode: true,
-                watchSlidesProgress: true,
-            });
+        // إعداد السلايدر الرئيسي وشريط الصور المصغرة
+        const thumbBtns = Array.from(document.querySelectorAll('#product-thumbs-row .product-thumb-btn'));
+        function setActiveThumb(idx) {
+            thumbBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
         }
 
-        // إعداد السلايدر الرئيسي
         const mainSwiper = new Swiper('.product-swiper', {
             spaceBetween: 10,
             pagination: {
                 el: '.swiper-pagination',
                 clickable: true
             },
-            thumbs: {
-                swiper: swiperThumbs
+            on: {
+                slideChange: function() {
+                    setActiveThumb(this.activeIndex || 0);
+                }
             }
+        });
+
+        thumbBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', function() {
+                if (mainSwiper) mainSwiper.slideTo(idx);
+                setActiveThumb(idx);
+            });
         });
 
         // تشغيل أزرار الكمية + و -
@@ -728,6 +742,7 @@ include 'header.php';
             const matchIdx = slides.findIndex(sl => (sl.getAttribute('data-img-src') || '').trim() === imgSrc.trim());
             if (matchIdx > -1 && mainSwiper) {
                 mainSwiper.slideTo(matchIdx);
+                setActiveThumb(matchIdx);
             } else if (slides.length > 0) {
                 const firstImg = slides[0].querySelector('img');
                 if (firstImg) firstImg.src = imgSrc;
@@ -748,18 +763,6 @@ include 'header.php';
         });
 
         updateCalculatedPrice();
-
-        // تغيير الصورة الكبيرة عند الحوم (hover) أو اللمس (touch) على المصغرات
-        setTimeout(() => {
-            document.querySelectorAll('.product-swiper-thumbs .swiper-slide').forEach((slide, index) => {
-                slide.addEventListener('mouseenter', function() {
-                    if (mainSwiper) mainSwiper.slideTo(index);
-                });
-                slide.addEventListener('touchstart', function() {
-                    if (mainSwiper) mainSwiper.slideTo(index);
-                });
-            });
-        }, 300);
     });
 
     function copyProductLink(url) {

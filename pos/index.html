@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.7.0';
+    window.APP_VERSION = '3.7.1';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -1414,17 +1414,29 @@
       <!-- ==================== SUB PANEL 1: ONLINE ORDERS ==================== -->
       <div id="hub-panel-orders" class="flex flex-col gap-4">
         <div class="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-gray-200 dark:border-gray-700 shadow-md flex flex-col gap-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100 dark:border-gray-700">
-            <div>
-              <h3 class="text-sm font-bold text-gray-900 dark:text-white">طلبات وأوردرات المتجر (Web Orders)</h3>
-              <p class="text-xs text-gray-500">استعراض وتجهيز وتأكيد وإسناد طلبات العملاء للطيارين</p>
+          <div class="flex flex-col gap-3 pb-3 border-b border-gray-100 dark:border-gray-700">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white">طلبات العملاء والفواتير (مفصولة حسب المصدر)</h3>
+                <p class="text-xs text-gray-500">اختر المصدر عشان ما يحصلش أي تداخل بين المتجر الإلكتروني وكاشير الهاتف والسيستم الأساسي</p>
+              </div>
+
+              <!-- Status Filter Tabs -->
+              <div class="flex items-center gap-1.5 bg-gray-100 dark:bg-gray-700/60 p-1 rounded-xl self-start overflow-x-auto max-w-full">
+                <button onclick="window.ordersController.loadOrders('pending')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs whitespace-nowrap cursor-pointer" data-status="pending">قيد الانتظار</button>
+                <button onclick="window.ordersController.loadOrders('processing')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap cursor-pointer" data-status="processing">قيد التجهيز</button>
+                <button onclick="window.ordersController.loadOrders('delivered')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap cursor-pointer" data-status="delivered">تم التسليم</button>
+                <button onclick="window.ordersController.loadOrders('cancelled')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap cursor-pointer" data-status="cancelled">ملغي</button>
+              </div>
             </div>
 
-            <!-- Filter Tabs -->
-            <div class="flex items-center gap-1.5 bg-gray-100 dark:bg-gray-700/60 p-1 rounded-xl self-start">
-              <button onclick="window.ordersController.loadOrders('pending')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 shadow-xs" data-status="pending">قيد الانتظار</button>
-              <button onclick="window.ordersController.loadOrders('processing')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300" data-status="processing">قيد التجهيز</button>
-              <button onclick="window.ordersController.loadOrders('delivered')" class="order-status-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300" data-status="delivered">تم التسليم</button>
+            <!-- Source Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+              <span class="text-[11px] font-bold text-gray-400 shrink-0">المصدر:</span>
+              <button type="button" onclick="window.ordersController.setSourceFilter('storefront')" data-source="storefront" class="order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer">🛒 المتجر الإلكتروني</button>
+              <button type="button" onclick="window.ordersController.setSourceFilter('phone_pos')" data-source="phone_pos" class="order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 whitespace-nowrap cursor-pointer">📱 كاشير الهاتف</button>
+              <button type="button" onclick="window.ordersController.setSourceFilter('dreamsoft')" data-source="dreamsoft" class="order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 whitespace-nowrap cursor-pointer">🖥️ الكاشير الأساسي (دريم سوفت)</button>
+              <button type="button" onclick="window.ordersController.setSourceFilter('all')" data-source="all" class="order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 whitespace-nowrap cursor-pointer">الكل</button>
             </div>
           </div>
 
@@ -6208,7 +6220,7 @@
 
   <!-- Application Scripts -->
   <script src="js/barcode-parser.js?v=2.9.2"></script>
-  <script src="js/api.js?v=3.6.8"></script>
+  <script src="js/api.js?v=3.7.1"></script>
   <script src="js/sync-manager.js?v=3.6.6"></script>
   <script src="js/pos-scanner.js?v=2.7.5"></script>
   <script src="js/settings.js?v=3.6.8"></script>
@@ -6217,7 +6229,7 @@
   <script src="js/inventory.js?v=3.7.0"></script>
   <script src="js/purchases.js?v=3.6.5"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
-  <script src="js/orders.js?v=3.3.0"></script>
+  <script src="js/orders.js?v=3.7.1"></script>
   <script src="js/delivery-settlement.js?v=3.3.0"></script>
   <script src="js/returns.js?v=2.7.5"></script>
   <script src="js/reports.js?v=3.6.0"></script>

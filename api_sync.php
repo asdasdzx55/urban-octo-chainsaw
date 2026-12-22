@@ -4421,18 +4421,28 @@ try {
 
         case 'get_web_orders':
             $req_status = trim($_GET['status'] ?? $json_payload['status'] ?? 'pending');
+            $req_source = trim($_GET['source_filter'] ?? $json_payload['source_filter'] ?? 'storefront');
             $limit = max(1, min(150, (int)($_GET['limit'] ?? 60)));
 
             $status_groups = [
                 'pending' => ['pending', 'جديد', 'new', 'معلق'],
                 'processing' => ['processing', 'قيد التجهيز'],
                 'shipped' => ['shipped', 'قيد التوصيل', 'مع الطيار'],
-                'delivered' => ['delivered', 'تم التسليم', 'completed', 'مكتمل'],
+                'delivered' => ['delivered', 'تم التسليم', 'completed', 'مكتمل', 'مكتملة', 'تم التقفيل'],
                 'cancelled' => ['cancelled', 'canceled', 'ملغي'],
             ];
 
-            $where_parts = ["(source IN ('web', 'online', 'storefront', 'website') OR order_type = 'online')"];
+            $where_parts = ["1=1"];
             $params = [];
+
+            if ($req_source === 'storefront') {
+                $where_parts[] = "(LOWER(TRIM(COALESCE(order_type, ''))) = 'online' OR LOWER(TRIM(COALESCE(source, ''))) IN ('online', 'storefront', 'website') OR (LOWER(TRIM(COALESCE(source, ''))) = 'web' AND COALESCE(TRIM(cashier_name), '') = ''))";
+            } elseif ($req_source === 'phone_pos') {
+                $where_parts[] = "(LOWER(TRIM(COALESCE(source, ''))) IN ('phone_pos', 'desktop_pos', 'pos') OR (LOWER(TRIM(COALESCE(source, ''))) = 'web' AND COALESCE(TRIM(cashier_name), '') <> ''))";
+            } elseif ($req_source === 'dreamsoft') {
+                $where_parts[] = "LOWER(TRIM(COALESCE(source, ''))) = 'dreamsoft'";
+            }
+
             if ($req_status !== 'all' && $req_status !== '') {
                 $allowed = $status_groups[$req_status] ?? [$req_status];
                 $placeholders = implode(',', array_fill(0, count($allowed), '?'));
@@ -4450,7 +4460,7 @@ try {
                 if (in_array($s, ['pending', 'جديد', 'new', 'معلق'], true)) return 'pending';
                 if (in_array($s, ['processing', 'قيد التجهيز'], true)) return 'processing';
                 if (in_array($s, ['shipped', 'قيد التوصيل', 'مع الطيار'], true)) return 'shipped';
-                if (in_array($s, ['delivered', 'تم التسليم', 'completed', 'مكتمل'], true)) return 'delivered';
+                if (in_array($s, ['delivered', 'تم التسليم', 'completed', 'مكتمل', 'مكتملة', 'تم التقفيل'], true)) return 'delivered';
                 if (in_array($s, ['cancelled', 'canceled', 'ملغي'], true)) return 'cancelled';
                 return $s ?: 'pending';
             };
@@ -4462,6 +4472,19 @@ try {
                     foreach (array_filter(array_map('trim', preg_split('/[\r\n،]+/', (string)$r['order_details']))) as $line) {
                         $items[] = ['name' => $line, 'qty' => 1, 'price' => 0];
                     }
+                }
+                $raw_src = strtolower(trim((string)($r['source'] ?? '')));
+                $raw_type = strtolower(trim((string)($r['order_type'] ?? '')));
+                $raw_cashier = trim((string)($r['cashier_name'] ?? ''));
+                if ($raw_src === 'dreamsoft') {
+                    $src_group = 'dreamsoft';
+                    $src_label = 'الكاشير الأساسي (دريم سوفت)';
+                } elseif ($raw_type === 'online' || in_array($raw_src, ['online', 'storefront', 'website'], true) || ($raw_src === 'web' && $raw_cashier === '')) {
+                    $src_group = 'storefront';
+                    $src_label = 'المتجر الإلكتروني';
+                } else {
+                    $src_group = 'phone_pos';
+                    $src_label = 'كاشير الهاتف';
                 }
                 $formatted[] = [
                     'id' => (int)$r['id'],
@@ -4475,6 +4498,11 @@ try {
                     'discount' => (float)($r['discount_amount'] ?? 0),
                     'delivery_fee' => (float)($r['delivery_fee'] ?? $r['shipping_cost'] ?? 0),
                     'delivery_person' => $r['delivery_person'] ?: '',
+                    'cashier_name' => $raw_cashier,
+                    'source' => $raw_src,
+                    'order_type' => $raw_type,
+                    'source_group' => $src_group,
+                    'source_label' => $src_label,
                     'invoice_barcode' => $r['invoice_barcode'] ?: ('INV-' . $r['id']),
                     'status' => $normalize_status($r['status'] ?? ''),
                     'created_at' => $r['created_at'] ?? '',

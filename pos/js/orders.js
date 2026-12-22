@@ -6,20 +6,43 @@
 class WebOrdersController {
   constructor() {
     this.currentStatusFilter = 'pending';
+    this.currentSourceFilter = 'storefront';
     this.orders = [];
   }
 
-  async loadOrders(status = this.currentStatusFilter) {
+  setSourceFilter(source) {
+    this.currentSourceFilter = source || 'storefront';
+    document.querySelectorAll('.order-source-tab').forEach(tab => {
+      if (tab.getAttribute('data-source') === this.currentSourceFilter) {
+        tab.className = 'order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer';
+      } else {
+        tab.className = 'order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 whitespace-nowrap cursor-pointer';
+      }
+    });
+    this.loadOrders(this.currentStatusFilter, this.currentSourceFilter);
+  }
+
+  async loadOrders(status = this.currentStatusFilter, sourceFilter = this.currentSourceFilter) {
     this.currentStatusFilter = status;
+    this.currentSourceFilter = sourceFilter || 'storefront';
     const container = document.getElementById('web-orders-list');
     if (!container) return;
+
+    // Update source filter tabs UI
+    document.querySelectorAll('.order-source-tab').forEach(tab => {
+      if (tab.getAttribute('data-source') === this.currentSourceFilter) {
+        tab.className = 'order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap cursor-pointer';
+      } else {
+        tab.className = 'order-source-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 whitespace-nowrap cursor-pointer';
+      }
+    });
 
     // Update filter tabs UI
     document.querySelectorAll('.order-status-tab').forEach(tab => {
       if (tab.getAttribute('data-status') === status) {
-        tab.className = 'order-status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm';
+        tab.className = 'order-status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap cursor-pointer';
       } else {
-        tab.className = 'order-status-tab px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700';
+        tab.className = 'order-status-tab px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap cursor-pointer';
       }
     });
 
@@ -27,7 +50,7 @@ class WebOrdersController {
       container.innerHTML = `
         <div class="p-8 text-center text-gray-400">
           <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-          <p class="text-xs">جاري جلب الطلبات من المتجر...</p>
+          <p class="text-xs">جاري جلب الطلبات...</p>
         </div>
       `;
 
@@ -35,7 +58,7 @@ class WebOrdersController {
         await window.app?.loadDeliveryDrivers();
       }
 
-      const res = await window.api.getWebOrders(status);
+      const res = await window.api.getWebOrders(status, this.currentSourceFilter);
 
       if (res && res.success && Array.isArray(res.orders)) {
         this.orders = res.orders;
@@ -609,8 +632,23 @@ class WebOrdersController {
                 #${ord.id}
               </span>
               <div>
-                <h4 class="text-sm font-bold text-gray-900 dark:text-white">${ord.customer_name || 'عميل المتجر'}</h4>
-                <p class="text-[11px] text-gray-500">${ord.customer_phone || 'بدون هاتف'}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="text-sm font-bold text-gray-900 dark:text-white">${ord.customer_name || 'عميل المتجر'}</h4>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    ord.source_group === 'dreamsoft'
+                      ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                      : ord.source_group === 'phone_pos'
+                        ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+                        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  }">${
+                    ord.source_group === 'dreamsoft'
+                      ? '🖥️ دريم سوفت'
+                      : ord.source_group === 'phone_pos'
+                        ? '📱 كاشير الهاتف'
+                        : '🛒 المتجر الإلكتروني'
+                  }</span>
+                </div>
+                <p class="text-[11px] text-gray-500">${ord.customer_phone || 'بدون هاتف'}${ord.cashier_name ? ' • كاشير: ' + ord.cashier_name : ''}</p>
               </div>
             </div>
 

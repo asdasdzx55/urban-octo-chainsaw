@@ -189,8 +189,8 @@ class SyrianHomeAPI {
   /**
    * 7. Get online web orders
    */
-  async getWebOrders(status = 'pending') {
-    return await this.get('get_web_orders', { status: status });
+  async getWebOrders(status = 'pending', sourceFilter = 'storefront') {
+    return await this.get('get_web_orders', { status: status, source_filter: sourceFilter });
   }
 
   /**

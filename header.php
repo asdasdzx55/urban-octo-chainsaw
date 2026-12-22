@@ -205,10 +205,27 @@ if (function_exists('trackVisitor')) {
         }
         /* Product Card styles */
         .product-image-container img {
-            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+        }
+        .product-image-container .card-primary-img {
+            position: relative;
+            z-index: 1;
+            opacity: 1 !important;
+        }
+        .product-image-container .card-hover-img {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .product-card:hover .product-image-container img {
-            transform: scale(1.06);
+            transform: scale(1.05);
+        }
+        .product-card:hover .product-image-container .card-hover-img,
+        .product-image-container:hover .card-hover-img {
+            opacity: 1;
         }
         .add-to-cart-btn {
             transform: translateY(100%);

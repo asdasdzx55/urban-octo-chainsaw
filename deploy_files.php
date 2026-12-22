@@ -52,6 +52,7 @@ function copyFolder($src, $dst, &$copied, &$errors) {
 
 $rootPhpFiles = [
     'storefront_helpers.php',
+    'header.php',
     'index.php',
     'shop.php',
     'product.php',

@@ -303,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             $hover_img = getProductHoverImage($p['id'], $p['image_url']); 
                             $has_hover = ($hover_img !== $p['image_url']);
                             ?>
-                            <div class="relative w-full h-full">
-                                <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=800&h=1000'); ?>" class="w-full h-full object-cover transition-all duration-700 <?php echo $has_hover ? 'group-hover:scale-105 group-hover:opacity-0' : ''; ?>" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
+                            <div class="relative w-full h-full bg-gray-50">
+                                <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=800&h=1000'); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
                                 <?php if($has_hover): ?>
-                                    <img src="<?php echo htmlspecialchars($hover_img); ?>" class="absolute inset-0 w-full h-full object-cover scale-95 opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
+                                    <img src="<?php echo htmlspecialchars($hover_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="eager" onerror="this.style.display='none'">
                                 <?php endif; ?>
                             </div>
                             

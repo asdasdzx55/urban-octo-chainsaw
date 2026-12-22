@@ -408,6 +408,18 @@ include 'header.php';
                             </button>
                         </div>
                     </div>
+
+                    <!-- تنبيه لطيف عن فروقات الوزن البسيطة وتوفر الأصناف -->
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-[11px] leading-relaxed text-amber-900 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+                        <span>
+                            <?php if (!empty($p['is_weight_based'])): ?>
+                                <strong>ملاحظة:</strong> قد يطرأ فرق وزن بسيط أثناء التجهيز (زيادة أو نقصان طفيف) ويُحسب السعر على الوزن الفعلي، وفي حال عدم توفر صنف سنتواصل معكم فوراً قبل التوصيل.
+                            <?php else: ?>
+                                <strong>ملاحظة:</strong> في حال نفاد أحد الأصناف مؤقتاً أثناء تجهيز طلبكم أو وجود فرق بسيط في الأوزان لبعض المنتجات، سيتواصل معكم فريق المتجر مباشرة لتأكيد البديل أو التعديل قبل التوصيل.
+                            <?php endif; ?>
+                        </span>
+                    </div>
                 </form>
 
             <!-- مشاركة المنتج -->

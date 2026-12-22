@@ -13,7 +13,7 @@ class SettingsController {
       receipt_sub: 'أشهى المنتجات والمنتجات السورية الأصلية',
       receipt_footer: 'شكراً لزيارتكم سوبر ماركت المنزل السوري • يُرجى الاحتفاظ بالفاتورة للاسترجاع',
       paper_width: '80mm',
-      api_url: 'https://syrianhouse.almagd555.com/api_sync.php',
+      api_url: 'https://syrianhouse.weptron.com/api_sync.php',
       api_token: 'syrian_home_pos_secret_token_2026',
       // Payment Method Fees / Taxes (ضرائب ورسوم وسائل الدفع الإلكتروني)
       enable_payment_fee: true,

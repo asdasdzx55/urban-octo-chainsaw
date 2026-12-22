@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <?php $home_variant_map = getProductVariantSummaryMap($pdo, array_column($featured_products, 'id')); ?>
                 <?php foreach($featured_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $home_variant_map[(int)$p['id']] ?? null; ?>
                     <div class="product-card group relative flex flex-col bg-royal-cream/40 rounded-2xl overflow-hidden shadow-sm border border-royal-gold/10 p-3 hover:shadow-lg transition-all duration-300">
-                        <a href="product.php?id=<?php echo $p['id']; ?>" class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner">
+                        <div class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner">
                             <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
                                 <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10">خصم <?php echo $discount; ?>%</span>
                             <?php elseif(!empty($p_var_info)): ?>
@@ -303,12 +303,12 @@ document.addEventListener('DOMContentLoaded', function() {
                             $hover_img = getProductHoverImage($p['id'], $p['image_url']); 
                             $has_hover = ($hover_img !== $p['image_url']);
                             ?>
-                            <div class="relative w-full h-full bg-gray-50">
+                            <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full bg-gray-50">
                                 <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=800&h=1000'); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
                                 <?php if($has_hover): ?>
                                     <img src="<?php echo htmlspecialchars($hover_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="eager" onerror="this.style.display='none'">
                                 <?php endif; ?>
-                            </div>
+                            </a>
                             
                             <div class="absolute inset-x-0 bottom-0 p-3 z-10 add-to-cart-btn">
                                 <?php if(!empty($p['is_weight_based'])): ?>
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     </form>
                                 <?php endif; ?>
                             </div>
-                        </a>
+                        </div>
                         <div class="pt-4 pb-2 text-center">
                             <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1"><?php echo htmlspecialchars($p['category']); ?></span>
                             <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-sm font-semibold text-royal-dark mb-2 hover:text-royal-gold transition-colors duration-300 leading-tight"><?php echo htmlspecialchars($p['name']); ?></a>

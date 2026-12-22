@@ -257,7 +257,7 @@ include 'header.php';
                     <?php foreach($products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $shop_variant_map[(int)$p['id']] ?? null; ?>
                         <div class="product-card group relative flex flex-col bg-white rounded-xl overflow-hidden shadow-sm border border-royal-gold/5 p-3 hover:shadow-lg transition-shadow">
                             <!-- الصورة والتأثيرات -->
-                            <a href="product.php?id=<?php echo $p['id']; ?>" class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-lg">
+                            <div class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-lg">
                                 <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
                                     <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold tracking-wider py-1 px-2.5 rounded-full z-10">خصم <?php echo $discount; ?>%</span>
                                 <?php elseif(!empty($p_var_info)): ?>
@@ -273,12 +273,12 @@ include 'header.php';
                         $hover_img = getProductHoverImage($p['id'], $p['image_url']); 
                         $has_hover = ($hover_img !== $p['image_url']);
                         ?>
-                        <div class="relative w-full h-full bg-gray-50">
+                        <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full bg-gray-50">
                             <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=800&h=1000'); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
                             <?php if($has_hover): ?>
                                 <img src="<?php echo htmlspecialchars($hover_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="eager" onerror="this.style.display='none'">
                             <?php endif; ?>
-                        </div>
+                        </a>
                                 
                                 <!-- زر الإضافة للسلة أو اختيار الوزن / الطعم السريع -->
                                 <div class="absolute inset-x-0 bottom-0 p-3 z-10 add-to-cart-btn">
@@ -301,7 +301,7 @@ include 'header.php';
                                         </form>
                                     <?php endif; ?>
                                 </div>
-                            </a>
+                            </div>
                             <!-- تفاصيل الكارت -->
                             <div class="pt-4 pb-2 text-center">
                                 <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-sm font-semibold text-royal-dark mb-1.5 hover:text-royal-gold transition-colors duration-300"><?php echo htmlspecialchars($p['name']); ?></a>

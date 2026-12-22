@@ -104,7 +104,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.6.6';
+    window.APP_VERSION = '3.6.7';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -1853,10 +1853,14 @@
                 <span id="inv-prod-image-empty" class="text-[11px] text-gray-400 text-center px-2 font-bold">لا توجد صورة</span>
               </div>
               <div class="flex-1 w-full space-y-2.5">
-                <input type="file" id="inv-prod-image-file" accept="image/*" capture="environment" class="hidden" onchange="window.inventoryController.handleImageFileSelected(this)">
+                <input type="file" id="inv-prod-image-camera" accept="image/*" capture="environment" class="hidden" onchange="window.inventoryController.handleImageFileSelected(this)">
+                <input type="file" id="inv-prod-image-file" accept="image/*" class="hidden" onchange="window.inventoryController.handleImageFileSelected(this)">
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="document.getElementById('inv-prod-image-file').click()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
-                    <span>📷 رفع / التقاط صورة ونشر بالمتجر</span>
+                  <button type="button" onclick="document.getElementById('inv-prod-image-camera').click()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                    <span>📷 تصوير فوري</span>
+                  </button>
+                  <button type="button" onclick="document.getElementById('inv-prod-image-file').click()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                    <span>🖼️ من المعرض</span>
                   </button>
                   <button type="button" id="inv-btn-remove-image" onclick="window.inventoryController.removeSelectedProductImage()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
                     <span>🗑️ حذف الصورة وإخفاء</span>
@@ -6210,7 +6214,7 @@
   <script src="js/settings.js?v=2.7.5"></script>
   <script src="js/cart.js?v=3.6.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
-  <script src="js/inventory.js?v=3.6.6"></script>
+  <script src="js/inventory.js?v=3.6.7"></script>
   <script src="js/purchases.js?v=3.6.5"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.3.0"></script>

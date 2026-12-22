@@ -966,10 +966,15 @@ class InventoryController {
           <img src="${thumbSrc}" class="inv-var-thumb w-9 h-9 rounded-lg object-cover border border-gray-300 dark:border-gray-500 bg-white ${hasImg ? '' : 'hidden'}" alt="">
           <span class="inv-var-img-status text-[10px] font-bold ${hasImg ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}">${hasImg ? 'صورة الخيار جاهزة ✓' : 'بدون صورة منفصلة'}</span>
         </div>
-        <div class="flex items-center gap-1">
-          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 hover:bg-emerald-50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700 text-[10px] font-bold flex items-center gap-1 transition">
+        <div class="flex items-center gap-1 flex-wrap justify-end">
+          <label class="cursor-pointer px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition shadow-2xs" title="تصوير مباشر بالكاميرا">
             <span>📷</span>
-            <span>${hasImg ? 'تغيير الصورة' : 'صورة الخيار'}</span>
+            <span>تصوير</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="window.inventoryController.handleVariantImageSelected(this)">
+          </label>
+          <label class="cursor-pointer px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 text-[10px] font-bold flex items-center gap-1 transition" title="اختيار من معرض الصور">
+            <span>🖼️</span>
+            <span>معرض</span>
             <input type="file" accept="image/*" class="hidden" onchange="window.inventoryController.handleVariantImageSelected(this)">
           </label>
           <button type="button" onclick="window.inventoryController.clearVariantRowImage(this)" class="inv-var-clear-img px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold ${hasImg ? '' : 'hidden'}" title="حذف صورة الخيار">×</button>

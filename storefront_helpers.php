@@ -849,7 +849,17 @@ if (!function_exists('saveProductVariantsList')) {
         ensureProductVariantsSchema($pdo);
         $pdo->prepare("DELETE FROM product_variants WHERE product_id = ?")->execute([$product_id]);
         $stmt = $pdo->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, color_code, image_url, price_modifier, stock, sku, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)");
+        $existing_main_img = '';
+        try {
+            $m_st = $pdo->prepare("SELECT image_url FROM products WHERE id = ? LIMIT 1");
+            $m_st->execute([$product_id]);
+            $raw_m = trim((string)($m_st->fetchColumn() ?: ''));
+            if (isRealProductImage($raw_m)) {
+                $existing_main_img = $raw_m;
+            }
+        } catch (Exception $e) {}
         $first_real_variant_image = '';
+        $row_num = 0;
         foreach ($variants as $v) {
             if (!is_array($v)) continue;
             $v_name = trim((string)($v['variant_name'] ?? $v['name'] ?? ''));
@@ -860,6 +870,10 @@ if (!function_exists('saveProductVariantsList')) {
             $v_color = $v_color_raw !== '' ? $v_color_raw : null;
             $v_img_raw = trim((string)($v['image_url'] ?? $v['image'] ?? ''));
             $v_img = ($v_img_raw !== '' && isRealProductImage($v_img_raw)) ? mb_substr($v_img_raw, 0, 500) : null;
+            if ($row_num === 0 && $v_img === null && $existing_main_img !== '') {
+                $v_img = mb_substr($existing_main_img, 0, 500);
+            }
+            $row_num++;
             if ($v_img !== null && $first_real_variant_image === '') {
                 $first_real_variant_image = $v_img;
             }

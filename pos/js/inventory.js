@@ -318,6 +318,7 @@ class InventoryController {
         this.selectedProduct.has_real_image = true;
         this.selectedProduct.gallery = res.gallery || [];
         this.renderProductPhotoState(res.image_url, res.gallery || []);
+        this.applyMainImageToFirstVariantIfEmpty(res.image_url);
 
         if (Array.isArray(window.app?.products)) {
           const idx = window.app.products.findIndex(pr => pr.id === this.selectedProduct.id);
@@ -935,11 +936,46 @@ class InventoryController {
     return '../' + raw.replace(/^\.\//, '');
   }
 
+  getCurrentMainImageForVariant() {
+    const raw = String(this.selectedProduct?.image_url || '').trim();
+    return this.isRealImageUrl(raw) ? raw : '';
+  }
+
+  applyMainImageToFirstVariantIfEmpty(imgUrl) {
+    const clean = String(imgUrl || '').trim();
+    if (!clean || !this.isRealImageUrl(clean)) return;
+    const firstRow = document.querySelector('#inv-prod-variants-list .inv-variant-row');
+    if (!firstRow) return;
+    const hiddenEl = firstRow.querySelector('.inv-var-image');
+    if (hiddenEl && hiddenEl.value.trim()) return;
+    const thumb = firstRow.querySelector('.inv-var-thumb');
+    const statusEl = firstRow.querySelector('.inv-var-img-status');
+    const clearBtn = firstRow.querySelector('.inv-var-clear-img');
+    if (hiddenEl) hiddenEl.value = clean;
+    if (thumb) { thumb.src = this.resolveVariantThumbSrc(clean); thumb.classList.remove('hidden'); }
+    if (clearBtn) clearBtn.classList.remove('hidden');
+    if (statusEl) {
+      statusEl.textContent = 'صورة المنتج الرئيسية (تلقائي) ✓';
+      statusEl.className = 'inv-var-img-status text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
+    }
+  }
+
   addProductVariantRow(type = 'الطعم', name = '', priceMod = 0, stock = 100, imageUrl = '') {
     const container = document.getElementById('inv-prod-variants-list');
     const emptyMsg = document.getElementById('inv-prod-variants-empty');
     if (!container) return;
     if (emptyMsg) emptyMsg.classList.add('hidden');
+
+    const isFirstRow = container.children.length === 0;
+    let effectiveImage = String(imageUrl || '').trim();
+    let autoFromMain = false;
+    if (!effectiveImage && isFirstRow) {
+      const mainImg = this.getCurrentMainImageForVariant();
+      if (mainImg) {
+        effectiveImage = mainImg;
+        autoFromMain = true;
+      }
+    }
 
     const rowKey = 'vk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     const row = document.createElement('div');
@@ -947,8 +983,8 @@ class InventoryController {
     row.className = 'inv-variant-row flex flex-col gap-1.5 bg-gray-50 dark:bg-gray-700/50 p-2 rounded-xl border border-gray-200 dark:border-gray-600';
     const types = ['الطعم', 'الرائحة', 'النكهة', 'الحجم', 'اللون', 'المقاس', 'النوع'];
     const opts = types.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('');
-    const hasImg = !!(imageUrl && String(imageUrl).trim() !== '');
-    const thumbSrc = hasImg ? this.resolveVariantThumbSrc(imageUrl) : '';
+    const hasImg = effectiveImage !== '';
+    const thumbSrc = hasImg ? this.resolveVariantThumbSrc(effectiveImage) : '';
 
     row.innerHTML = `
       <div class="grid grid-cols-12 gap-1.5 items-center">
@@ -958,13 +994,13 @@ class InventoryController {
         <input type="text" class="inv-var-name col-span-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-[11px] font-semibold" value="${this.escapeHtmlStr(name)}" placeholder="شوكولاتة / ليمون / لافندر">
         <input type="number" step="0.01" class="inv-var-price col-span-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-1.5 py-1.5 text-[11px] font-mono text-center" value="${parseFloat(priceMod || 0) || 0}" placeholder="+سعر" title="فرق السعر الإضافي (0 إذا نفس السعر)">
         <input type="hidden" class="inv-var-stock" value="${parseInt(stock, 10) || 100}">
-        <input type="hidden" class="inv-var-image" value="${this.escapeHtmlStr(imageUrl || '')}">
+        <input type="hidden" class="inv-var-image" value="${this.escapeHtmlStr(effectiveImage)}">
         <button type="button" onclick="window.inventoryController.removeVariantRowEl(this)" class="col-span-1 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center" title="حذف">✕</button>
       </div>
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="flex items-center gap-2">
           <img src="${thumbSrc}" class="inv-var-thumb w-9 h-9 rounded-lg object-cover border border-gray-300 dark:border-gray-500 bg-white ${hasImg ? '' : 'hidden'}" alt="">
-          <span class="inv-var-img-status text-[10px] font-bold ${hasImg ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}">${hasImg ? 'صورة الخيار جاهزة ✓' : 'بدون صورة منفصلة'}</span>
+          <span class="inv-var-img-status text-[10px] font-bold ${hasImg ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}">${autoFromMain ? 'صورة المنتج الرئيسية (تلقائي) ✓' : (hasImg ? 'صورة الخيار جاهزة ✓' : 'بدون صورة منفصلة')}</span>
         </div>
         <div class="flex items-center gap-1 flex-wrap justify-end">
           <label class="cursor-pointer px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition shadow-2xs" title="تصوير مباشر بالكاميرا">

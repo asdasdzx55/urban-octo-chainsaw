@@ -370,7 +370,12 @@ include 'header.php';
                                                 ], JSON_UNESCAPED_UNICODE);
                                                 $is_checked = ($idx === 0) ? 'checked' : '';
                                             ?>
-                                                <?php $v_item_img = isRealProductImage($item['image_url'] ?? '') ? trim((string)$item['image_url']) : ''; ?>
+                                                <?php
+                                                    $v_item_img = isRealProductImage($item['image_url'] ?? '') ? trim((string)$item['image_url']) : '';
+                                                    if ($v_item_img === '' && $idx === 0 && isRealProductImage($p['image_url'] ?? '')) {
+                                                        $v_item_img = trim((string)$p['image_url']);
+                                                    }
+                                                ?>
                                                 <label class="variant-pill-label relative cursor-pointer border <?php echo $idx === 0 ? 'border-royal-gold bg-royal-sand/40 text-royal-dark ring-1 ring-royal-gold shadow-sm' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'; ?> <?php echo $v_item_img !== '' ? 'py-1.5 px-2.5' : 'py-2 px-4'; ?> rounded-xl text-xs font-bold transition-all select-none flex items-center gap-2" data-has-thumb="<?php echo $v_item_img !== '' ? '1' : '0'; ?>">
                                                     <input type="radio" 
                                                            name="selected_variants[<?php echo htmlspecialchars($v_type); ?>]" 

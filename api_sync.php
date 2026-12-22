@@ -4514,7 +4514,7 @@ try {
                 'success' => true,
                 'count' => count($formatted),
                 'orders' => $formatted
-            ], JSON_UNESCAPED_UNICODE);
+            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             break;
 
         case 'process_return':

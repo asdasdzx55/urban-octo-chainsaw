@@ -382,7 +382,7 @@ if (!defined('SH_ASSET_VER')) {
 
     <!-- ================= شريط الإعلانات العلوي ================= -->
     <?php if(!empty($announcement_bar)): ?>
-    <div class="bg-[#0E271E] text-[#F3E2B3] text-center py-2 px-4 text-[11px] sm:text-xs font-medium relative z-50">
+    <div class="bg-[#0E271E] text-[#F3E2B3] text-center py-1.5 px-3 text-[11px] font-medium relative z-50 whitespace-nowrap overflow-x-auto no-scrollbar">
         <?php echo htmlspecialchars($announcement_bar); ?>
     </div>
     <?php endif; ?>
@@ -471,7 +471,7 @@ if (!defined('SH_ASSET_VER')) {
                     <span class="hidden xl:inline">تثبيت التطبيق</span>
                 </button>
 
-                <a href="wishlist.php" class="relative w-10 h-10 rounded-full bg-[#F4F7F4] hover:bg-[#163A2E] text-[#182420] hover:text-white flex items-center justify-center transition" title="المفضلة">
+                <a href="wishlist.php" class="hidden sm:flex relative w-10 h-10 rounded-full bg-[#F4F7F4] hover:bg-[#163A2E] text-[#182420] hover:text-white items-center justify-center transition" title="المفضلة">
                     <i class="fa-regular fa-heart text-sm"></i>
                     <?php if($wishlist_count > 0): ?>
                         <span class="absolute -top-1 -right-1 bg-[#C24B38] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white"><?php echo $wishlist_count; ?></span>
@@ -497,7 +497,7 @@ if (!defined('SH_ASSET_VER')) {
         </div>
 
         <!-- قائمة الجوال المنسدلة -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#163A2E]/10 absolute w-full shadow-2xl z-50">
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#163A2E]/8 absolute w-full shadow-[0_24px_60px_-15px_rgba(14,39,30,0.38)] rounded-b-[28px] z-[99995] max-h-[82vh] overflow-y-auto">
             <div class="flex flex-col p-5 space-y-3 text-right text-[#182420] font-semibold text-sm">
                 <form method="GET" action="shop.php" class="relative w-full mb-1">
                     <input type="text" name="search" placeholder="ابحث عن منتج أو قسم..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-[#F4F7F4] border border-[#163A2E]/15 rounded-2xl py-3 pr-11 pl-4 text-sm focus:outline-none focus:border-[#163A2E] focus:bg-white">
@@ -525,6 +525,7 @@ if (!defined('SH_ASSET_VER')) {
                 </div>
 
                 <a href="shop.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>المتجر الكامل</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i></a>
+                <a href="wishlist.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>المفضلة<?php echo $wishlist_count > 0 ? " ({$wishlist_count})" : ''; ?></span><i class="fa-regular fa-heart text-xs text-[#C24B38]"></i></a>
                 <a href="track.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>تتبع الطلب</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i></a>
 
                 <?php if(isAdmin()): ?>
@@ -546,6 +547,9 @@ if (!defined('SH_ASSET_VER')) {
         </div>
     </header>
 
+    <!-- خلفية ضبابية (Blur Backdrop) خارج الهيدر لتغطية كامل الشاشة بلا قص -->
+    <div id="sh-menu-backdrop" class="hidden lg:hidden fixed inset-0 bg-[#0E271E]/45 backdrop-blur-md z-[99980]" aria-hidden="true"></div>
+
     <!-- ================= مودال مساعدة التثبيت (للمتصفحات بدون Prompt تلقائي) ================= -->
     <div id="sh-install-guide-modal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-[100000] hidden items-center justify-center p-4" dir="rtl">
         <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#163A2E]/15">
@@ -561,14 +565,22 @@ if (!defined('SH_ASSET_VER')) {
     </div>
 
     <script>
-        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+        (function () {
+            const btn = document.getElementById('mobile-menu-btn');
             const mm = document.getElementById('mobile-menu');
-            mm.classList.toggle('hidden');
-            const isOpen = !mm.classList.contains('hidden');
-            document.body.classList.toggle('sh-menu-open', isOpen);
-            const hdr = mm.closest('header');
-            if (hdr) hdr.style.zIndex = isOpen ? '99990' : '';
-        });
+            const bd = document.getElementById('sh-menu-backdrop');
+            function setMenuOpen(open) {
+                if (!mm) return;
+                mm.classList.toggle('hidden', !open);
+                if (bd) bd.classList.toggle('hidden', !open);
+                document.body.classList.toggle('sh-menu-open', open);
+                document.body.style.overflow = open ? 'hidden' : '';
+                const hdr = mm.closest('header');
+                if (hdr) hdr.style.zIndex = open ? '99990' : '';
+            }
+            if (btn) btn.addEventListener('click', () => setMenuOpen(mm.classList.contains('hidden')));
+            if (bd) bd.addEventListener('click', () => setMenuOpen(false));
+        })();
         document.getElementById('mobile-categories-btn').addEventListener('click', function() {
             const menu = document.getElementById('mobile-categories-menu');
             const icon = document.getElementById('mobile-cat-icon');

@@ -52,7 +52,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
     .sh-dot:nth-child(3) { animation-delay: 0.32s; }
 </style>
 
-<div id="sh-ai-root" class="fixed bottom-[70px] lg:bottom-6 left-3.5 lg:left-6 z-[9995] flex flex-col items-start" dir="rtl">
+<div id="sh-ai-root" class="fixed bottom-[88px] lg:bottom-6 left-4 lg:left-6 z-[9975] flex flex-col items-start" dir="rtl">
     <!-- Chat Panel -->
     <div id="sh-ai-panel" class="sh-closed mb-3 w-[calc(100vw-2rem)] sm:w-[376px] max-h-[68vh] sm:max-h-[540px] bg-white rounded-[26px] shadow-[0_24px_60px_-15px_rgba(14,39,30,0.38)] border border-[#163A2E]/15 overflow-hidden flex flex-col">
         <!-- Header -->
@@ -103,18 +103,17 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         </form>
     </div>
 
-    <!-- Compact Single Floating Launcher -->
+    <!-- Compact Clean Single Floating Launcher -->
     <button id="sh-ai-launcher" type="button"
-            class="flex items-center gap-2 bg-[#163A2E] hover:bg-[#0E271E] text-white border border-[#C89B3C]/45 pl-3 pr-1.5 py-1.5 rounded-full shadow-[0_10px_24px_-8px_rgba(14,39,30,0.45)] active:scale-95 transition cursor-pointer"
+            class="flex items-center gap-2 bg-[#163A2E] hover:bg-[#0E271E] text-white border border-[#C89B3C]/45 sm:pl-3.5 sm:pr-1.5 p-1 sm:py-1.5 rounded-full shadow-[0_10px_24px_-8px_rgba(14,39,30,0.45)] active:scale-95 transition cursor-pointer"
             aria-label="مساعد <?php echo $ai_store_name; ?>">
-        <span class="w-8 h-8 rounded-full bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-xs shadow-inner shrink-0">
+        <span class="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-sm sm:text-xs shadow-inner shrink-0">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
         </span>
         <span class="hidden sm:flex flex-col text-right leading-tight">
             <span class="text-[11px] font-bold text-white"><?php echo $ai_store_name; ?></span>
             <span class="text-[9px] text-[#E8CFA0]">اسألنا سوري أو مصري</span>
         </span>
-        <span class="sm:hidden text-[11px] font-bold text-white">مساعد المتجر</span>
     </button>
 </div>
 

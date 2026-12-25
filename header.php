@@ -236,6 +236,29 @@ if (function_exists('trackVisitor')) {
             transform: translateY(0);
             opacity: 1;
         }
+        @media (max-width: 1023px) {
+            .add-to-cart-btn {
+                transform: translateY(0) !important;
+                opacity: 1 !important;
+            }
+        }
+        /* Enhanced Product Card Lift & Luxury Polish */
+        .product-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 16px 34px -14px rgba(160, 129, 74, 0.28);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .damask-strip {
+            background-image:
+                radial-gradient(circle at 20px 20px, rgba(212, 175, 55, 0.10) 1.5px, transparent 1.5px),
+                linear-gradient(135deg, #111110 0%, #1d1a14 55%, #121211 100%);
+            background-size: 28px 28px, 100% 100%;
+        }
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
@@ -253,10 +276,10 @@ if (function_exists('trackVisitor')) {
         }
         /* Header glassmorphism */
         .glass-header {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            background: rgba(255, 253, 249, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
         }
     </style>
 </head>
@@ -388,7 +411,7 @@ if (function_exists('trackVisitor')) {
             <div class="flex flex-col p-6 space-y-4 text-right text-gray-800 font-semibold">
                 <!-- البحث للجوال -->
                 <form method="GET" action="shop.php" class="relative w-full mb-3">
-                    <input type="text" name="search" placeholder="ابحثي هنا..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-royal-sand border border-royal-gold/20 rounded-xl py-3 px-5 pr-11 text-sm focus:outline-none focus:border-royal-gold focus:bg-white transition-all">
+                    <input type="text" name="search" placeholder="ابحث عن منتج..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-royal-sand border border-royal-gold/20 rounded-xl py-3 px-5 pr-11 text-sm focus:outline-none focus:border-royal-gold focus:bg-white transition-all">
                     <button type="submit" class="absolute right-4.5 top-1/2 transform -translate-y-1/2 text-gray-400"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </form>
 
@@ -423,7 +446,7 @@ if (function_exists('trackVisitor')) {
                 </div>
 
                 <a href="shop.php" class="hover:text-royal-gold border-b border-gray-50 pb-2.5 flex justify-between items-center">
-                    <span>تسوقي الكوليكشن</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i>
+                    <span>تسوق كل المنتجات</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i>
                 </a>
                 
                 <?php if(isAdmin()): ?>
@@ -459,3 +482,8 @@ if (function_exists('trackVisitor')) {
             icon.style.transform = menu.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
         });
     </script>
+    <?php
+    if (file_exists(__DIR__ . '/ai_chat_widget.php')) {
+        include __DIR__ . '/ai_chat_widget.php';
+    }
+    ?>

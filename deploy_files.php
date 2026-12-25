@@ -59,6 +59,7 @@ $rootPhpFiles = [
     'wishlist.php',
     'ajax_wishlist.php',
     'ajax_chat.php',
+    'ai_chat_widget.php',
     'admin_products.php',
     'admin_dormant_products.php',
     'admin_invoices.php',
@@ -93,6 +94,35 @@ if (is_dir($imgCategoriesSrc)) {
     copyFolder($imgCategoriesSrc, $imgCategoriesDst, $copied, $errors);
 }
 
+// Copy updated top-level storefront images (special_offer.jpg, gallery_*.jpg, etc.)
+$imgRootSrc = $sourceDir . '/images';
+$imgRootDst = $targetRoot . '/images';
+if (is_dir($imgRootSrc)) {
+    if (!is_dir($imgRootDst)) {
+        mkdir($imgRootDst, 0755, true);
+    }
+    foreach (glob($imgRootSrc . '/*.{jpg,jpeg,png,webp}', GLOB_BRACE) as $imgFile) {
+        $baseImg = basename($imgFile);
+        if (copy($imgFile, $imgRootDst . '/' . $baseImg)) {
+            $copied[] = 'images/' . $baseImg;
+        } else {
+            $errors[] = 'Failed to copy images/' . $baseImg;
+        }
+    }
+}
+
+// Security cleanup: remove any exposed backup/temp files in public_html root
+$deletedSecurityFiles = [];
+foreach (array_merge(
+    glob($targetRoot . '/*.bak*') ?: [],
+    glob($targetRoot . '/scan_tg_tmp.php') ?: [],
+    glob($targetRoot . '/fix_tg_tmp.php') ?: []
+) as $bakFile) {
+    if (is_file($bakFile) && @unlink($bakFile)) {
+        $deletedSecurityFiles[] = basename($bakFile);
+    }
+}
+
 $posSrc = $sourceDir . '/pos';
 $posDst = $targetRoot . '/pos';
 if (is_dir($posSrc)) {
@@ -103,5 +133,6 @@ echo json_encode([
     'success' => count($errors) === 0,
     'copied_count' => count($copied),
     'copied' => $copied,
+    'security_removed' => $deletedSecurityFiles,
     'errors' => $errors
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

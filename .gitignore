@@ -2,6 +2,16 @@
 server.key
 server.crt
 
+# Secrets & local configs (NEVER commit to Git!)
+*.env
+.env.*
+telegram_config.json
+*secret*.json
+*secret*.php
+*_tmp.php
+*_temp.php
+*.bak*
+
 # Dependencies & OS
 node_modules/
 .DS_Store

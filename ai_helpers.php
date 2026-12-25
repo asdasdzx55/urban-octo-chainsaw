@@ -1,8 +1,15 @@
 <?php
 /**
- * Syrian Home Supermarket - AI Content & Description Generator
- * Powered by Google Gemini 2.5 Flash API
+ * Syrian Home Supermarket - AI Content & Assistant Helpers
+ * Powered by Google Gemini API (gemini-3.5-flash-lite)
+ *
+ * Security note: API key is read strictly from server-side settings / env,
+ * never hardcoded in source control or exposed to client browsers.
  */
+
+if (!defined('GEMINI_DEFAULT_MODEL')) {
+    define('GEMINI_DEFAULT_MODEL', 'gemini-3.5-flash-lite');
+}
 
 if (!function_exists('getGeminiApiKey')) {
     function getGeminiApiKey(): string {
@@ -36,8 +43,7 @@ if (!function_exists('callGeminiApiWithRetry')) {
             curl_close($ch);
 
             if ($httpCode === 429 && $attempt < $maxRetries) {
-                // Rate limit: back off and retry
-                sleep(6 * $attempt);
+                sleep(3 * $attempt);
                 continue;
             }
 
@@ -55,19 +61,12 @@ if (!function_exists('callGeminiApiWithRetry')) {
 if (!function_exists('generateAiProductDescription')) {
     /**
      * Generate an authentic, marketing-rich Arabic product description using Gemini API for a single product.
-     *
-     * @param string $productName
-     * @param string $category
-     * @param string $subCategory
-     * @param float $price
-     * @param bool $isWeightBased
-     * @return array ['success' => bool, 'description' => string, 'error' => ?string]
      */
     function generateAiProductDescription(
-        string $productName, 
-        string $category = '', 
-        string $subCategory = '', 
-        float $price = 0.0, 
+        string $productName,
+        string $category = '',
+        string $subCategory = '',
+        float $price = 0.0,
         bool $isWeightBased = false
     ): array {
         $name = trim($productName);
@@ -97,7 +96,7 @@ if (!function_exists('generateAiProductDescription')) {
 3. استخدم أسلوباً عربياً راقياً ودافئاً يعبر عن كرم وأصالة البيت السوري والمذاق الشامي الأصيل.
 4. ممنوع وضع علامات تنصيص وممنوع وضع مقدمات مثل 'إليك الوصف' وممنوع وضع عناوين أو نقاط أو وسوم (هاشتاج). اكتب نص الوصف مباشرة كنص نقي.";
 
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($apiKey);
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . GEMINI_DEFAULT_MODEL . ':generateContent?key=' . urlencode($apiKey);
 
         $payload = [
             'contents' => [
@@ -143,9 +142,6 @@ if (!function_exists('generateAiProductDescription')) {
 if (!function_exists('generateAiProductDescriptionBatch')) {
     /**
      * Batch generate product descriptions using Gemini JSON output mode (up to 10 items at once).
-     *
-     * @param array $items Array of ['id' => int, 'name' => string, 'category' => string]
-     * @return array ['success' => bool, 'results' => array, 'error' => ?string]
      */
     function generateAiProductDescriptionBatch(array $items): array {
         if (empty($items)) {
@@ -181,7 +177,7 @@ if (!function_exists('generateAiProductDescriptionBatch')) {
 ]
 ممنوع كتابة أي نصوص خارج مصفوفة الـ JSON.";
 
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($apiKey);
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . GEMINI_DEFAULT_MODEL . ':generateContent?key=' . urlencode($apiKey);
 
         $payload = [
             'contents' => [

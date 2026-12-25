@@ -95,18 +95,20 @@ include 'header.php';
                 <?php foreach($slides as $slide): ?>
                 <div class="swiper-slide relative flex items-center justify-center">
                     <img src="<?php echo htmlspecialchars($slide['image_url']); ?>" class="absolute inset-0 w-full h-full object-cover transform scale-100 transition-transform duration-[12000ms] swiper-lazy" alt="Banner">
-                    <div class="absolute inset-0 bg-black/45"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/25"></div>
                     <div class="relative z-10 text-center px-4 max-w-3xl text-white">
                         <?php if(!empty($slide['subtitle'])): ?>
-                            <span class="text-royal-gold text-xs md:text-sm font-bold tracking-widest uppercase mb-4 block animate-pulse">
+                            <span class="inline-flex items-center gap-2 bg-black/35 backdrop-blur-md border border-royal-gold/45 text-[#F7E5A9] text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-lg">
+                                <i class="fa-solid fa-star text-royal-gold text-[10px]"></i>
                                 <?php echo htmlspecialchars($slide['subtitle']); ?>
                             </span>
                         <?php endif; ?>
-                        <h2 class="text-4xl md:text-6xl mb-6 font-serif tracking-wide leading-tight drop-shadow-lg font-bold">
+                        <h2 class="text-3xl sm:text-4xl md:text-6xl mb-6 font-serif tracking-wide leading-tight drop-shadow-xl font-bold">
                             <?php echo htmlspecialchars($slide['title']); ?>
                         </h2>
-                        <a href="<?php echo htmlspecialchars($slide['link_url'] ?: 'shop.php'); ?>" class="inline-block bg-white text-royal-dark font-extrabold px-10 py-4 text-xs tracking-widest uppercase hover:bg-royal-gold hover:text-white transition duration-300 shadow-xl rounded-lg btn-shine">
-                            تسوق الآن
+                        <a href="<?php echo htmlspecialchars($slide['link_url'] ?: 'shop.php'); ?>" class="inline-flex items-center gap-2 bg-gradient-to-l from-[#E8CA64] via-[#D4AF37] to-[#B89047] text-[#141413] font-extrabold px-10 py-4 text-sm tracking-wide hover:brightness-110 transition duration-300 shadow-2xl rounded-full btn-shine">
+                            <span>تسوق الآن</span>
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
                         </a>
                     </div>
                 </div>
@@ -120,28 +122,36 @@ include 'header.php';
 </div>
 
 <!-- ================= 2. شريط مميزات المتجر الافتتاحية (Why Choose Us) ================= -->
-<div class="bg-royal-charcoal py-8 border-y border-royal-gold/15 text-white">
+<div class="damask-strip py-8 border-y border-royal-gold/25 text-white">
     <div class="container mx-auto px-4 md:px-8 max-w-6xl">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-royal-gold/10">
-            <div class="pt-4 md:pt-0">
-                <i class="fa-solid fa-shield-halved text-royal-gold text-2xl mb-3"></i>
-                <h4 class="text-xs font-bold uppercase tracking-wider mb-1">جودة أصلية ومضمونة</h4>
-                <p class="text-[10px] text-gray-400 font-light">أفضل المنتجات مع ضمان الجودة ورضا العملاء</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5 text-center">
+            <div class="p-3 rounded-2xl bg-white/[0.03] border border-royal-gold/15 hover:border-royal-gold/40 transition-all">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-royal-gold/15 border border-royal-gold/30 flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-royal-gold text-xl"></i>
+                </div>
+                <h4 class="text-xs font-bold mb-1 text-[#F7E5A9]">جودة أصلية ومضمونة</h4>
+                <p class="text-[11px] text-gray-300 font-light">أفضل المنتجات الشامية بضمان الجودة</p>
             </div>
-            <div class="pt-4 md:pt-0">
-                <i class="fa-solid fa-tag text-royal-gold text-2xl mb-3"></i>
-                <h4 class="text-xs font-bold uppercase tracking-wider mb-1">أفضل الأسعار والعروض</h4>
-                <p class="text-[10px] text-gray-400 font-light">تخفيضات دورية وخصومات حصرية ومنافسة</p>
+            <div class="p-3 rounded-2xl bg-white/[0.03] border border-royal-gold/15 hover:border-royal-gold/40 transition-all">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-royal-gold/15 border border-royal-gold/30 flex items-center justify-center">
+                    <i class="fa-solid fa-tag text-royal-gold text-xl"></i>
+                </div>
+                <h4 class="text-xs font-bold mb-1 text-[#F7E5A9]">أفضل الأسعار والعروض</h4>
+                <p class="text-[11px] text-gray-300 font-light">تخفيضات دورية وعروض حصرية ومنافسة</p>
             </div>
-            <div class="pt-4 md:pt-0">
-                <i class="fa-solid fa-truck-fast text-royal-gold text-2xl mb-3"></i>
-                <h4 class="text-xs font-bold uppercase tracking-wider mb-1">شحن وتوصيل سريع</h4>
-                <p class="text-[10px] text-gray-400 font-light">توصيل آمن وسريع حتى باب منزلك</p>
+            <div class="p-3 rounded-2xl bg-white/[0.03] border border-royal-gold/15 hover:border-royal-gold/40 transition-all">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-royal-gold/15 border border-royal-gold/30 flex items-center justify-center">
+                    <i class="fa-solid fa-truck-fast text-royal-gold text-xl"></i>
+                </div>
+                <h4 class="text-xs font-bold mb-1 text-[#F7E5A9]">شحن وتوصيل سريع</h4>
+                <p class="text-[11px] text-gray-300 font-light">توصيل آمن وسريع لحد باب بيتك</p>
             </div>
-            <div class="pt-4 md:pt-0">
-                <i class="fa-solid fa-credit-card text-royal-gold text-2xl mb-3"></i>
-                <h4 class="text-xs font-bold uppercase tracking-wider mb-1">دفع آمن ومتعدد</h4>
-                <p class="text-[10px] text-gray-400 font-light">دفع عند الاستلام، بطاقات بنكية، ومحافظ إلكترونية</p>
+            <div class="p-3 rounded-2xl bg-white/[0.03] border border-royal-gold/15 hover:border-royal-gold/40 transition-all">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-royal-gold/15 border border-royal-gold/30 flex items-center justify-center">
+                    <i class="fa-solid fa-credit-card text-royal-gold text-xl"></i>
+                </div>
+                <h4 class="text-xs font-bold mb-1 text-[#F7E5A9]">دفع آمن ومتعدد</h4>
+                <p class="text-[11px] text-gray-300 font-light">كاش، إنستا باي، وفودافون كاش</p>
             </div>
         </div>
     </div>
@@ -277,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="container mx-auto px-4 md:px-8 max-w-6xl">
         <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 border-b border-gray-100 pb-5">
             <div class="text-center md:text-right mb-4 md:mb-0">
-                <span class="text-royal-darkgold text-xs font-bold tracking-widest uppercase mb-2 block">OUR BESTSELLERS</span>
+                <span class="text-royal-darkgold text-xs font-bold tracking-wider mb-2 block flex items-center justify-center md:justify-start gap-1.5"><i class="fa-solid fa-sparkles text-royal-gold text-[10px]"></i> الأكثر طلباً في المنزل السوري</span>
                 <h3 class="text-3xl font-serif text-royal-dark font-bold">تشكيلة المنتجات المميزة</h3>
             </div>
             <a href="shop.php" class="text-xs font-bold text-gray-500 hover:text-royal-darkgold transition uppercase tracking-widest flex items-center gap-1.5 font-bold">عرض كل الأصناف <i class="fa-solid fa-arrow-left"></i></a>
@@ -381,7 +391,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="py-20 bg-royal-sand/20 border-t border-royal-gold/10">
     <div class="container mx-auto px-4 md:px-8 max-w-6xl">
         <div class="text-center mb-12">
-            <span class="text-royal-darkgold text-xs font-bold tracking-widest uppercase mb-2.5 block">#GALLERY</span>
+            <span class="text-royal-darkgold text-xs font-bold tracking-wider mb-2.5 block">من خيرات البيت الشامي</span>
             <h3 class="text-3xl font-serif text-royal-dark font-bold relative inline-block pb-3">
                 معرض صور وتشكيلات المتجر
                 <span class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-12 h-[2px] bg-royal-gold"></span>
@@ -403,9 +413,9 @@ document.addEventListener('DOMContentLoaded', function() {
             ?>
             <div class="aspect-square rounded-2xl overflow-hidden shadow-md border border-royal-gold/10 relative group cursor-pointer">
                 <img src="<?php echo htmlspecialchars($g['img']); ?>" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="<?php echo htmlspecialchars($g['title']); ?>" loading="lazy" decoding="async">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-end p-2.5 text-center text-white">
-                    <span class="text-xs font-bold text-royal-gold leading-tight"><?php echo htmlspecialchars($g['title']); ?></span>
-                    <span class="text-[10px] text-gray-200 opacity-90"><?php echo htmlspecialchars($g['sub']); ?></span>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 sm:opacity-75 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-end p-2.5 text-center text-white">
+                    <span class="text-xs font-bold text-[#F7E5A9] leading-tight drop-shadow"><?php echo htmlspecialchars($g['title']); ?></span>
+                    <span class="text-[10px] text-gray-200 opacity-95 mt-0.5"><?php echo htmlspecialchars($g['sub']); ?></span>
                 </div>
             </div>
             <?php endforeach; ?>

@@ -167,27 +167,28 @@ try {
     $cats = $pdo->query("SELECT name FROM categories WHERE parent_id IS NULL ORDER BY name ASC LIMIT 25")->fetchAll(PDO::FETCH_COLUMN);
 } catch (Throwable $e) {}
 
-// Fetch matched products first, plus a small featured sample
+// Fetch balanced matched products per keyword so multi-item questions (e.g. "زيت زيتون وبن الحموي") match all requested items
 $matched_prods = [];
+$seen_ids = [];
 if (!empty($searchTerms)) {
     try {
-        $conds = [];
-        $params = [];
-        foreach ($searchTerms as $term) {
-            $like = '%' . $term . '%';
-            $conds[] = "(p.name LIKE ? OR p.category LIKE ? OR COALESCE(p.description,'') LIKE ?)";
-            $params[] = $like;
-            $params[] = $like;
-            $params[] = $like;
-        }
-        $sql = "SELECT p.id, p.name, p.price, p.old_price, p.category, p.is_weight_based, p.stock
+        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.old_price, p.category, p.is_weight_based, p.stock
                 FROM products p
-                WHERE " . storefrontVisibleProductSql('p') . " AND (" . implode(' OR ', $conds) . ")
+                WHERE " . storefrontVisibleProductSql('p') . " AND (p.name LIKE ? OR p.category LIKE ? OR COALESCE(p.description,'') LIKE ?)
                 ORDER BY (p.image_url IS NOT NULL AND p.image_url != '') DESC, p.id DESC
-                LIMIT 12";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        $matched_prods = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                LIMIT 4");
+        foreach ($searchTerms as $term) {
+            if (count($matched_prods) >= 16) break;
+            $like = '%' . $term . '%';
+            $stmt->execute([$like, $like, $like]);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                if (!isset($seen_ids[$row['id']])) {
+                    $seen_ids[$row['id']] = true;
+                    $matched_prods[] = $row;
+                    if (count($matched_prods) >= 16) break;
+                }
+            }
+        }
     } catch (Throwable $e) {}
 }
 

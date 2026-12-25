@@ -1,7 +1,7 @@
 <?php
 /**
- * Floating Syrian-Egyptian AI Assistant Widget ("أبو النور")
- * Included cleanly from header.php on storefront pages.
+ * Syrian House Supermarket - Single Unified AI Assistant Widget ("أبو النور")
+ * Automatically suppresses legacy duplicate #ai-chat-widget from footer.php.
  */
 $ai_widget_enabled = ($settings['ai_chat_enabled'] ?? '0') === '1';
 $is_admin_page = strpos(basename($_SERVER['PHP_SELF'] ?? ''), 'admin_') === 0;
@@ -10,103 +10,113 @@ if (!$ai_widget_enabled || $is_admin_page) {
 }
 $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل السوري');
 ?>
-<!-- ================= مساعد المنزل السوري الذكي (أبو النور) ================= -->
 <style>
-    @keyframes sh-ai-pulse {
-        0%, 100% { box-shadow: 0 10px 28px rgba(160, 129, 74, 0.35), 0 0 0 0 rgba(212, 175, 55, 0.45); }
-        50% { box-shadow: 0 12px 32px rgba(160, 129, 74, 0.45), 0 0 0 10px rgba(212, 175, 55, 0); }
+    /* Suppress legacy duplicate headset chat widget from footer.php */
+    #ai-chat-widget,
+    #ai-chat-button,
+    #ai-chat-window {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
     }
+
     @keyframes sh-typing {
-        0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+        0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
         40% { transform: scale(1); opacity: 1; }
-    }
-    #sh-ai-launcher {
-        animation: sh-ai-pulse 3s infinite;
     }
     #sh-ai-panel {
         transform-origin: bottom left;
-        transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #sh-ai-panel.sh-closed {
         opacity: 0;
-        transform: scale(0.88) translateY(18px);
+        transform: scale(0.9) translateY(16px);
         pointer-events: none;
     }
     #sh-ai-messages::-webkit-scrollbar { width: 5px; }
-    #sh-ai-messages::-webkit-scrollbar-thumb { background: #D4AF37aa; border-radius: 99px; }
+    #sh-ai-messages::-webkit-scrollbar-thumb { background: rgba(22, 58, 46, 0.25); border-radius: 99px; }
     .sh-dot { animation: sh-typing 1.3s infinite ease-in-out; }
     .sh-dot:nth-child(2) { animation-delay: 0.16s; }
     .sh-dot:nth-child(3) { animation-delay: 0.32s; }
 </style>
 
-<div id="sh-ai-root" class="fixed bottom-20 lg:bottom-6 left-4 lg:left-6 z-[9990] flex flex-col items-start" dir="rtl">
+<div id="sh-ai-root" class="fixed bottom-[94px] lg:bottom-6 left-4 lg:left-6 z-[9995] flex flex-col items-start" dir="rtl">
     <!-- Chat Panel -->
-    <div id="sh-ai-panel" class="sh-closed mb-3 w-[calc(100vw-2rem)] sm:w-[370px] max-h-[72vh] sm:max-h-[540px] bg-white rounded-3xl shadow-2xl border border-[#D4AF37]/30 overflow-hidden flex flex-col">
+    <div id="sh-ai-panel" class="sh-closed mb-3 w-[calc(100vw-2rem)] sm:w-[376px] max-h-[68vh] sm:max-h-[540px] bg-white rounded-[26px] shadow-[0_24px_60px_-15px_rgba(14,39,30,0.38)] border border-[#163A2E]/15 overflow-hidden flex flex-col">
         <!-- Header -->
-        <div class="bg-gradient-to-l from-[#141413] via-[#1f1c16] to-[#2e2412] text-white px-4 py-3.5 flex items-center justify-between border-b border-[#D4AF37]/35">
+        <div class="bg-[#163A2E] text-white px-4 py-3.5 flex items-center justify-between border-b border-[#C89B3C]/30">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="relative shrink-0">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F3D87B] via-[#D4AF37] to-[#8C6A28] text-[#141413] flex items-center justify-center shadow-lg font-extrabold text-lg">
-                        <i class="fa-solid fa-store"></i>
+                    <div class="w-10 h-10 rounded-2xl bg-[#C89B3C] text-[#0E271E] flex items-center justify-center shadow font-extrabold text-base">
+                        <i class="fa-solid fa-sparkles"></i>
                     </div>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 border-2 border-[#1f1c16] rounded-full"></span>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#163A2E] rounded-full"></span>
                 </div>
                 <div class="min-w-0">
-                    <h4 class="font-bold text-sm text-[#F7E5A9] truncate leading-tight">أبو النور • مساعد <?php echo $ai_store_name; ?></h4>
-                    <p class="text-[11px] text-gray-300 truncate mt-0.5">متصل الآن • بيحكي سوري ومصري</p>
+                    <h4 class="font-bold text-sm text-white truncate leading-tight">أبو النور • <?php echo $ai_store_name; ?></h4>
+                    <p class="text-[11px] text-[#DCE6E1] truncate mt-0.5">متصل الآن — بيحكي سوري ومصري</p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="sh-ai-reset" title="محادثة جديدة" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center text-xs transition cursor-pointer">
+                <button type="button" id="sh-ai-reset" title="محادثة جديدة" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition cursor-pointer">
                     <i class="fa-solid fa-rotate-right"></i>
                 </button>
-                <button type="button" id="sh-ai-close" title="إغلاق" class="w-8 h-8 rounded-full bg-white/10 hover:bg-red-500/80 text-white flex items-center justify-center text-sm transition cursor-pointer">
+                <button type="button" id="sh-ai-close" title="إغلاق" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#C24B38] text-white flex items-center justify-center text-sm transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
         </div>
 
         <!-- Messages -->
-        <div id="sh-ai-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FAF8F5] text-sm leading-relaxed min-h-[240px]"></div>
+        <div id="sh-ai-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F4F7F4] text-sm leading-relaxed min-h-[220px]"></div>
 
         <!-- Quick Suggestions -->
-        <div id="sh-ai-chips" class="px-3 py-2 bg-[#F4EFE6] border-t border-[#D4AF37]/15 flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-white hover:bg-[#D4AF37] hover:text-white text-[#6D5320] border border-[#D4AF37]/30 px-2.5 py-1 rounded-full transition cursor-pointer">شو عندكن أجبان؟</button>
-            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-white hover:bg-[#D4AF37] hover:text-white text-[#6D5320] border border-[#D4AF37]/30 px-2.5 py-1 rounded-full transition cursor-pointer">كام سعر زيت الزيتون؟</button>
-            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-white hover:bg-[#D4AF37] hover:text-white text-[#6D5320] border border-[#D4AF37]/30 px-2.5 py-1 rounded-full transition cursor-pointer">إزاي بيتم التوصيل؟</button>
-            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-white hover:bg-[#D4AF37] hover:text-white text-[#6D5320] border border-[#D4AF37]/30 px-2.5 py-1 rounded-full transition cursor-pointer">اقترحلي فطور شامي</button>
+        <div id="sh-ai-chips" class="px-3 py-2 bg-white border-t border-[#163A2E]/10 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">شو عندكن أجبان؟</button>
+            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">كام سعر زيت الزيتون؟</button>
+            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">إزاي بيتم التوصيل؟</button>
+            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">اقترحلي فطور شامي</button>
         </div>
 
         <!-- Input Bar -->
         <form id="sh-ai-form" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
             <input id="sh-ai-input" type="text" maxlength="500" autocomplete="off"
                    placeholder="اسأل أبو النور سوري أو مصري..."
-                   class="flex-1 bg-[#FAF8F5] border border-[#D4AF37]/25 focus:border-[#D4AF37] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm outline-none transition text-gray-800 placeholder-gray-400">
+                   class="flex-1 bg-[#F4F7F4] border border-[#163A2E]/15 focus:border-[#163A2E] focus:bg-white rounded-full px-4 py-2.5 text-xs sm:text-sm outline-none transition text-[#182420] placeholder-[#5B6B65]">
             <button id="sh-ai-send" type="submit"
-                    class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-[#8C6A28] hover:from-[#e0bf4c] hover:to-[#a07a32] text-white flex items-center justify-center shadow-md transition active:scale-95 cursor-pointer"
+                    class="w-10 h-10 shrink-0 rounded-full bg-[#163A2E] hover:bg-[#0E271E] text-[#F5DC9B] flex items-center justify-center shadow transition active:scale-95 cursor-pointer"
                     title="إرسال">
                 <i class="fa-solid fa-paper-plane text-sm"></i>
             </button>
         </form>
     </div>
 
-    <!-- Floating Launcher Button -->
+    <!-- Compact Single Floating Launcher -->
     <button id="sh-ai-launcher" type="button"
-            class="flex items-center gap-2.5 bg-gradient-to-l from-[#141413] to-[#2e2412] text-[#F7E5A9] border border-[#D4AF37]/60 pl-4 pr-2.5 py-2 rounded-full shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer"
+            class="flex items-center gap-2 bg-[#163A2E] hover:bg-[#0E271E] text-white border border-[#C89B3C]/50 pl-3.5 pr-2 py-2 rounded-full shadow-[0_12px_28px_-6px_rgba(14,39,30,0.45)] active:scale-95 transition cursor-pointer"
             aria-label="افتح مساعد المنزل السوري">
-        <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#F3D87B] via-[#D4AF37] to-[#8C6A28] text-[#141413] flex items-center justify-center text-lg shadow-inner">
+        <span class="w-9 h-9 rounded-full bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-sm shadow-inner shrink-0">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
         </span>
-        <span class="flex flex-col text-right leading-tight">
-            <span class="text-xs font-extrabold text-white">أبو النور الذكي</span>
-            <span class="text-[10px] text-[#E5C96F] font-semibold">اسألنا سوري أو مصري</span>
+        <span class="hidden sm:flex flex-col text-right leading-tight">
+            <span class="text-xs font-bold text-white">أبو النور</span>
+            <span class="text-[10px] text-[#E8CFA0]">اسألنا سوري أو مصري</span>
         </span>
+        <span class="sm:hidden text-xs font-bold text-white">أبو النور</span>
     </button>
 </div>
 
 <script>
 (function () {
-    const STORAGE_KEY = 'sh_ai_chat_history_v1';
+    // Also remove any duplicate legacy widget node if rendered later in footer.php
+    function removeLegacyChat() {
+        const old = document.getElementById('ai-chat-widget');
+        if (old) old.remove();
+    }
+    removeLegacyChat();
+    document.addEventListener('DOMContentLoaded', removeLegacyChat);
+
+    const STORAGE_KEY = 'sh_ai_chat_history_v2';
     const panel = document.getElementById('sh-ai-panel');
     const launcher = document.getElementById('sh-ai-launcher');
     const closeBtn = document.getElementById('sh-ai-close');
@@ -117,7 +127,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
     const sendBtn = document.getElementById('sh-ai-send');
     const chips = document.querySelectorAll('.sh-chip');
 
-    const WELCOME = 'أهلين وسهلين ويا مية مرحبا فيك بـ **<?php echo $ai_store_name; ?>**! أنا **أبو النور**، احكي معي بالسوري أو المصري وتكرم عينك.. عم تدور على شي غرض معيّن ولا بدك اقتراح لفطور أو عشاء شامي؟';
+    const WELCOME = 'يا مية هلا فيك بـ **<?php echo $ai_store_name; ?>**! أنا **أبو النور**، احكي معي سوري أو مصري وتكرم عينك. شو الغرض اللي عم تدور عليه اليوم؟';
 
     let history = [];
     try {
@@ -135,25 +145,22 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
 
     function renderSafeMarkdown(text) {
         let html = escapeHtml(text);
-        // Safe relative links: [label](product.php?id=123) or shop.php
         html = html.replace(/\[([^\]]+)\]\(((?:product\.php\?id=\d+|shop\.php(?:\?[^)\s]*)?|track\.php|policies\.php))\)/g,
-            '<a href="$2" class="inline-flex items-center gap-1 font-bold text-[#8C6A28] underline decoration-[#D4AF37] underline-offset-2 hover:text-[#141413] mx-0.5">$1 <i class="fa-solid fa-arrow-up-left-from-square text-[9px]"></i></a>');
-        // Bold **text**
-        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[#1f1c16]">$1</strong>');
-        // Bullet lines & newlines
+            '<a href="$2" class="inline-flex items-center gap-1 font-bold text-[#163A2E] underline decoration-[#C89B3C] underline-offset-2 hover:text-[#C24B38] mx-0.5">$1 <i class="fa-solid fa-arrow-up-left-from-square text-[9px]"></i></a>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[#0E271E]">$1</strong>');
         html = html.replace(/\n/g, '<br>');
         return html;
     }
 
-    function appendBubble(role, text, animate = true) {
+    function appendBubble(role, text) {
         const wrap = document.createElement('div');
-        wrap.className = 'flex ' + (role === 'user' ? 'justify-start' : 'justify-end') + (animate ? ' animate-fade-in' : '');
+        wrap.className = 'flex ' + (role === 'user' ? 'justify-start' : 'justify-end');
         const bubble = document.createElement('div');
         if (role === 'user') {
-            bubble.className = 'max-w-[84%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-gradient-to-l from-[#1f1c16] to-[#2e2412] text-white text-xs sm:text-[13px] shadow-sm';
+            bubble.className = 'max-w-[84%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-[#163A2E] text-white text-xs sm:text-[13px] shadow-sm';
             bubble.textContent = text;
         } else {
-            bubble.className = 'max-w-[88%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-white border border-[#D4AF37]/25 text-gray-800 text-xs sm:text-[13px] shadow-sm';
+            bubble.className = 'max-w-[88%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-white border border-[#163A2E]/12 text-[#182420] text-xs sm:text-[13px] shadow-sm';
             bubble.innerHTML = renderSafeMarkdown(text);
         }
         wrap.appendChild(bubble);
@@ -165,10 +172,10 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         const wrap = document.createElement('div');
         wrap.id = 'sh-ai-typing';
         wrap.className = 'flex justify-end';
-        wrap.innerHTML = '<div class="rounded-2xl rounded-tl-sm px-4 py-3 bg-white border border-[#D4AF37]/25 shadow-sm flex items-center gap-1.5">' +
-            '<span class="sh-dot w-2 h-2 rounded-full bg-[#D4AF37]"></span>' +
-            '<span class="sh-dot w-2 h-2 rounded-full bg-[#D4AF37]"></span>' +
-            '<span class="sh-dot w-2 h-2 rounded-full bg-[#D4AF37]"></span></div>';
+        wrap.innerHTML = '<div class="rounded-2xl rounded-tl-sm px-4 py-3 bg-white border border-[#163A2E]/12 shadow-sm flex items-center gap-1.5">' +
+            '<span class="sh-dot w-2 h-2 rounded-full bg-[#163A2E]"></span>' +
+            '<span class="sh-dot w-2 h-2 rounded-full bg-[#C89B3C]"></span>' +
+            '<span class="sh-dot w-2 h-2 rounded-full bg-[#163A2E]"></span></div>';
         msgBox.appendChild(wrap);
         msgBox.scrollTop = msgBox.scrollHeight;
     }
@@ -180,11 +187,8 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
 
     function renderAll() {
         msgBox.innerHTML = '';
-        if (history.length === 0) {
-            appendBubble('model', WELCOME, false);
-        } else {
-            history.forEach(m => appendBubble(m.role, m.text, false));
-        }
+        if (history.length === 0) appendBubble('model', WELCOME);
+        else history.forEach(m => appendBubble(m.role, m.text));
     }
 
     let isSending = false;
@@ -209,14 +213,13 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
             });
             const data = await resp.json();
             hideTyping();
-            const reply = (data && data.reply) ? data.reply : 'تكرم عينك، صار عطل بسيط. جرب ابعتلي تاني!';
+            const reply = (data && data.reply) ? data.reply : 'تكرم عينك، صار عطل بسيط. جرب تاني!';
             appendBubble('model', reply);
             history.push({ role: 'model', text: reply });
             saveHistory();
         } catch (err) {
             hideTyping();
-            const fallback = 'يا غالي انقطع الاتصال لحظة، جرب كمان مرة وتكرم عينك!';
-            appendBubble('model', fallback);
+            appendBubble('model', 'انقطع الاتصال لحظة يا غالي، جرب كمان مرة وتكرم عينك!');
         } finally {
             isSending = false;
             sendBtn.disabled = false;
@@ -228,7 +231,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         panel.classList.toggle('sh-closed');
         if (!panel.classList.contains('sh-closed')) {
             renderAll();
-            setTimeout(() => input.focus(), 200);
+            setTimeout(() => input.focus(), 180);
         }
     });
     closeBtn.addEventListener('click', () => panel.classList.add('sh-closed'));

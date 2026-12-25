@@ -18,13 +18,11 @@ foreach ($main_categories as $mc) {
     ];
 }
 
-// مصفوفات عامة لاستخدامها في باقي الصفحات والإدارة
 $categories_list = $main_categories;
 $all_categories_list = $pdo->query("SELECT c.*, p.name as parent_name FROM categories c LEFT JOIN categories p ON c.parent_id = p.id ORDER BY COALESCE(c.parent_id, c.id) ASC, c.parent_id IS NOT NULL ASC, c.name ASC")->fetchAll(PDO::FETCH_ASSOC);
 
 $announcement_bar = $settings['announcement_bar'] ?? '';
 
-// حساب عدد عناصر قائمة الأمنيات
 $wishlist_count = 0;
 if (isset($_SESSION['user_id'])) {
     $stmt_wish_count = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = ?");
@@ -34,9 +32,13 @@ if (isset($_SESSION['user_id'])) {
     $wishlist_count = isset($_SESSION['wishlist']) ? count($_SESSION['wishlist']) : 0;
 }
 
-// تتبع وتسجيل زيارات العملاء تلقائياً
 if (function_exists('trackVisitor')) {
     trackVisitor();
+}
+
+// Cache-buster version for updated storefront imagery
+if (!defined('SH_ASSET_VER')) {
+    define('SH_ASSET_VER', '20261226b');
 }
 ?>
 <!DOCTYPE html>
@@ -44,10 +46,10 @@ if (function_exists('trackVisitor')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- PWA & iOS Configurations -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#163A2E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -57,20 +59,23 @@ if (function_exists('trackVisitor')) {
     <link rel="apple-touch-icon" href="images/store-icon-192.png">
 
     <title><?php echo htmlspecialchars($settings['store_name'] ?? 'المنزل السوري'); ?><?php echo !empty($settings['store_tagline']) ? ' | ' . htmlspecialchars($settings['store_tagline']) : ' | سوبر ماركت المنزل السوري'; ?></title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Distinctive Arabic Typography: Alexandria (Display) + IBM Plex Sans Arabic (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Swiper.js CSS (For sliders) -->
+    <!-- Swiper.js CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    
+
     <!-- Meta Pixel Code -->
-    <?php 
+    <?php
     $meta_pixel_id = trim($settings['meta_pixel_id'] ?? '');
     $meta_pixel_enabled = ($settings['meta_pixel_enabled'] ?? '1') === '1';
-    if ($meta_pixel_enabled && !empty($meta_pixel_id)): 
+    if ($meta_pixel_enabled && !empty($meta_pixel_id)):
     ?>
     <script>
       !function(f,b,e,v,n,t,s)
@@ -83,7 +88,7 @@ if (function_exists('trackVisitor')) {
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '<?php echo htmlspecialchars($meta_pixel_id); ?>');
       fbq('track', 'PageView');
-      <?php if (isset($_SESSION['meta_add_to_cart_event'])): 
+      <?php if (isset($_SESSION['meta_add_to_cart_event'])):
           $added_item = $_SESSION['meta_add_to_cart_event'];
           unset($_SESSION['meta_add_to_cart_event']);
       ?>
@@ -99,17 +104,18 @@ if (function_exists('trackVisitor')) {
       <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=<?php echo htmlspecialchars($meta_pixel_id); ?>&ev=PageView&noscript=1"/>
     </noscript>
     <?php endif; ?>
-    
+
     <?php
-    $theme_primary = $settings['theme_primary_color'] ?? '#2563eb';
-    $theme_secondary = $settings['theme_secondary_color'] ?? '#1d4ed8';
-    $theme_accent = $settings['theme_accent_color'] ?? '#3b82f6';
-    $theme_header_bg = $settings['theme_header_bg'] ?? '#0f172a';
-    $theme_header_text = $settings['theme_header_text'] ?? '#ffffff';
-    $theme_body_bg = $settings['theme_body_bg'] ?? '#f8fafc';
-    $theme_card_bg = $settings['theme_card_bg'] ?? '#ffffff';
-    $theme_btn_color = $settings['theme_btn_color'] ?? $theme_primary;
-    $theme_btn_text = $settings['theme_btn_text'] ?? '#ffffff';
+    // Modern Damascene Market Palette (Olive-Pine, Crisp Alabaster, Aleppo Brass, Sumac)
+    $theme_primary = '#C89B3C';
+    $theme_secondary = '#163A2E';
+    $theme_accent = '#C24B38';
+    $theme_header_bg = '#0E271E';
+    $theme_header_text = '#FFFFFF';
+    $theme_body_bg = '#F4F7F4';
+    $theme_card_bg = '#FFFFFF';
+    $theme_btn_color = '#163A2E';
+    $theme_btn_text = '#FFFFFF';
     ?>
     <script>
         tailwind.config = {
@@ -117,18 +123,29 @@ if (function_exists('trackVisitor')) {
                 extend: {
                     colors: {
                         royal: {
-                            dark: '<?php echo $theme_header_bg; ?>',
-                            charcoal: '<?php echo $theme_header_bg; ?>',
-                            gold: '<?php echo $theme_primary; ?>',
-                            lightgold: '<?php echo $theme_accent; ?>',
-                            darkgold: '<?php echo $theme_secondary; ?>',
-                            cream: '<?php echo $theme_card_bg; ?>',
-                            sand: '<?php echo $theme_body_bg; ?>'
+                            dark: '#0E271E',
+                            charcoal: '#163A2E',
+                            gold: '#C89B3C',
+                            lightgold: '#E7CB82',
+                            darkgold: '#163A2E',
+                            cream: '#FFFFFF',
+                            sand: '#F4F7F4',
+                            sumac: '#C24B38'
+                        },
+                        sh: {
+                            pine: '#163A2E',
+                            deep: '#0E271E',
+                            brass: '#C89B3C',
+                            sumac: '#C24B38',
+                            canvas: '#F4F7F4',
+                            ink: '#182420',
+                            muted: '#5B6B65'
                         }
                     },
                     fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif']
+                        sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+                        serif: ['"Alexandria"', 'sans-serif'],
+                        display: ['"Alexandria"', 'sans-serif']
                     }
                 }
             }
@@ -136,76 +153,61 @@ if (function_exists('trackVisitor')) {
     </script>
     <style>
         :root {
-            --primary-color: <?php echo $theme_primary; ?>;
-            --secondary-color: <?php echo $theme_secondary; ?>;
-            --accent-color: <?php echo $theme_accent; ?>;
-            --header-bg: <?php echo $theme_header_bg; ?>;
-            --header-text: <?php echo $theme_header_text; ?>;
-            --body-bg: <?php echo $theme_body_bg; ?>;
-            --card-bg: <?php echo $theme_card_bg; ?>;
-            --btn-color: <?php echo $theme_btn_color; ?>;
-            --btn-text: <?php echo $theme_btn_text; ?>;
+            --sh-pine: #163A2E;
+            --sh-deep: #0E271E;
+            --sh-brass: #C89B3C;
+            --sh-sumac: #C24B38;
+            --sh-canvas: #F4F7F4;
+            --sh-surface: #FFFFFF;
+            --sh-ink: #182420;
+            --sh-muted: #5B6B65;
+            --primary-color: #C89B3C;
+            --secondary-color: #163A2E;
+            --accent-color: #C24B38;
+            --header-bg: #0E271E;
+            --header-text: #FFFFFF;
+            --body-bg: #F4F7F4;
+            --card-bg: #FFFFFF;
+            --btn-color: #163A2E;
+            --btn-text: #FFFFFF;
         }
+
         html, body {
             overflow-x: hidden;
             width: 100%;
             position: relative;
-            background-color: var(--body-bg);
+            background-color: var(--sh-canvas);
             scroll-behavior: smooth;
-            color: #333;
-            font-family: 'Cairo', sans-serif;
+            color: var(--sh-ink);
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        h1, h2, h3, h4, .font-serif, .font-display {
+            font-family: 'Alexandria', sans-serif;
         }
         @media (max-width: 1023px) {
             body {
-                padding-bottom: 75px;
+                padding-bottom: 108px;
             }
         }
-        .font-serif {
-            font-family: 'Playfair Display', serif;
+
+        /* Modern Sticky Header */
+        .sh-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(22, 58, 46, 0.10);
         }
-        .lux-border {
-            border: 1px solid <?php echo $theme_primary; ?>33;
+
+        /* Subtle Damascene Geometric Pattern */
+        .sh-pine-panel {
+            background-color: #163A2E;
+            background-image: radial-gradient(rgba(200, 155, 60, 0.13) 1px, transparent 1px);
+            background-size: 22px 22px;
         }
-        .lux-shadow {
-            box-shadow: 0 10px 30px -15px rgba(17, 17, 17, 0.08);
-        }
-        .bg-gold-gradient {
-            background: linear-gradient(135deg, <?php echo $theme_accent; ?> 0%, <?php echo $theme_primary; ?> 100%);
-        }
-        .bg-gold-gradient-hover:hover {
-            background: linear-gradient(135deg, <?php echo $theme_primary; ?> 0%, <?php echo $theme_accent; ?> 100%);
-        }
-        /* Shine effect for buttons */
-        .btn-shine {
-            position: relative;
-            overflow: hidden;
-        }
-        .btn-shine::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -60%;
-            width: 30%;
-            height: 200%;
-            background: rgba(255, 255, 255, 0.25);
-            transform: rotate(45deg);
-            transition: none;
-        }
-        .btn-shine:hover::after {
-            left: 120%;
-            transition: all 0.6s ease-in-out;
-        }
-        /* Fade-in transitions */
-        .animate-fade-in {
-            animation: fadeIn 0.8s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        /* Product Card styles */
+
+        /* Product Cards */
         .product-image-container img {
-            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
         }
         .product-image-container .card-primary-img {
             position: relative;
@@ -218,120 +220,159 @@ if (function_exists('trackVisitor')) {
             z-index: 2;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .product-card:hover .product-image-container img {
-            transform: scale(1.05);
+            transform: scale(1.045);
         }
         .product-card:hover .product-image-container .card-hover-img,
         .product-image-container:hover .card-hover-img {
             opacity: 1;
         }
-        .add-to-cart-btn {
-            transform: translateY(100%);
-            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-            opacity: 0;
-        }
-        .product-card:hover .add-to-cart-btn {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        @media (max-width: 1023px) {
-            .add-to-cart-btn {
-                transform: translateY(0) !important;
-                opacity: 1 !important;
-            }
-        }
-        /* Enhanced Product Card Lift & Luxury Polish */
         .product-card {
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+            background: #FFFFFF;
+            border: 1px solid rgba(22, 58, 46, 0.08);
+            border-radius: 22px;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
         }
         .product-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(212, 175, 55, 0.4);
-            box-shadow: 0 16px 34px -14px rgba(160, 129, 74, 0.28);
+            transform: translateY(-3px);
+            border-color: rgba(22, 58, 46, 0.22);
+            box-shadow: 0 18px 34px -18px rgba(14, 39, 30, 0.26);
         }
+        /* Always show add-to-cart CTA on touch & cleaner layout */
+        .add-to-cart-btn {
+            transform: none !important;
+            opacity: 1 !important;
+            position: static !important;
+        }
+
+        /* Legacy compatibility helpers mapped to new palette */
+        .bg-gold-gradient { background: linear-gradient(135deg, #163A2E 0%, #215241 100%); }
+        .btn-shine { position: relative; overflow: hidden; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .damask-strip {
-            background-image:
-                radial-gradient(circle at 20px 20px, rgba(212, 175, 55, 0.10) 1.5px, transparent 1.5px),
-                linear-gradient(135deg, #111110 0%, #1d1a14 55%, #121211 100%);
-            background-size: 28px 28px, 100% 100%;
+        .animate-fade-in { animation: shFadeIn 0.45s ease-out both; }
+        @keyframes shFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Hide legacy duplicate AI chat widget from footer.php */
+        #ai-chat-widget { display: none !important; }
+
+        /* ===== Detached Floating Pill Bottom Navigation Dock (Mobile) ===== */
+        .sh-floating-dock {
+            position: fixed !important;
+            bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+            left: 14px !important;
+            right: 14px !important;
+            margin: 0 auto !important;
+            max-width: 440px !important;
+            border-radius: 999px !important;
+            background: rgba(14, 39, 30, 0.94) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            border: 1px solid rgba(200, 155, 60, 0.35) !important;
+            box-shadow: 0 18px 40px -10px rgba(14, 39, 30, 0.50), 0 0 0 1px rgba(255,255,255,0.05) inset !important;
+            padding: 8px 10px !important;
+            z-index: 9990 !important;
+            display: flex !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            gap: 4px !important;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        .sh-floating-dock > a {
+            flex: 1 1 0%;
+            border-radius: 999px !important;
+            padding: 7px 6px !important;
+            color: rgba(255, 255, 255, 0.72) !important;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+            transform: none !important;
+            text-decoration: none !important;
         }
-        ::-webkit-scrollbar-track {
-            background: #FAF8F5;
+        .sh-floating-dock > a i {
+            font-size: 15px !important;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #D4AF37;
-            border-radius: 4px;
+        .sh-floating-dock > a span {
+            font-size: 10px !important;
+            font-weight: 600 !important;
+            font-family: 'IBM Plex Sans Arabic', sans-serif !important;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #B89047;
+        .sh-floating-dock > a.sh-dock-active,
+        .sh-floating-dock > a.text-royal-darkgold {
+            background: #C89B3C !important;
+            color: #0E271E !important;
+            font-weight: 700 !important;
         }
-        /* Header glassmorphism */
-        .glass-header {
-            background: rgba(255, 253, 249, 0.92);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+        .sh-floating-dock > a.sh-dock-active span,
+        .sh-floating-dock > a.text-royal-darkgold span {
+            color: #0E271E !important;
         }
+        .sh-floating-dock > a:active {
+            transform: scale(0.95) !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F4F7F4; }
+        ::-webkit-scrollbar-thumb { background: rgba(22, 58, 46, 0.35); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #163A2E; }
     </style>
 </head>
 <body class="flex flex-col min-h-screen animate-fade-in">
 
-    <!-- ================= شريط التنبيهات العلوي ================= -->
+    <!-- ================= شريط الإعلانات العلوي ================= -->
     <?php if(!empty($announcement_bar)): ?>
-    <div class="bg-royal-dark text-white text-center py-2.5 text-xs md:text-sm tracking-wider font-light border-b border-royal-gold/20 relative z-50">
+    <div class="bg-[#0E271E] text-[#F3E2B3] text-center py-2 px-4 text-[11px] sm:text-xs font-medium relative z-50">
         <?php echo htmlspecialchars($announcement_bar); ?>
     </div>
     <?php endif; ?>
 
-    <!-- ================= شريط التنقل (Header) ================= -->
-    <header class="glass-header sticky top-0 z-50 transition-all duration-300 shadow-sm">
-        <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
-            
-            <!-- القائمة الرئيسية (شاشات الكمبيوتر) -->
-            <nav class="hidden lg:flex flex-1 gap-8 items-center text-sm font-medium text-gray-800">
-                <a href="index.php" class="relative py-1 hover:text-royal-gold transition duration-300 <?php echo $current_page=='index.php'?'text-royal-gold font-bold':''; ?>">
-                    الرئيسية
-                    <?php if($current_page=='index.php'): ?>
-                        <span class="absolute bottom-0 right-0 w-full h-[2px] bg-royal-gold rounded-full"></span>
-                    <?php endif; ?>
-                </a>
-                
-                <!-- تصنيفات المتجر -->
+    <!-- ================= شريط التنقل الرئيسي (Header) ================= -->
+    <header class="sh-header sticky top-0 z-50 shadow-[0_6px_24px_-16px_rgba(14,39,30,0.22)]">
+        <div class="container mx-auto px-4 md:px-6 max-w-7xl py-3 flex justify-between items-center gap-3">
+
+            <!-- الشعار -->
+            <a href="index.php" class="flex items-center gap-2.5 shrink-0">
+                <?php if (!empty($settings['store_logo'])): ?>
+                    <img src="<?php echo htmlspecialchars($settings['store_logo']); ?>" class="h-10 w-auto object-contain rounded-xl border border-[#163A2E]/10" alt="<?php echo htmlspecialchars($settings['store_name'] ?? 'Logo'); ?>">
+                <?php else: ?>
+                    <span class="w-10 h-10 rounded-2xl bg-[#163A2E] text-[#E7CB82] flex items-center justify-center shadow-sm font-extrabold text-lg">
+                        <i class="fa-solid fa-leaf"></i>
+                    </span>
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-display text-base sm:text-lg text-[#0E271E] font-extrabold"><?php echo htmlspecialchars($settings['store_name'] ?? 'المنزل السوري'); ?></span>
+                        <span class="text-[10px] text-[#5B6B65] font-medium hidden sm:block">مؤونة شامية وبقالة طازجة</span>
+                    </div>
+                <?php endif; ?>
+            </a>
+
+            <!-- القائمة الرئيسية (كمبيوتر) -->
+            <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold text-[#182420]">
+                <a href="index.php" class="px-3.5 py-2 rounded-full transition <?php echo $current_page=='index.php' ? 'bg-[#163A2E] text-white' : 'hover:bg-[#163A2E]/8 hover:text-[#163A2E]'; ?>">الرئيسية</a>
+
                 <div class="relative group">
-                    <button class="relative py-1 hover:text-royal-gold transition duration-300 flex items-center gap-1 cursor-pointer <?php echo $current_page=='shop.php'?'text-royal-gold font-bold':''; ?>">
-                        التصنيفات <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300 group-hover:rotate-180"></i>
+                    <button class="px-3.5 py-2 rounded-full transition flex items-center gap-1.5 cursor-pointer <?php echo $current_page=='shop.php' ? 'bg-[#163A2E] text-white' : 'hover:bg-[#163A2E]/8 hover:text-[#163A2E]'; ?>">
+                        الأقسام <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
                     </button>
-                    <!-- قائمة التصنيفات المنسدلة -->
-                    <div class="opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute right-0 mt-3 w-64 bg-white border border-royal-gold/15 shadow-2xl rounded-2xl z-50 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 overflow-hidden">
+                    <div class="opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute right-0 mt-2 w-72 bg-white border border-[#163A2E]/12 shadow-2xl rounded-2xl z-50 transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 overflow-hidden">
                         <div class="py-2">
-                            <a href="shop.php" class="block px-5 py-2.5 text-xs text-royal-dark hover:bg-royal-sand hover:text-royal-darkgold transition font-bold border-b border-gray-100 flex justify-between items-center">
-                                <span>كل المعروضات والأقسام</span>
-                                <i class="fa-solid fa-store text-[10px] text-royal-gold"></i>
+                            <a href="shop.php" class="flex justify-between items-center px-5 py-2.5 text-xs text-[#163A2E] hover:bg-[#F4F7F4] font-bold border-b border-gray-100">
+                                <span>كل المنتجات والأقسام</span>
+                                <i class="fa-solid fa-store text-[#C89B3C]"></i>
                             </a>
-                            <div class="max-h-[350px] overflow-y-auto divide-y divide-gray-50">
+                            <div class="max-h-[340px] overflow-y-auto divide-y divide-gray-50">
                                 <?php foreach($categories_tree as $cat_item): ?>
-                                    <div class="py-2.5 px-4 hover:bg-royal-sand/30 transition">
-                                        <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>" class="block font-bold text-xs text-royal-dark hover:text-royal-darkgold flex justify-between items-center py-0.5">
+                                    <div class="py-2 px-4 hover:bg-[#F4F7F4]/70 transition">
+                                        <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>" class="font-bold text-xs text-[#182420] hover:text-[#163A2E] flex justify-between items-center py-0.5">
                                             <span><?php echo htmlspecialchars($cat_item['name']); ?></span>
                                             <?php if(!empty($cat_item['subs'])): ?>
-                                                <span class="text-[9px] text-royal-darkgold bg-royal-gold/15 px-1.5 py-0.5 rounded-full font-bold"><?php echo count($cat_item['subs']); ?></span>
+                                                <span class="text-[10px] text-[#163A2E] bg-[#163A2E]/10 px-2 py-0.5 rounded-full"><?php echo count($cat_item['subs']); ?></span>
                                             <?php endif; ?>
                                         </a>
                                         <?php if(!empty($cat_item['subs'])): ?>
-                                            <div class="pr-3 mt-1 space-y-1 border-r-2 border-royal-gold/25">
+                                            <div class="pr-3 mt-1 space-y-1 border-r-2 border-[#C89B3C]/40">
                                                 <?php foreach($cat_item['subs'] as $sub_item): ?>
-                                                    <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>&sub_category=<?php echo urlencode($sub_item['name']); ?>" class="block text-[11px] text-gray-500 hover:text-royal-darkgold py-0.5 transition flex items-center gap-1">
-                                                        <i class="fa-solid fa-angle-left text-[8px] text-royal-gold"></i>
-                                                        <span><?php echo htmlspecialchars($sub_item['name']); ?></span>
+                                                    <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>&sub_category=<?php echo urlencode($sub_item['name']); ?>" class="block text-[11px] text-[#5B6B65] hover:text-[#163A2E] py-0.5">
+                                                        <?php echo htmlspecialchars($sub_item['name']); ?>
                                                     </a>
                                                 <?php endforeach; ?>
                                             </div>
@@ -343,137 +384,125 @@ if (function_exists('trackVisitor')) {
                     </div>
                 </div>
 
-                <a href="shop.php" class="relative py-1 hover:text-royal-gold transition duration-300">تسوق الآن</a>
-                <a href="track.php" class="relative py-1 hover:text-royal-gold transition duration-300">تتبع الطلب</a>
-                
+                <a href="shop.php" class="px-3.5 py-2 rounded-full transition hover:bg-[#163A2E]/8 hover:text-[#163A2E]">المتجر</a>
+                <a href="track.php" class="px-3.5 py-2 rounded-full transition <?php echo $current_page=='track.php' ? 'bg-[#163A2E] text-white' : 'hover:bg-[#163A2E]/8 hover:text-[#163A2E]'; ?>">تتبع الطلب</a>
+
                 <?php if(isAdmin()): ?>
-                    <a href="/pos/" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 shadow-sm"><i class="fa-solid fa-cash-register text-[10px] text-amber-300"></i> كاشير الويب</a>
-                    <a href="admin_orders.php" class="text-royal-darkgold hover:text-royal-dark transition font-semibold flex items-center gap-1"><i class="fa-solid fa-crown text-xs"></i> لوحة الإدارة</a>
+                    <a href="/pos/" target="_blank" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 mr-1">
+                        <i class="fa-solid fa-cash-register text-[10px]"></i> الكاشير
+                    </a>
+                    <a href="admin_orders.php" class="px-3 py-1.5 rounded-full bg-[#C89B3C]/20 text-[#0E271E] hover:bg-[#C89B3C] text-xs font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-crown text-[10px]"></i> الإدارة
+                    </a>
                 <?php endif; ?>
             </nav>
 
-            <!-- شعار المتجر -->
-            <a href="index.php" class="flex-none flex items-center gap-2.5 px-4 py-1">
-                <?php if (!empty($settings['store_logo'])): ?>
-                    <img src="<?php echo htmlspecialchars($settings['store_logo']); ?>" class="h-10 max-h-12 w-auto object-contain rounded-lg shadow-sm border border-royal-gold/15" alt="<?php echo htmlspecialchars($settings['store_name'] ?? 'Logo'); ?>">
-                <?php else: ?>
-                    <div class="flex flex-col items-center sm:items-start">
-                        <span class="font-serif text-xl tracking-wider text-royal-dark font-extrabold uppercase"><?php echo htmlspecialchars($settings['store_name'] ?? 'المتجر الإلكتروني'); ?></span>
-                        <?php if (!empty($settings['store_tagline'])): ?>
-                            <span class="text-[9px] text-royal-darkgold font-bold -mt-0.5 hidden sm:inline-block"><?php echo htmlspecialchars($settings['store_tagline']); ?></span>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
-            </a>
-
-            <!-- الأيقونات والأدوات (يسار) -->
-            <div class="flex flex-1 justify-end items-center gap-4 md:gap-6">
-                <!-- شريط البحث (مخفي في الجوال) -->
-                <form method="GET" action="shop.php" class="hidden md:flex relative w-56">
-                    <input type="text" name="search" placeholder="ابحث عن منتج..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-royal-sand/50 border border-royal-gold/15 rounded-full py-2 px-5 pr-11 text-xs focus:outline-none focus:border-royal-gold focus:bg-white transition-all shadow-inner">
-                    <button type="submit" class="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-royal-gold transition-colors"><i class="fa-solid fa-magnifying-glass text-sm"></i></button>
+            <!-- البحث والأدوات -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-1 lg:flex-none justify-end">
+                <form method="GET" action="shop.php" class="hidden md:flex relative w-52 xl:w-64">
+                    <input type="text" name="search" placeholder="دوّر على منتج..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-[#F4F7F4] border border-[#163A2E]/12 rounded-full py-2 pr-10 pl-4 text-xs focus:outline-none focus:border-[#163A2E] focus:bg-white transition">
+                    <button type="submit" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5B6B65] hover:text-[#163A2E]"><i class="fa-solid fa-magnifying-glass text-xs"></i></button>
                 </form>
 
-                <!-- الحساب والتحقق -->
-                <?php if(isset($_SESSION['user_id'])): ?>
-                    <a href="profile.php" class="hidden lg:flex flex-col text-left items-end hover:text-royal-gold transition-colors">
-                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">مرحباً بك</span>
-                        <span class="text-xs text-royal-dark font-bold hover:text-royal-gold"><?php echo htmlspecialchars($_SESSION['username']); ?></span>
-                    </a>
-                    <a href="profile.php" class="text-gray-500 hover:text-royal-gold transition-colors text-lg" title="حسابي"><i class="fa-regular fa-user"></i></a>
-                <?php else: ?>
-                    <a href="login.php" class="text-gray-500 hover:text-royal-gold transition-colors text-lg" title="تسجيل دخول"><i class="fa-regular fa-user"></i></a>
-                <?php endif; ?>
-                
-                <!-- أيقونة المفضلة -->
-                <a href="wishlist.php" class="relative text-gray-700 hover:text-royal-gold transition-colors text-xl flex items-center p-1.5 hover:scale-105 transition-transform" title="المفضلة">
-                    <i class="fa-regular fa-heart"></i>
+                <!-- زر تثبيت التطبيق (يعمل فعلياً على أندرويد وآيفون) -->
+                <button type="button" data-sh-install-app class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#163A2E]/8 hover:bg-[#163A2E] text-[#163A2E] hover:text-white text-xs font-bold transition cursor-pointer" title="تثبيت تطبيق المنزل السوري">
+                    <i class="fa-solid fa-mobile-screen-button text-xs"></i>
+                    <span class="hidden xl:inline">تثبيت التطبيق</span>
+                </button>
+
+                <a href="wishlist.php" class="relative w-10 h-10 rounded-full bg-[#F4F7F4] hover:bg-[#163A2E] text-[#182420] hover:text-white flex items-center justify-center transition" title="المفضلة">
+                    <i class="fa-regular fa-heart text-sm"></i>
                     <?php if($wishlist_count > 0): ?>
-                        <span class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] font-extrabold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-md"><?php echo $wishlist_count; ?></span>
+                        <span class="absolute -top-1 -right-1 bg-[#C24B38] text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full border border-white"><?php echo $wishlist_count; ?></span>
                     <?php endif; ?>
                 </a>
 
-                <!-- أيقونة السلة التفاعلية -->
-                <a href="cart.php" class="relative text-gray-700 hover:text-royal-gold transition-colors text-xl flex items-center p-1.5 hover:scale-105 transition-transform" title="حقيبة التسوق">
-                    <i class="fa-solid fa-bag-shopping"></i>
+                <a href="cart.php" class="relative h-10 px-3 rounded-full bg-[#163A2E] hover:bg-[#0E271E] text-white flex items-center gap-1.5 transition shadow-sm" title="السلة">
+                    <i class="fa-solid fa-bag-shopping text-sm text-[#E7CB82]"></i>
+                    <span class="text-xs font-bold hidden sm:inline">السلة</span>
                     <?php if($cart_count > 0): ?>
-                        <span class="absolute -top-1.5 -right-1.5 bg-royal-darkgold text-white text-[9px] font-extrabold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-md animate-bounce"><?php echo $cart_count; ?></span>
+                        <span class="bg-[#C24B38] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full"><?php echo $cart_count; ?></span>
                     <?php endif; ?>
                 </a>
-                
-                <!-- زر القائمة للجوال -->
-                <button id="mobile-menu-btn" class="lg:hidden text-gray-800 text-xl focus:outline-none ml-1 hover:text-royal-gold transition-colors"><i class="fa-solid fa-bars-staggered"></i></button>
+
+                <a href="<?php echo isset($_SESSION['user_id']) ? 'profile.php' : 'login.php'; ?>" class="hidden sm:flex w-10 h-10 rounded-full bg-[#F4F7F4] hover:bg-[#163A2E] text-[#182420] hover:text-white items-center justify-center transition" title="<?php echo isset($_SESSION['user_id']) ? 'حسابي' : 'تسجيل الدخول'; ?>">
+                    <i class="fa-regular fa-user text-sm"></i>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" class="lg:hidden w-10 h-10 rounded-full bg-[#F4F7F4] text-[#0E271E] flex items-center justify-center text-base hover:bg-[#163A2E] hover:text-white transition" aria-label="القائمة">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
             </div>
         </div>
-        
+
         <!-- قائمة الجوال المنسدلة -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-royal-gold/10 absolute w-full shadow-2xl z-50 animate-fade-in">
-            <div class="flex flex-col p-6 space-y-4 text-right text-gray-800 font-semibold">
-                <!-- البحث للجوال -->
-                <form method="GET" action="shop.php" class="relative w-full mb-3">
-                    <input type="text" name="search" placeholder="ابحث عن منتج..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-royal-sand border border-royal-gold/20 rounded-xl py-3 px-5 pr-11 text-sm focus:outline-none focus:border-royal-gold focus:bg-white transition-all">
-                    <button type="submit" class="absolute right-4.5 top-1/2 transform -translate-y-1/2 text-gray-400"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#163A2E]/10 absolute w-full shadow-2xl z-50">
+            <div class="flex flex-col p-5 space-y-3 text-right text-[#182420] font-semibold text-sm">
+                <form method="GET" action="shop.php" class="relative w-full mb-1">
+                    <input type="text" name="search" placeholder="ابحث عن منتج أو قسم..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" class="w-full bg-[#F4F7F4] border border-[#163A2E]/15 rounded-2xl py-3 pr-11 pl-4 text-sm focus:outline-none focus:border-[#163A2E] focus:bg-white">
+                    <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#5B6B65]"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </form>
 
-                <a href="index.php" class="hover:text-royal-gold border-b border-gray-50 pb-2.5 flex justify-between items-center">
-                    <span>الرئيسية</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i>
-                </a>
-                
-                <!-- قائمة تصنيفات الجوال -->
-                <div class="border-b border-gray-50 pb-2.5">
-                    <button id="mobile-categories-btn" class="w-full flex justify-between items-center hover:text-royal-gold focus:outline-none">
-                        <span>التصنيفات الأقسام</span><i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="mobile-cat-icon"></i>
+                <!-- زر تثبيت التطبيق داخل قائمة الموبايل -->
+                <button type="button" data-sh-install-app class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#163A2E] text-white font-bold text-xs shadow-sm cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-download text-[#E7CB82]"></i> تثبيت تطبيق المنزل السوري</span>
+                    <span class="bg-[#C89B3C] text-[#0E271E] text-[10px] px-2.5 py-0.5 rounded-full">سريع</span>
+                </button>
+
+                <a href="index.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>الرئيسية</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i></a>
+
+                <div class="border-b border-gray-100 pb-2 px-2">
+                    <button id="mobile-categories-btn" type="button" class="w-full flex justify-between items-center py-1">
+                        <span>الأقسام</span><i class="fa-solid fa-chevron-down text-xs transition-transform" id="mobile-cat-icon"></i>
                     </button>
-                    <div id="mobile-categories-menu" class="hidden flex-col pr-3 mt-3 space-y-3 text-xs text-gray-700 border-r-2 border-royal-gold">
-                        <a href="shop.php" class="py-1 hover:text-royal-gold block font-bold text-royal-dark">كل المعروضات</a>
+                    <div id="mobile-categories-menu" class="hidden flex-col pr-3 mt-2 space-y-2 text-xs text-[#5B6B65] border-r-2 border-[#C89B3C]/60 max-h-60 overflow-y-auto">
+                        <a href="shop.php" class="py-1 font-bold text-[#163A2E]">كل المنتجات</a>
                         <?php foreach($categories_tree as $cat_item): ?>
-                            <div class="space-y-1">
-                                <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>" class="block font-bold text-royal-dark hover:text-royal-gold">
-                                    • <?php echo htmlspecialchars($cat_item['name']); ?>
-                                </a>
-                                <?php if(!empty($cat_item['subs'])): ?>
-                                    <div class="pr-4 space-y-1 border-r border-royal-gold/30 text-[11px] text-gray-500">
-                                        <?php foreach($cat_item['subs'] as $sub_item): ?>
-                                            <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>&sub_category=<?php echo urlencode($sub_item['name']); ?>" class="block py-0.5 hover:text-royal-darkgold">
-                                                ↳ <?php echo htmlspecialchars($sub_item['name']); ?>
-                                            </a>
-                                        <?php endforeach; ?>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
+                            <a href="shop.php?category=<?php echo urlencode($cat_item['name']); ?>" class="block py-1 hover:text-[#163A2E]"><?php echo htmlspecialchars($cat_item['name']); ?></a>
                         <?php endforeach; ?>
                     </div>
                 </div>
 
-                <a href="shop.php" class="hover:text-royal-gold border-b border-gray-50 pb-2.5 flex justify-between items-center">
-                    <span>تسوق كل المنتجات</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i>
-                </a>
-                
+                <a href="shop.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>المتجر الكامل</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i></a>
+                <a href="track.php" class="px-2 py-2 border-b border-gray-100 flex justify-between items-center"><span>تتبع الطلب</span><i class="fa-solid fa-chevron-left text-[10px] text-gray-300"></i></a>
+
                 <?php if(isAdmin()): ?>
-                    <a href="admin_orders.php" class="text-royal-darkgold border-b border-gray-50 pb-2.5 flex justify-between items-center">
-                        <span>لوحة التحكم للمدير</span><i class="fa-solid fa-crown text-[10px]"></i>
-                    </a>
+                    <div class="flex gap-2 pt-1">
+                        <a href="/pos/" target="_blank" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">كاشير الويب</a>
+                        <a href="admin_orders.php" class="flex-1 text-center py-2.5 rounded-xl bg-[#C89B3C]/20 text-[#0E271E] text-xs font-bold">لوحة الإدارة</a>
+                    </div>
                 <?php endif; ?>
-                
+
                 <?php if(!isset($_SESSION['user_id'])): ?>
-                    <a href="login.php" class="text-royal-darkgold pt-3 flex items-center justify-center gap-2 border-t border-gray-100"><i class="fa-regular fa-user"></i> تسجيل الدخول / حساب جديد</a>
+                    <a href="login.php" class="pt-2 text-center text-[#163A2E] font-bold flex items-center justify-center gap-2"><i class="fa-regular fa-user"></i> تسجيل الدخول / حساب جديد</a>
                 <?php else: ?>
-                    <div class="flex justify-between items-center pt-3 border-t border-gray-100">
-                        <a href="profile.php" class="flex flex-col text-right hover:text-royal-gold transition-colors">
-                            <span class="text-[10px] text-gray-400">حسابك الحالي</span>
-                            <span class="text-xs font-bold text-royal-dark hover:text-royal-gold"><?php echo htmlspecialchars($_SESSION['username']); ?></span>
-                        </a>
-                        <a href="login.php?action=logout" class="text-red-500 text-xs border border-red-200 px-4 py-1.5 rounded-full hover:bg-red-50 transition-colors">خروج</a>
+                    <div class="flex justify-between items-center pt-2">
+                        <a href="profile.php" class="text-xs font-bold text-[#163A2E]"><?php echo htmlspecialchars($_SESSION['username']); ?></a>
+                        <a href="login.php?action=logout" class="text-[#C24B38] text-xs border border-[#C24B38]/30 px-3 py-1 rounded-full">خروج</a>
                     </div>
                 <?php endif; ?>
             </div>
         </div>
     </header>
 
-    <script> 
+    <!-- ================= مودال مساعدة التثبيت (للمتصفحات بدون Prompt تلقائي) ================= -->
+    <div id="sh-install-guide-modal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-[100000] hidden items-center justify-center p-4" dir="rtl">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#163A2E]/15">
+            <div class="bg-[#163A2E] text-white px-5 py-4 flex justify-between items-center">
+                <h4 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-mobile-screen-button text-[#E7CB82]"></i> تثبيت تطبيق المنزل السوري</h4>
+                <button type="button" onclick="document.getElementById('sh-install-guide-modal').classList.add('hidden');document.getElementById('sh-install-guide-modal').classList.remove('flex');" class="text-white/75 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-3 text-xs leading-relaxed text-[#182420]" id="sh-install-guide-body"></div>
+            <div class="p-4 bg-[#F4F7F4] flex justify-end">
+                <button type="button" onclick="document.getElementById('sh-install-guide-modal').classList.add('hidden');document.getElementById('sh-install-guide-modal').classList.remove('flex');" class="bg-[#163A2E] text-white font-bold px-6 py-2.5 rounded-full text-xs">تمام</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
         document.getElementById('mobile-menu-btn').addEventListener('click', function() {
             document.getElementById('mobile-menu').classList.toggle('hidden');
-        }); 
+        });
         document.getElementById('mobile-categories-btn').addEventListener('click', function() {
             const menu = document.getElementById('mobile-categories-menu');
             const icon = document.getElementById('mobile-cat-icon');
@@ -481,7 +510,87 @@ if (function_exists('trackVisitor')) {
             menu.classList.toggle('flex');
             icon.style.transform = menu.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
         });
+
+        // ===== Real Working PWA Install Handler (Android + iOS + Desktop) =====
+        window.__shDeferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.__shDeferredPrompt = e;
+            document.querySelectorAll('[data-sh-install-app]').forEach(btn => {
+                btn.classList.add('sh-install-ready');
+            });
+        });
+
+        window.triggerSyrianAppInstall = async function(e) {
+            if (e) e.preventDefault();
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            const guideModal = document.getElementById('sh-install-guide-modal');
+            const guideBody = document.getElementById('sh-install-guide-body');
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            if (isStandalone) {
+                guideBody.innerHTML = '<p class="text-center font-bold text-[#163A2E] text-sm py-2">التطبيق متثبت عندك بالفعل على الجهاز!</p>';
+                guideModal.classList.remove('hidden');
+                guideModal.classList.add('flex');
+                return;
+            }
+
+            if (window.__shDeferredPrompt) {
+                window.__shDeferredPrompt.prompt();
+                await window.__shDeferredPrompt.userChoice;
+                window.__shDeferredPrompt = null;
+                return;
+            }
+
+            if (isIOS) {
+                const iosModal = document.getElementById('pwa-ios-modal');
+                if (iosModal) {
+                    iosModal.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            guideBody.innerHTML = isIOS
+                ? '<p class="font-bold text-[#163A2E] mb-2">لتثبيت التطبيق على الآيفون:</p><p>1. افتح الموقع من متصفح <strong>Safari</strong>.</p><p>2. اضغط على زر المشاركة <strong>(Share)</strong> أسفل الشاشة.</p><p>3. اختر <strong>إضافة إلى الشاشة الرئيسية</strong> (Add to Home Screen) ثم اضغط إضافة.</p>'
+                : '<p class="font-bold text-[#163A2E] mb-2">لتثبيت التطبيق على جهازك:</p><p>1. اضغط على أيقونة القائمة <strong>(⋮)</strong> أعلى المتصفح.</p><p>2. اختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p><p class="text-[#5B6B65] mt-2">هيظهرلك التطبيق فوراً على شاشة هاتفك كأي تطبيق رسمي بدون مساحة تخزين كبيرة.</p>';
+            guideModal.classList.remove('hidden');
+            guideModal.classList.add('flex');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Bind new install buttons
+            document.querySelectorAll('[data-sh-install-app]').forEach(btn => {
+                btn.addEventListener('click', window.triggerSyrianAppInstall);
+            });
+
+            // Fix legacy broken footer "تثبيت التطبيق" (<a href="#" download>) button
+            document.querySelectorAll('a[download]').forEach(btn => {
+                const href = (btn.getAttribute('href') || '').trim();
+                const txt = (btn.textContent || '');
+                if (href === '#' || href.includes('HUDUE') || href.endsWith('.apk') || txt.includes('تثبيت')) {
+                    btn.removeAttribute('download');
+                    btn.setAttribute('href', '#');
+                    btn.addEventListener('click', window.triggerSyrianAppInstall);
+                }
+            });
+
+            // Upgrade legacy attached mobile bottom navigation bar into Detached Floating Pill Dock
+            document.querySelectorAll('div.fixed.bottom-0').forEach(el => {
+                if (el.querySelector('a[href="index.php"]') && el.querySelector('a[href="cart.php"]')) {
+                    el.classList.add('sh-floating-dock');
+                    // Mark active link cleanly
+                    const cur = location.pathname.split('/').pop() || 'index.php';
+                    el.querySelectorAll('a').forEach(a => {
+                        const target = (a.getAttribute('href') || '').split('?')[0];
+                        if (target === cur || (cur === '' && target === 'index.php')) {
+                            a.classList.add('sh-dock-active');
+                        }
+                    });
+                }
+            });
+        });
     </script>
+
     <?php
     if (file_exists(__DIR__ . '/ai_chat_widget.php')) {
         include __DIR__ . '/ai_chat_widget.php';

@@ -24,14 +24,26 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
         40% { transform: scale(1); opacity: 1; }
     }
+    #sh-ai-root {
+        pointer-events: none !important;
+    }
+    #sh-ai-launcher {
+        pointer-events: auto !important;
+    }
     #sh-ai-panel {
         transform-origin: bottom left;
-        transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: auto;
+        transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #sh-ai-panel.sh-closed {
+        display: none !important;
         opacity: 0;
-        transform: scale(0.9) translateY(16px);
-        pointer-events: none;
+        pointer-events: none !important;
+    }
+    body.sh-menu-open #sh-ai-root,
+    body.sh-menu-open .sh-floating-dock {
+        display: none !important;
+        pointer-events: none !important;
     }
     #sh-ai-messages::-webkit-scrollbar { width: 5px; }
     #sh-ai-messages::-webkit-scrollbar-thumb { background: rgba(22, 58, 46, 0.25); border-radius: 99px; }

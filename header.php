@@ -258,26 +258,41 @@ if (!defined('SH_ASSET_VER')) {
         /* Hide legacy duplicate AI chat widget from footer.php */
         #ai-chat-widget { display: none !important; }
 
-        /* ===== Detached Floating Pill Bottom Navigation Dock (Mobile) ===== */
-        .sh-floating-dock {
-            position: fixed !important;
-            bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
-            left: 14px !important;
-            right: 14px !important;
-            margin: 0 auto !important;
-            max-width: 440px !important;
-            border-radius: 999px !important;
-            background: rgba(14, 39, 30, 0.94) !important;
-            backdrop-filter: blur(18px) !important;
-            -webkit-backdrop-filter: blur(18px) !important;
-            border: 1px solid rgba(200, 155, 60, 0.35) !important;
-            box-shadow: 0 18px 40px -10px rgba(14, 39, 30, 0.50), 0 0 0 1px rgba(255,255,255,0.05) inset !important;
-            padding: 8px 10px !important;
-            z-index: 9990 !important;
-            display: flex !important;
-            justify-content: space-around !important;
-            align-items: center !important;
-            gap: 4px !important;
+        /* Safety: ensure closed modals NEVER block clicks regardless of Tailwind class order */
+        #pwa-ios-modal.hidden,
+        #lightbox-modal.hidden,
+        #sh-install-guide-modal.hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        /* ===== Detached Floating Pill Bottom Navigation Dock (Mobile ONLY) ===== */
+        @media (min-width: 1024px) {
+            .sh-floating-dock {
+                display: none !important;
+            }
+        }
+        @media (max-width: 1023px) {
+            .sh-floating-dock {
+                position: fixed !important;
+                bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+                left: 14px !important;
+                right: 14px !important;
+                margin: 0 auto !important;
+                max-width: 440px !important;
+                border-radius: 999px !important;
+                background: rgba(14, 39, 30, 0.94) !important;
+                backdrop-filter: blur(18px) !important;
+                -webkit-backdrop-filter: blur(18px) !important;
+                border: 1px solid rgba(200, 155, 60, 0.35) !important;
+                box-shadow: 0 18px 40px -10px rgba(14, 39, 30, 0.50), 0 0 0 1px rgba(255,255,255,0.05) inset !important;
+                padding: 8px 10px !important;
+                z-index: 9980 !important;
+                display: flex !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                gap: 4px !important;
+            }
         }
         .sh-floating-dock > a {
             flex: 1 1 0%;
@@ -501,7 +516,12 @@ if (!defined('SH_ASSET_VER')) {
 
     <script>
         document.getElementById('mobile-menu-btn').addEventListener('click', function() {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
+            const mm = document.getElementById('mobile-menu');
+            mm.classList.toggle('hidden');
+            const isOpen = !mm.classList.contains('hidden');
+            document.body.classList.toggle('sh-menu-open', isOpen);
+            const hdr = mm.closest('header');
+            if (hdr) hdr.style.zIndex = isOpen ? '99990' : '';
         });
         document.getElementById('mobile-categories-btn').addEventListener('click', function() {
             const menu = document.getElementById('mobile-categories-menu');

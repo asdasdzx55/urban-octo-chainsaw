@@ -81,7 +81,7 @@ $ai_ready = ($settings['ai_chat_enabled'] ?? '0') === '1' && !empty(trim((string
         <div class="space-y-2.5">
             <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 <span class="bg-[#C89B3C] text-[#0E271E] px-3 py-1 rounded-full">اليوم: <?php echo date('Y-m-d'); ?></span>
-                <span class="bg-white/10 text-[#DCE6E1] px-3 py-1 rounded-full">التوصيل: القاهرة والجيزة فقط • كاش</span>
+                <span class="bg-white/10 text-[#DCE6E1] px-3 py-1 rounded-full">التوصيل: القاهرة • الجيزة • العبور • العاشر • كاش</span>
                 <span class="<?php echo $ai_ready ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-white/10 text-gray-300'; ?> px-3 py-1 rounded-full">
                     مساعد المتجر AI: <?php echo $ai_ready ? 'شغال' : 'متوقف'; ?>
                 </span>

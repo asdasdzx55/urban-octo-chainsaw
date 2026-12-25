@@ -14,13 +14,10 @@ if (isset($_SESSION['user_id'])) {
 
 $google_client_id = trim((string)($settings['google_client_id'] ?? ''));
 
-// جلب القاهرة والجيزة فقط (نطاق التوصيل الحالي)
+// جلب كل مناطق التوصيل الفعالة (القاهرة، الجيزة، العبور، العاشر من رمضان، إلخ)
 $govs = [];
 try {
-    $govs = $pdo->query("SELECT id, gov_name FROM shipping_zones WHERE is_active = 1 AND (gov_name LIKE '%القاهرة%' OR gov_name LIKE '%الجيزة%' OR gov_name LIKE '%جيزة%') ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    if (empty($govs)) {
-        $govs = $pdo->query("SELECT id, gov_name FROM shipping_zones WHERE is_active = 1 ORDER BY gov_name ASC")->fetchAll(PDO::FETCH_ASSOC);
-    }
+    $govs = $pdo->query("SELECT id, gov_name FROM shipping_zones WHERE is_active = 1 ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {}
 
 $auth_error = '';
@@ -195,7 +192,7 @@ include 'header.php';
             <div class="pt-3 border-t border-gray-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-[#163A2E]"><i class="fa-solid fa-location-dot text-[#C89B3C] ml-1"></i> عنوان التوصيل الافتراضي</span>
-                    <span class="text-[10px] font-semibold bg-[#FFF8EB] text-[#8A6720] px-2.5 py-0.5 rounded-full border border-[#C89B3C]/30">القاهرة والجيزة فقط</span>
+                    <span class="text-[10px] font-semibold bg-[#FFF8EB] text-[#8A6720] px-2.5 py-0.5 rounded-full border border-[#C89B3C]/30">القاهرة • الجيزة • العبور • العاشر</span>
                 </div>
 
                 <select name="gov_id" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-xs text-[#182420] focus:border-[#163A2E] focus:bg-white">

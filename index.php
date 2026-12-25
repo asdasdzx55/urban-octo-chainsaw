@@ -159,7 +159,7 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
             <div class="bg-white border border-[#163A2E]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
                 <span class="w-10 h-10 shrink-0 rounded-xl bg-[#C89B3C]/15 text-[#8A6720] flex items-center justify-center"><i class="fa-solid fa-motorcycle text-base"></i></span>
                 <div class="min-w-0">
-                    <h4 class="text-xs font-bold text-[#0E271E] truncate">القاهرة والجيزة فقط</h4>
+                    <h4 class="text-xs font-bold text-[#0E271E] truncate">القاهرة • الجيزة • العبور • العاشر</h4>
                     <p class="text-[10px] text-[#5B6B65] truncate">توصيل سريع لحد باب البيت</p>
                 </div>
             </div>
@@ -175,7 +175,7 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
         <div class="mt-3 bg-[#FFF8EB] border border-[#C89B3C]/40 rounded-2xl px-4 py-3 flex items-start sm:items-center gap-2.5 text-[11px] sm:text-xs text-[#5A4315]">
             <i class="fa-solid fa-circle-info text-[#C89B3C] mt-0.5 sm:mt-0 shrink-0"></i>
             <p class="leading-relaxed">
-                <strong>معلومة مهمة:</strong> التوصيل حالياً داخل <strong>القاهرة والجيزة فقط</strong>، والدفع <strong>نقداً عند الاستلام</strong>. <strong>مبلغ الأوردر المعروض تقريبي</strong> لأن أصناف الوزن قد تزيد أو تنقص قليلاً (ربع/نصف كيلو) وبعض الكميات يتم تحديثها، ويُؤكد المبلغ النهائي معكم عند التجهيز قبل التوصيل.
+                <strong>معلومة مهمة:</strong> التوصيل حالياً داخل <strong>القاهرة والجيزة ومدينة العبور والعاشر من رمضان فقط</strong>، والدفع <strong>نقداً عند الاستلام</strong>. <strong>مبلغ الأوردر المعروض تقريبي</strong> لأن أصناف الوزن قد تزيد أو تنقص قليلاً (ربع/نصف كيلو) وبعض الكميات يتم تحديثها، ويُؤكد المبلغ النهائي معكم عند التجهيز قبل التوصيل.
             </p>
         </div>
     </div>

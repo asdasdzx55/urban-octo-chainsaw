@@ -20,13 +20,10 @@ $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$user_id]);
 $u = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// القاهرة والجيزة فقط وفق نطاق التوصيل الحالي
+// جلب كل مناطق التوصيل الفعالة من قاعدة البيانات
 $all_govs = [];
 try {
-    $all_govs = $pdo->query("SELECT * FROM shipping_zones WHERE is_active = 1 AND (gov_name LIKE '%القاهرة%' OR gov_name LIKE '%الجيزة%' OR gov_name LIKE '%جيزة%') ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
-    if (empty($all_govs)) {
-        $all_govs = $pdo->query("SELECT * FROM shipping_zones WHERE is_active = 1 ORDER BY gov_name ASC")->fetchAll(PDO::FETCH_ASSOC);
-    }
+    $all_govs = $pdo->query("SELECT * FROM shipping_zones WHERE is_active = 1 ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {}
 
 if (isset($_POST['update_profile'])) {
@@ -119,7 +116,7 @@ include 'header.php';
     <?php if ($is_complete_step || empty(trim((string)($u['phone'] ?? ''))) || empty(trim((string)($u['street'] ?? '')))): ?>
         <div class="bg-[#FFF8EB] border border-[#C89B3C]/45 text-[#5A4315] p-4 mb-6 rounded-2xl text-xs sm:text-sm font-semibold flex items-start gap-2.5">
             <i class="fa-solid fa-circle-info text-[#C89B3C] mt-0.5 shrink-0"></i>
-            <span>باقي خطوة واحدة سريعة: كمّل <strong>رقم الموبايل</strong> و<strong>عنوان التوصيل (القاهرة أو الجيزة فقط)</strong> علشان تطلب بسرعة في كل مرة. (جوجل لا يشارك رقم الهاتف أو العنوان تلقائياً للحفاظ على خصوصيتك).</span>
+            <span>باقي خطوة واحدة سريعة: كمّل <strong>رقم الموبايل</strong> و<strong>عنوان التوصيل (القاهرة، الجيزة، العبور، أو العاشر من رمضان)</strong> علشان تطلب بسرعة في كل مرة. (جوجل لا يشارك رقم الهاتف أو العنوان تلقائياً للحفاظ على خصوصيتك).</span>
         </div>
     <?php endif; ?>
 
@@ -166,7 +163,7 @@ include 'header.php';
                     <div class="border-t border-gray-100 pt-4 space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-xs text-[#163A2E] font-bold"><i class="fa-solid fa-location-dot text-[#C89B3C] ml-1"></i> العنوان الافتراضي</span>
-                            <span class="text-[10px] font-bold bg-[#FFF8EB] text-[#8A6720] px-2.5 py-0.5 rounded-full">القاهرة والجيزة فقط</span>
+                            <span class="text-[10px] font-bold bg-[#FFF8EB] text-[#8A6720] px-2.5 py-0.5 rounded-full">القاهرة • الجيزة • العبور • العاشر</span>
                         </div>
 
                         <select name="gov_id" required class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs text-[#182420]">

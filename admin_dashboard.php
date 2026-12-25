@@ -83,7 +83,7 @@ $ai_ready = ($settings['ai_chat_enabled'] ?? '0') === '1' && !empty(trim((string
                 <span class="bg-[#C89B3C] text-[#0E271E] px-3 py-1 rounded-full">اليوم: <?php echo date('Y-m-d'); ?></span>
                 <span class="bg-white/10 text-[#DCE6E1] px-3 py-1 rounded-full">التوصيل: القاهرة والجيزة فقط • كاش</span>
                 <span class="<?php echo $ai_ready ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-white/10 text-gray-300'; ?> px-3 py-1 rounded-full">
-                    أبو النور AI: <?php echo $ai_ready ? 'شغال' : 'متوقف'; ?>
+                    مساعد المتجر AI: <?php echo $ai_ready ? 'شغال' : 'متوقف'; ?>
                 </span>
                 <span class="<?php echo $google_ready ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-[#C89B3C]/20 text-[#F5DC9B] border border-[#C89B3C]/30'; ?> px-3 py-1 rounded-full">
                     دخول جوجل: <?php echo $google_ready ? 'مفعّل' : 'بانتظار Client ID'; ?>

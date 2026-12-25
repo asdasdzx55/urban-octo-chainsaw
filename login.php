@@ -99,25 +99,28 @@ include 'header.php';
 
         <?php if ($google_client_id !== ''): ?>
             <div class="mb-5">
-                <div id="g_id_onload"
-                     data-client_id="<?php echo htmlspecialchars($google_client_id); ?>"
-                     data-callback="handleGoogleSignIn"
-                     data-auto_prompt="false"></div>
-                <div class="flex justify-center">
+                <div class="sh-google-wrap">
+                    <span class="text-[11px] font-bold text-[#163A2E] mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-[#C89B3C] text-[10px]"></i> دخول سريع وآمن بضغطة واحدة
+                    </span>
+                    <div id="g_id_onload"
+                         data-client_id="<?php echo htmlspecialchars($google_client_id); ?>"
+                         data-callback="handleGoogleSignIn"
+                         data-auto_prompt="false"></div>
                     <div class="g_id_signin"
                          data-type="standard"
                          data-size="large"
                          data-theme="outline"
                          data-text="signin_with"
                          data-shape="pill"
-                         data-logo_alignment="right"
-                         data-width="320"
+                         data-logo_alignment="left"
+                         data-width="300"
                          data-locale="ar"></div>
+                    <p id="google-auth-status" class="hidden text-center text-xs font-bold mt-2"></p>
                 </div>
-                <p id="google-auth-status" class="hidden text-center text-xs font-bold mt-2"></p>
                 <div class="flex items-center gap-3 my-5">
                     <span class="flex-1 h-px bg-gray-200"></span>
-                    <span class="text-[11px] text-[#5B6B65] font-medium">أو الدخول بالطريقة العادية</span>
+                    <span class="text-[11px] text-[#5B6B65] font-medium">أو الدخول بالموبايل / الإيميل</span>
                     <span class="flex-1 h-px bg-gray-200"></span>
                 </div>
             </div>

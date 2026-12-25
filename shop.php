@@ -254,15 +254,28 @@ include 'header.php';
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-6">
-                    <?php $shop_variant_map = getProductVariantSummaryMap($pdo, array_column($products, 'id')); ?>
-                    <?php foreach($products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $shop_variant_map[(int)$p['id']] ?? null; ?>
+                    <?php
+                    $shop_variant_map = getProductVariantSummaryMap($pdo, array_column($products, 'id'));
+                    foreach ($products as &$sp_ref) {
+                        $sp_ref['image_url'] = resolveProductDisplayImage($pdo, $sp_ref);
+                    }
+                    unset($sp_ref);
+                    $shop_images_map = getProductAllImagesMap($pdo, $products);
+                    ?>
+                    <?php foreach($products as $p):
+                        $p_var_info = $shop_variant_map[(int)$p['id']] ?? null;
+                        $all_imgs = $shop_images_map[(int)$p['id']] ?? [];
+                        if (empty($all_imgs) && !empty($p['image_url'])) $all_imgs = [$p['image_url']];
+                        $first_img = $all_imgs[0] ?? 'placeholder.php?w=600&h=600';
+                        $second_img = $all_imgs[1] ?? '';
+                    ?>
                         <div class="product-card group relative flex flex-col p-2.5 sm:p-3 overflow-hidden">
-                            <!-- الصورة والتأثيرات -->
-                            <div class="product-image-container block overflow-hidden bg-[#F4F7F4] aspect-square relative rounded-[16px]">
+                            <!-- الصورة والتأثيرات (تبديل تلقائي لجميع صور المنتج والأطعمة) -->
+                            <div class="product-image-container sh-auto-gallery block overflow-hidden bg-[#F4F7F4] aspect-square relative rounded-[16px]" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
                                 <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
-                                    <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm">-<?php echo $discount; ?>%</span>
+                                    <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
                                 <?php elseif(!empty($p_var_info)): ?>
-                                    <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
+                                    <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                                 <?php endif; ?>
 
                                 <!-- زر قائمة الأمنيات (القلب) -->
@@ -270,16 +283,20 @@ include 'header.php';
                                     <i class="<?php echo in_wishlist($p['id']) ? 'fa-solid text-[#C24B38]' : 'fa-regular text-[#5B6B65]'; ?> fa-heart text-xs"></i>
                                 </button>
 
-                                <?php
-                                $hover_img = getProductHoverImage($p['id'], $p['image_url']);
-                                $has_hover = ($hover_img !== $p['image_url']);
-                                ?>
                                 <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full">
-                                    <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=600&h=600'); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
-                                    <?php if($has_hover): ?>
-                                        <img src="<?php echo htmlspecialchars($hover_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" onerror="this.style.display='none'">
+                                    <img src="<?php echo htmlspecialchars($first_img); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async">
+                                    <?php if($second_img !== ''): ?>
+                                        <img src="<?php echo htmlspecialchars($second_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" onerror="this.style.display='none'">
                                     <?php endif; ?>
                                 </a>
+
+                                <?php if(count($all_imgs) > 1): ?>
+                                    <div class="sh-gallery-dots">
+                                        <?php foreach($all_imgs as $di => $_unused): ?>
+                                            <span class="sh-gallery-dot <?php echo $di === 0 ? 'active' : ''; ?>"></span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                             <!-- تفاصيل الكارت -->
                             <div class="pt-3 flex-1 flex flex-col justify-between">

@@ -186,7 +186,7 @@ if (!defined('SH_ASSET_VER')) {
         }
         @media (max-width: 1023px) {
             body {
-                padding-bottom: 108px;
+                padding-bottom: 84px;
             }
         }
 
@@ -231,14 +231,58 @@ if (!defined('SH_ASSET_VER')) {
         }
         .product-card {
             background: #FFFFFF;
-            border: 1px solid rgba(22, 58, 46, 0.08);
-            border-radius: 22px;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            border: 1px solid rgba(22, 58, 46, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 4px 18px -12px rgba(14, 39, 30, 0.14);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
         }
         .product-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(22, 58, 46, 0.22);
-            box-shadow: 0 18px 34px -18px rgba(14, 39, 30, 0.26);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -16px rgba(14, 39, 30, 0.22);
+        }
+        /* Smooth auto-cycling product gallery dots */
+        .sh-gallery-dots {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 6px;
+            border-radius: 999px;
+            background: rgba(14, 39, 30, 0.45);
+            backdrop-filter: blur(6px);
+            z-index: 15;
+            pointer-events: none;
+        }
+        .sh-gallery-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.55);
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+        .sh-gallery-dot.active {
+            width: 13px;
+            background: #E7CB82;
+        }
+        /* Google Sign-In sleek frame */
+        .sh-google-wrap {
+            background: #F7FAF8;
+            border: 1px solid rgba(22, 58, 46, 0.10);
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .sh-google-wrap .g_id_signin {
+            display: flex;
+            justify-content: center;
+            max-width: 100%;
+            overflow: hidden;
         }
         /* Always show add-to-cart CTA on touch & cleaner layout */
         .add-to-cart-btn {
@@ -275,39 +319,41 @@ if (!defined('SH_ASSET_VER')) {
         @media (max-width: 1023px) {
             .sh-floating-dock {
                 position: fixed !important;
-                bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
-                left: 14px !important;
-                right: 14px !important;
-                margin: 0 auto !important;
-                max-width: 440px !important;
+                bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+                width: calc(100% - 36px) !important;
+                max-width: 340px !important;
                 border-radius: 999px !important;
                 background: rgba(14, 39, 30, 0.94) !important;
                 backdrop-filter: blur(18px) !important;
                 -webkit-backdrop-filter: blur(18px) !important;
-                border: 1px solid rgba(200, 155, 60, 0.35) !important;
-                box-shadow: 0 18px 40px -10px rgba(14, 39, 30, 0.50), 0 0 0 1px rgba(255,255,255,0.05) inset !important;
-                padding: 8px 10px !important;
+                border: 1px solid rgba(200, 155, 60, 0.32) !important;
+                box-shadow: 0 14px 32px -10px rgba(14, 39, 30, 0.45) !important;
+                padding: 5px 7px !important;
                 z-index: 9980 !important;
                 display: flex !important;
                 justify-content: space-around !important;
                 align-items: center !important;
-                gap: 4px !important;
+                gap: 2px !important;
             }
         }
         .sh-floating-dock > a {
             flex: 1 1 0%;
             border-radius: 999px !important;
-            padding: 7px 6px !important;
+            padding: 5px 4px !important;
+            gap: 2px !important;
             color: rgba(255, 255, 255, 0.72) !important;
             transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
             transform: none !important;
             text-decoration: none !important;
         }
         .sh-floating-dock > a i {
-            font-size: 15px !important;
+            font-size: 13px !important;
         }
         .sh-floating-dock > a span {
-            font-size: 10px !important;
+            font-size: 9px !important;
             font-weight: 600 !important;
             font-family: 'IBM Plex Sans Arabic', sans-serif !important;
         }
@@ -607,6 +653,62 @@ if (!defined('SH_ASSET_VER')) {
                         }
                     });
                 }
+            });
+
+            // ===== Auto-cycling product gallery (flavors, scents & extra photos) =====
+            document.querySelectorAll('.sh-auto-gallery').forEach((box, cardIdx) => {
+                let imgs = [];
+                try { imgs = JSON.parse(box.getAttribute('data-images') || '[]'); } catch (e) {}
+                if (!Array.isArray(imgs) || imgs.length < 2) return;
+
+                const imgA = box.querySelector('img.card-primary-img');
+                if (!imgA) return;
+
+                // Ensure smooth crossfade overlay image exists
+                let imgB = box.querySelector('img.card-hover-img');
+                if (!imgB) {
+                    imgB = document.createElement('img');
+                    imgB.className = 'card-hover-img w-full h-full object-cover';
+                    imgB.alt = imgA.alt || '';
+                    imgB.style.opacity = '0';
+                    imgA.parentElement.appendChild(imgB);
+                }
+
+                // Preload extra photos quietly so transitions never flash white
+                imgs.slice(1).forEach(src => { const pre = new Image(); pre.src = src; });
+
+                const dotsWrap = box.querySelector('.sh-gallery-dots');
+                const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.sh-gallery-dot')) : [];
+
+                let idx = 0;
+                let showingB = false;
+                let paused = false;
+
+                box.addEventListener('mouseenter', () => { paused = true; });
+                box.addEventListener('mouseleave', () => { paused = false; });
+                box.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+                box.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2000); }, { passive: true });
+
+                const startDelay = 1200 + ((cardIdx % 5) * 450);
+                setTimeout(() => {
+                    setInterval(() => {
+                        if (paused || document.hidden) return;
+                        idx = (idx + 1) % imgs.length;
+                        const nextSrc = imgs[idx];
+                        if (!showingB) {
+                            imgB.src = nextSrc;
+                            imgB.style.opacity = '1';
+                            showingB = true;
+                        } else {
+                            imgA.src = nextSrc;
+                            imgB.style.opacity = '0';
+                            showingB = false;
+                        }
+                        if (dots.length === imgs.length) {
+                            dots.forEach((d, di) => d.classList.toggle('active', di === idx));
+                        }
+                    }, 2800);
+                }, startDelay);
             });
         });
     </script>

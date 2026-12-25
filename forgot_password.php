@@ -123,12 +123,10 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
         <?php endif; ?>
 
         <?php if ($step === 1 && $google_client_id !== ''): ?>
-            <div class="bg-[#F4F7F4] border border-[#163A2E]/12 rounded-2xl p-4 mb-5 text-center">
+            <div class="sh-google-wrap mb-5 text-center">
                 <p class="text-xs font-bold text-[#163A2E] mb-2.5">لو إيميلك Gmail، ادخل مباشرة بدون كلمة مرور:</p>
                 <div id="g_id_onload" data-client_id="<?php echo htmlspecialchars($google_client_id); ?>" data-callback="handleGoogleRecover" data-auto_prompt="false"></div>
-                <div class="flex justify-center">
-                    <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill" data-width="280" data-locale="ar"></div>
-                </div>
+                <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill" data-logo_alignment="left" data-width="290" data-locale="ar"></div>
             </div>
             <script src="https://accounts.google.com/gsi/client" async defer></script>
             <script>

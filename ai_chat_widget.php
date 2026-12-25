@@ -52,7 +52,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
     .sh-dot:nth-child(3) { animation-delay: 0.32s; }
 </style>
 
-<div id="sh-ai-root" class="fixed bottom-[94px] lg:bottom-6 left-4 lg:left-6 z-[9995] flex flex-col items-start" dir="rtl">
+<div id="sh-ai-root" class="fixed bottom-[70px] lg:bottom-6 left-3.5 lg:left-6 z-[9995] flex flex-col items-start" dir="rtl">
     <!-- Chat Panel -->
     <div id="sh-ai-panel" class="sh-closed mb-3 w-[calc(100vw-2rem)] sm:w-[376px] max-h-[68vh] sm:max-h-[540px] bg-white rounded-[26px] shadow-[0_24px_60px_-15px_rgba(14,39,30,0.38)] border border-[#163A2E]/15 overflow-hidden flex flex-col">
         <!-- Header -->
@@ -65,7 +65,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
                     <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#163A2E] rounded-full"></span>
                 </div>
                 <div class="min-w-0">
-                    <h4 class="font-bold text-sm text-white truncate leading-tight">أبو النور • <?php echo $ai_store_name; ?></h4>
+                    <h4 class="font-bold text-sm text-white truncate leading-tight">مساعد <?php echo $ai_store_name; ?></h4>
                     <p class="text-[11px] text-[#DCE6E1] truncate mt-0.5">متصل الآن — بيحكي سوري ومصري</p>
                 </div>
             </div>
@@ -93,7 +93,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         <!-- Input Bar -->
         <form id="sh-ai-form" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
             <input id="sh-ai-input" type="text" maxlength="500" autocomplete="off"
-                   placeholder="اسأل أبو النور سوري أو مصري..."
+                   placeholder="اكتب سؤالك سوري أو مصري..."
                    class="flex-1 bg-[#F4F7F4] border border-[#163A2E]/15 focus:border-[#163A2E] focus:bg-white rounded-full px-4 py-2.5 text-xs sm:text-sm outline-none transition text-[#182420] placeholder-[#5B6B65]">
             <button id="sh-ai-send" type="submit"
                     class="w-10 h-10 shrink-0 rounded-full bg-[#163A2E] hover:bg-[#0E271E] text-[#F5DC9B] flex items-center justify-center shadow transition active:scale-95 cursor-pointer"
@@ -105,16 +105,16 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
 
     <!-- Compact Single Floating Launcher -->
     <button id="sh-ai-launcher" type="button"
-            class="flex items-center gap-2 bg-[#163A2E] hover:bg-[#0E271E] text-white border border-[#C89B3C]/50 pl-3.5 pr-2 py-2 rounded-full shadow-[0_12px_28px_-6px_rgba(14,39,30,0.45)] active:scale-95 transition cursor-pointer"
-            aria-label="افتح مساعد المنزل السوري">
-        <span class="w-9 h-9 rounded-full bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-sm shadow-inner shrink-0">
+            class="flex items-center gap-2 bg-[#163A2E] hover:bg-[#0E271E] text-white border border-[#C89B3C]/45 pl-3 pr-1.5 py-1.5 rounded-full shadow-[0_10px_24px_-8px_rgba(14,39,30,0.45)] active:scale-95 transition cursor-pointer"
+            aria-label="مساعد <?php echo $ai_store_name; ?>">
+        <span class="w-8 h-8 rounded-full bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-xs shadow-inner shrink-0">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
         </span>
         <span class="hidden sm:flex flex-col text-right leading-tight">
-            <span class="text-xs font-bold text-white">أبو النور</span>
-            <span class="text-[10px] text-[#E8CFA0]">اسألنا سوري أو مصري</span>
+            <span class="text-[11px] font-bold text-white"><?php echo $ai_store_name; ?></span>
+            <span class="text-[9px] text-[#E8CFA0]">اسألنا سوري أو مصري</span>
         </span>
-        <span class="sm:hidden text-xs font-bold text-white">أبو النور</span>
+        <span class="sm:hidden text-[11px] font-bold text-white">مساعد المتجر</span>
     </button>
 </div>
 
@@ -139,7 +139,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
     const sendBtn = document.getElementById('sh-ai-send');
     const chips = document.querySelectorAll('.sh-chip');
 
-    const WELCOME = 'يا مية هلا فيك بـ **<?php echo $ai_store_name; ?>**! أنا **أبو النور**، احكي معي سوري أو مصري وتكرم عينك. شو الغرض اللي عم تدور عليه اليوم؟';
+    const WELCOME = 'يا مية هلا فيك بـ **<?php echo $ai_store_name; ?>**! أنا مساعد **<?php echo $ai_store_name; ?>**، احكي معي سوري أو مصري وتكرم عينك. شو الغرض اللي عم تدور عليه اليوم؟';
 
     let history = [];
     try {

@@ -1008,3 +1008,51 @@ if (!function_exists('getVariantCountBadgeLabel')) {
         return "{$cnt} خيارات";
     }
 }
+
+if (!function_exists('getProductAllImagesMap')) {
+    /**
+     * Collect all unique real image URLs per product (primary + gallery + variant/flavor images) in 2 batched queries.
+     */
+    function getProductAllImagesMap(PDO $pdo, array $products): array {
+        $map = [];
+        $ids = [];
+        foreach ($products as $p) {
+            $pid = (int)($p['id'] ?? 0);
+            if ($pid <= 0) continue;
+            $ids[] = $pid;
+            $map[$pid] = [];
+            $primary = trim((string)($p['image_url'] ?? ''));
+            if (isRealProductImage($primary)) {
+                $map[$pid][] = $primary;
+            }
+        }
+        if (empty($ids)) return $map;
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        try {
+            $st = $pdo->prepare("SELECT product_id, image_url FROM product_images WHERE product_id IN ({$placeholders}) ORDER BY is_primary DESC, sort_order ASC, id ASC");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $pid = (int)$r['product_id'];
+                $u = trim((string)($r['image_url'] ?? ''));
+                if ($u !== '' && isRealProductImage($u) && !in_array($u, $map[$pid], true) && count($map[$pid]) < 10) {
+                    $map[$pid][] = $u;
+                }
+            }
+        } catch (Throwable $e) {}
+
+        try {
+            $st2 = $pdo->prepare("SELECT product_id, image_url FROM product_variants WHERE product_id IN ({$placeholders}) AND image_url IS NOT NULL AND image_url != '' ORDER BY sort_order ASC, id ASC");
+            $st2->execute($ids);
+            foreach ($st2->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $pid = (int)$r['product_id'];
+                $u = trim((string)($r['image_url'] ?? ''));
+                if ($u !== '' && isRealProductImage($u) && !in_array($u, $map[$pid], true) && count($map[$pid]) < 10) {
+                    $map[$pid][] = $u;
+                }
+            }
+        } catch (Throwable $e) {}
+
+        return $map;
+    }
+}

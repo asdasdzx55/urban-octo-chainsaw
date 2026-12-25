@@ -258,21 +258,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
         <?php if(!empty($featured_products)): ?>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-                <?php $home_variant_map = getProductVariantSummaryMap($pdo, array_column($featured_products, 'id')); ?>
+                <?php
+                $home_variant_map = getProductVariantSummaryMap($pdo, array_column($featured_products, 'id'));
+                foreach ($featured_products as &$fp_ref) {
+                    $fp_ref['image_url'] = resolveProductDisplayImage($pdo, $fp_ref);
+                }
+                unset($fp_ref);
+                $home_images_map = getProductAllImagesMap($pdo, $featured_products);
+                ?>
                 <?php foreach($featured_products as $p):
-                    $p['image_url'] = resolveProductDisplayImage($pdo, $p);
                     $p_var_info = $home_variant_map[(int)$p['id']] ?? null;
                     $has_discount = ($p['old_price'] && $p['old_price'] > $p['price']);
                     $discount = $has_discount ? round((($p['old_price'] - $p['price']) / $p['old_price']) * 100) : 0;
-                    $hover_img = getProductHoverImage($p['id'], $p['image_url']);
-                    $has_hover = ($hover_img !== $p['image_url']);
+                    $all_imgs = $home_images_map[(int)$p['id']] ?? [];
+                    if (empty($all_imgs) && !empty($p['image_url'])) $all_imgs = [$p['image_url']];
+                    $first_img = $all_imgs[0] ?? 'placeholder.php?w=600&h=600';
+                    $second_img = $all_imgs[1] ?? '';
                 ?>
                     <article class="product-card flex flex-col p-2.5 sm:p-3 overflow-hidden">
-                        <div class="product-image-container aspect-square bg-[#F4F7F4] rounded-[16px] overflow-hidden relative">
+                        <div class="product-image-container sh-auto-gallery aspect-square bg-[#F4F7F4] rounded-[16px] overflow-hidden relative" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
                             <?php if($has_discount): ?>
-                                <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm">-<?php echo $discount; ?>%</span>
+                                <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
                             <?php elseif(!empty($p_var_info)): ?>
-                                <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
+                                <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                             <?php endif; ?>
 
                             <button type="button" onclick="toggleWishlist(event, <?php echo $p['id']; ?>)" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm z-20 hover:scale-105 transition" aria-label="أضف للمفضلة">
@@ -280,11 +288,19 @@ document.addEventListener('DOMContentLoaded', function() {
                             </button>
 
                             <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full">
-                                <img src="<?php echo htmlspecialchars($p['image_url'] ?: 'placeholder.php?w=600&h=600'); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy">
-                                <?php if($has_hover): ?>
-                                    <img src="<?php echo htmlspecialchars($hover_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" onerror="this.style.display='none'">
+                                <img src="<?php echo htmlspecialchars($first_img); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy">
+                                <?php if($second_img !== ''): ?>
+                                    <img src="<?php echo htmlspecialchars($second_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" onerror="this.style.display='none'">
                                 <?php endif; ?>
                             </a>
+
+                            <?php if(count($all_imgs) > 1): ?>
+                                <div class="sh-gallery-dots">
+                                    <?php foreach($all_imgs as $di => $_unused): ?>
+                                        <span class="sh-gallery-dot <?php echo $di === 0 ? 'active' : ''; ?>"></span>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
                         </div>
 
                         <div class="pt-3 flex-1 flex flex-col justify-between">

@@ -426,16 +426,17 @@ include 'header.php';
                         </div>
                     </div>
 
-                    <!-- تنبيه لطيف عن فروقات الوزن البسيطة وتوفر الأصناف -->
-                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-[11px] leading-relaxed text-amber-900 flex items-start gap-2">
+                    <!-- تنبيه واضح عن التوصيل والدفع والمبلغ التقريبي وفروقات الوزن -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-[11px] leading-relaxed text-amber-950 flex items-start gap-2.5">
                         <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
-                        <span>
+                        <div class="space-y-1">
                             <?php if (!empty($p['is_weight_based'])): ?>
-                                <strong>ملاحظة:</strong> قد يطرأ فرق وزن بسيط أثناء التجهيز (زيادة أو نقصان طفيف) ويُحسب السعر على الوزن الفعلي، وفي حال عدم توفر صنف سنتواصل معكم فوراً قبل التوصيل.
+                                <p><strong>تنبيه الأوزان والمبلغ التقريبي:</strong> قد لا يكون الوزن مطابقاً تماماً (ربع أو نصف كيلو بالضبط) ويطرأ فرق بسيط أثناء التقطيع والوزن؛ لذلك <strong>مبلغ الأوردر تقريبي</strong> ويُحسب على الوزن الفعلي.</p>
                             <?php else: ?>
-                                <strong>ملاحظة:</strong> في حال نفاد أحد الأصناف مؤقتاً أثناء تجهيز طلبكم أو وجود فرق بسيط في الأوزان لبعض المنتجات، سيتواصل معكم فريق المتجر مباشرة لتأكيد البديل أو التعديل قبل التوصيل.
+                                <p><strong>ملاحظة:</strong> مبلغ الأوردر المعروض <strong>تقريبي</strong>؛ وفي حال نفاد أحد الأصناف مؤقتاً أثناء التجهيز أو وجود فرق بسيط في أوزان بعض المنتجات، سنتواصل معكم فوراً للتأكيد أو البديل قبل التوصيل.</p>
                             <?php endif; ?>
-                        </span>
+                            <p class="text-amber-800 font-semibold">• التوصيل حالياً داخل القاهرة والجيزة فقط • الدفع نقداً (كاش) عند الاستلام.</p>
+                        </div>
                     </div>
                 </form>
 

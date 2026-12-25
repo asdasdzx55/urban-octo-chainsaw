@@ -86,7 +86,7 @@ $ai_store_name = htmlspecialchars($settings['store_name'] ?? 'المنزل ال�
         <div id="sh-ai-chips" class="px-3 py-2 bg-white border-t border-[#163A2E]/10 flex gap-1.5 overflow-x-auto no-scrollbar">
             <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">شو عندكن أجبان؟</button>
             <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">كام سعر زيت الزيتون؟</button>
-            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">إزاي بيتم التوصيل؟</button>
+            <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">وين التوصيل والدفع؟</button>
             <button type="button" class="sh-chip shrink-0 text-[11px] font-semibold bg-[#F4F7F4] hover:bg-[#163A2E] hover:text-white text-[#163A2E] border border-[#163A2E]/15 px-3 py-1.5 rounded-full transition cursor-pointer">اقترحلي فطور شامي</button>
         </div>
 

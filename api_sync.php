@@ -6013,7 +6013,7 @@ try {
                     ->execute([
                         "📋 تم تطبيق جرد مخزون جديد",
                         "قام ($auditor) بتطبيق جرد شامل وتحديث كميات ($updated_count) صنفاً",
-                        "https://syrianhouse.almagd555.com/pos/"
+                        "https://syrianhouse.weptron.com/pos/"
                     ]);
             } catch (Exception $e) {}
 

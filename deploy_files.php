@@ -128,6 +128,30 @@ foreach (array_merge(
     }
 }
 
+// Domain canonicalization: 301 redirect syrianhouse.almagd555.com -> syrianhouse.weptron.com
+$htaccessPath = $targetRoot . '/.htaccess';
+$redirectMarker = '# SH_REDIRECT_ALMAGD_TO_WEPTRON';
+$redirectUpdated = false;
+$redirectBlock = <<<'HT'
+# SH_REDIRECT_ALMAGD_TO_WEPTRON
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?syrianhouse\.almagd555\.com$ [NC]
+RewriteCond %{REQUEST_URI} !^/git_pos/ [NC]
+RewriteRule ^(.*)$ https://syrianhouse.weptron.com/$1 [R=301,L,NE]
+</IfModule>
+# END SH_REDIRECT_ALMAGD_TO_WEPTRON
+
+HT;
+$existingHt = file_exists($htaccessPath) ? file_get_contents($htaccessPath) : '';
+if (strpos($existingHt, $redirectMarker) === false) {
+    if (file_put_contents($htaccessPath, $redirectBlock . $existingHt) !== false) {
+        $redirectUpdated = true;
+    } else {
+        $errors[] = 'Failed to update .htaccess for 301 redirect';
+    }
+}
+
 $posSrc = $sourceDir . '/pos';
 $posDst = $targetRoot . '/pos';
 if (is_dir($posSrc)) {
@@ -139,5 +163,6 @@ echo json_encode([
     'copied_count' => count($copied),
     'copied' => $copied,
     'security_removed' => $deletedSecurityFiles,
+    'redirect_updated' => $redirectUpdated,
     'errors' => $errors
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

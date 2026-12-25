@@ -19,7 +19,7 @@ if (typeof window !== 'undefined') {
 class SyrianHomeAPI {
   constructor() {
     if (typeof window !== 'undefined' && window.location && window.location.origin) {
-      if (window.location.origin.includes('weptron.com') || window.location.origin.includes('almagd555.com') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      if (window.location.origin.includes('weptron.com') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         this.baseUrl = `${window.location.origin}/api_sync.php`;
       } else {
         this.baseUrl = 'https://syrianhouse.weptron.com/api_sync.php';

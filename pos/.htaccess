@@ -1,4 +1,11 @@
 # Syrian Home POS - Apache / LiteSpeed Configuration
+# Redirect legacy domain permanently to official domain
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^(www\.)?syrianhouse\.almagd555\.com$ [NC]
+    RewriteRule ^(.*)$ https://syrianhouse.weptron.com/pos/$1 [R=301,L,NE]
+</IfModule>
+
 # Prevent stale caching for Service Worker, HTML shell, and manifest
 <IfModule mod_headers.c>
     # Always serve sw.js, index.html, and manifest fresh

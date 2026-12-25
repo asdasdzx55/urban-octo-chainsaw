@@ -357,6 +357,20 @@ if (!defined('SH_ASSET_VER')) {
             font-weight: 600 !important;
             font-family: 'IBM Plex Sans Arabic', sans-serif !important;
         }
+        .sh-floating-dock > a > span.absolute,
+        .sh-floating-dock > a .rounded-full {
+            top: 2px !important;
+            right: calc(50% - 16px) !important;
+            min-width: 15px !important;
+            height: 15px !important;
+            padding: 0 3px !important;
+            font-size: 8px !important;
+            line-height: 15px !important;
+            border: 1.5px solid #0E271E !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
         .sh-floating-dock > a.sh-dock-active,
         .sh-floating-dock > a.text-royal-darkgold {
             background: #C89B3C !important;
@@ -721,6 +735,38 @@ if (!defined('SH_ASSET_VER')) {
                         }
                     }, 2800);
                 }, startDelay);
+            });
+            // Priority city override on checkout.php so Obour City & 10th of Ramadan
+            // match BEFORE falling back to Qalyubia / Sharqia (which are inactive)
+            window.addEventListener('load', () => {
+                if (typeof window.matchAndSelectGovernorate !== 'function') return;
+                const _origMatchGov = window.matchAndSelectGovernorate;
+                window.matchAndSelectGovernorate = function (stateName, fullAddressText, lat, lng) {
+                    const hay = String((stateName || '') + ' ' + (fullAddressText || '')).toLowerCase();
+                    const select = document.getElementById('gov-select');
+                    const priorityRules = [
+                        { target: 'مدينة العبور', keys: ['العبور', 'عبور', 'obour', 'el obour', 'al obour'] },
+                        { target: 'العاشر من رمضان', keys: ['العاشر من رمضان', 'العاشر', '10th of ramadan', 'tenth of ramadan', 'ramadan city'] },
+                        { target: 'الشيخ زايد', keys: ['الشيخ زايد', 'شيخ زايد', 'sheikh zayed', 'zayed'] },
+                        { target: '6 أكتوبر', keys: ['6 أكتوبر', '6 اكتوبر', 'السادس من أكتوبر', 'السادس من اكتوبر', '6th of october', 'october city'] },
+                    ];
+                    if (select) {
+                        for (const rule of priorityRules) {
+                            if (rule.keys.some(k => hay.includes(k))) {
+                                for (let i = 0; i < select.options.length; i++) {
+                                    const opt = select.options[i];
+                                    const optName = String((opt.getAttribute('data-name') || '') + ' ' + opt.text).trim();
+                                    if (optName.includes(rule.target) && !opt.disabled) {
+                                        select.selectedIndex = i;
+                                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    return _origMatchGov(stateName, fullAddressText, lat, lng);
+                };
             });
         });
     </script>

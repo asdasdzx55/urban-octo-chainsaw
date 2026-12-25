@@ -4,82 +4,82 @@ if (!isAdmin()) {
     exit;
 }
 $current_admin_page = basename($_SERVER['PHP_SELF']);
+$current_tab = $_GET['tab'] ?? '';
+
+$nav_groups = [
+    'التشغيل' => [
+        ['href' => 'admin_dashboard.php', 'icon' => 'fa-chart-pie', 'label' => 'الإحصائيات', 'active' => $current_admin_page === 'admin_dashboard.php'],
+        ['href' => 'admin_orders.php', 'icon' => 'fa-receipt', 'label' => 'الطلبات', 'active' => in_array($current_admin_page, ['admin_orders.php', 'admin_order_details.php'], true)],
+        ['href' => 'admin_invoices.php', 'icon' => 'fa-file-invoice-dollar', 'label' => 'الفواتير', 'active' => $current_admin_page === 'admin_invoices.php'],
+        ['href' => 'admin_customers.php', 'icon' => 'fa-users', 'label' => 'العملاء', 'active' => $current_admin_page === 'admin_customers.php'],
+        ['href' => 'admin_purchases.php', 'icon' => 'fa-truck-ramp-box', 'label' => 'المشتريات', 'active' => $current_admin_page === 'admin_purchases.php'],
+        ['href' => 'admin_suppliers.php', 'icon' => 'fa-handshake', 'label' => 'الموردين', 'active' => $current_admin_page === 'admin_suppliers.php'],
+        ['href' => 'admin_delivery.php', 'icon' => 'fa-motorcycle', 'label' => 'الدليفري', 'active' => $current_admin_page === 'admin_delivery.php'],
+        ['href' => 'admin_abandoned_carts.php', 'icon' => 'fa-cart-arrow-down', 'label' => 'السلات المتروكة', 'active' => $current_admin_page === 'admin_abandoned_carts.php'],
+    ],
+    'الكتالوج' => [
+        ['href' => 'admin_products.php', 'icon' => 'fa-box-open', 'label' => 'المنتجات', 'active' => in_array($current_admin_page, ['admin_products.php', 'admin_edit_product.php'], true)],
+        ['href' => 'admin_dormant_products.php', 'icon' => 'fa-broom', 'label' => 'الراكد', 'active' => $current_admin_page === 'admin_dormant_products.php'],
+        ['href' => 'admin_coupons.php', 'icon' => 'fa-tags', 'label' => 'الكوبونات', 'active' => $current_admin_page === 'admin_coupons.php'],
+        ['href' => 'admin_settings.php?tab=categories', 'icon' => 'fa-layer-group', 'label' => 'الأقسام', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'categories'],
+        ['href' => 'admin_settings.php?tab=theme', 'icon' => 'fa-images', 'label' => 'السلايدر', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'theme'],
+    ],
+    'الإعدادات' => [
+        ['href' => 'admin_settings.php?tab=general', 'icon' => 'fa-store', 'label' => 'الهوية', 'active' => $current_admin_page === 'admin_settings.php' && ($current_tab === '' || $current_tab === 'general')],
+        ['href' => 'admin_settings.php?tab=payments', 'icon' => 'fa-wallet', 'label' => 'الدفع', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'payments'],
+        ['href' => 'admin_settings.php?tab=shipping', 'icon' => 'fa-truck-fast', 'label' => 'الشحن', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'shipping'],
+        ['href' => 'admin_settings.php?tab=colors', 'icon' => 'fa-palette', 'label' => 'الألوان', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'colors'],
+        ['href' => 'admin_info.php', 'icon' => 'fa-robot', 'label' => 'الذكاء والسياسات', 'active' => $current_admin_page === 'admin_info.php'],
+        ['href' => 'admin_notifications.php', 'icon' => 'fa-bell', 'label' => 'الإشعارات', 'active' => $current_admin_page === 'admin_notifications.php'],
+        ['href' => 'admin_backup.php', 'icon' => 'fa-cloud-arrow-down', 'label' => 'النسخ الاحتياطي', 'active' => $current_admin_page === 'admin_backup.php'],
+        ['href' => 'admin_settings.php?tab=meta', 'icon' => 'fa-bullhorn', 'label' => 'الإعلانات', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'meta'],
+        ['href' => 'admin_settings.php?tab=security', 'icon' => 'fa-shield-halved', 'label' => 'الأمان', 'active' => $current_admin_page === 'admin_settings.php' && $current_tab === 'security'],
+    ],
+];
 ?>
-<div class="bg-white border-b border-royal-gold/10 py-4 px-4 shadow-sm">
-    <div class="container mx-auto max-w-6xl">
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap md:justify-center gap-2 text-center text-xs font-bold">
-            <a href="/pos/" target="_blank" class="px-3.5 py-2.5 rounded-xl transition-all bg-emerald-600 hover:bg-emerald-700 text-white shadow-md font-black flex items-center justify-center gap-1.5 border border-emerald-500 animate-pulse">
-                <i class="fa-solid fa-cash-register block md:inline mb-1 md:mb-0 text-amber-300"></i> 🛒 كاشير الويب (POS) ⚡
+<div class="bg-[#0E271E] text-white border-b border-[#C89B3C]/25">
+    <div class="container mx-auto max-w-7xl px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-sm font-extrabold shadow-sm">
+                <i class="fa-solid fa-gauge-high"></i>
+            </span>
+            <div class="leading-tight">
+                <div class="font-bold text-sm text-white">لوحة إدارة <?php echo htmlspecialchars($settings['store_name'] ?? 'المنزل السوري'); ?></div>
+                <div class="text-[11px] text-[#B9CEC5]">تحكم كامل بالمبيعات والكتالوج والإعدادات</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="/pos/" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-full transition shadow-sm">
+                <i class="fa-solid fa-cash-register text-[11px] text-[#F5DC9B]"></i> كاشير الويب
             </a>
-            <a href="admin_dashboard.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_dashboard.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-chart-line block md:inline mb-1 md:mb-0"></i> لوحة الإحصائيات
+            <a href="index.php" target="_blank" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> المتجر
             </a>
-            <a href="admin_orders.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo in_array($current_admin_page, ['admin_orders.php', 'admin_order_details.php']) ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-receipt block md:inline mb-1 md:mb-0"></i> طلبات العملاء
-            </a>
-            <a href="admin_invoices.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_invoices.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-magnifying-glass-dollar block md:inline mb-1 md:mb-0 text-indigo-600"></i> البحث في الفواتير
-            </a>
-            <a href="admin_customers.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_customers.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-users block md:inline mb-1 md:mb-0 text-cyan-600"></i> 👥 دليل العملاء
-            </a>
-            <a href="admin_purchases.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_purchases.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-truck-ramp-box block md:inline mb-1 md:mb-0 text-amber-500"></i> فواتير المشتريات
-            </a>
-            <a href="admin_suppliers.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_suppliers.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-handshake block md:inline mb-1 md:mb-0 text-blue-500"></i> إدارة الموردين
-            </a>
-            <a href="admin_delivery.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_delivery.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-motorcycle block md:inline mb-1 md:mb-0 text-amber-500"></i> 🛵 إدارة الدليفري والطيارين
-            </a>
-            <a href="admin_abandoned_carts.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_abandoned_carts.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-cart-arrow-down block md:inline mb-1 md:mb-0 text-red-500"></i> السلات المتروكة
-            </a>
-            <a href="admin_products.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo in_array($current_admin_page, ['admin_products.php', 'admin_edit_product.php']) ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-box-open block md:inline mb-1 md:mb-0"></i> المنتجات والمعرض
-            </a>
-            <a href="admin_dormant_products.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_dormant_products.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-broom block md:inline mb-1 md:mb-0 text-amber-600"></i> تنظيف الراكد والأرشيف
-            </a>
-            <a href="admin_coupons.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_coupons.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-tags block md:inline mb-1 md:mb-0"></i> كوبونات الخصم
-            </a>
-            <a href="admin_settings.php?tab=general" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? 'general') == 'general') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-store block md:inline mb-1 md:mb-0 text-royal-gold"></i> 🏛️ هوية المتجر
-            </a>
-            <a href="admin_settings.php?tab=security" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'security') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-key block md:inline mb-1 md:mb-0 text-red-500"></i> 🔐 كلمة المرور
-            </a>
-            <a href="admin_settings.php?tab=payments" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'payments') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-credit-card block md:inline mb-1 md:mb-0"></i> 💳 وسائل الدفع
-            </a>
-            <a href="admin_settings.php?tab=shipping" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'shipping') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-truck-fast block md:inline mb-1 md:mb-0"></i> 🚚 مناطق الشحن
-            </a>
-            <a href="admin_settings.php?tab=colors" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'colors') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-palette block md:inline mb-1 md:mb-0 text-royal-gold"></i> 🎨 ألوان المتجر
-            </a>
-            <a href="admin_settings.php?tab=theme" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'theme') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-regular fa-images block md:inline mb-1 md:mb-0"></i> 🖼️ السلايدر والإعلان
-            </a>
-            <a href="admin_settings.php?tab=categories" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'categories') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-layer-group block md:inline mb-1 md:mb-0"></i> 🏷️ الأقسام
-            </a>
-            <a href="admin_settings.php?tab=meta" class="px-3 py-2.5 rounded-xl transition-all <?php echo ($current_admin_page == 'admin_settings.php' && ($_GET['tab'] ?? '') == 'meta') ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-brands fa-facebook block md:inline mb-1 md:mb-0"></i> 📈 ميتا وإعلانات
-            </a>
-            <a href="admin_info.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_info.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-robot block md:inline mb-1 md:mb-0"></i> السياسات والذكاء
-            </a>
-            <a href="admin_notifications.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_notifications.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-bell block md:inline mb-1 md:mb-0"></i> إشعارات التطبيق
-            </a>
-            <a href="admin_backup.php" class="px-3 py-2.5 rounded-xl transition-all <?php echo $current_admin_page == 'admin_backup.php' ? 'bg-royal-charcoal text-white shadow-sm' : 'text-gray-500 hover:text-royal-dark hover:bg-royal-sand border border-gray-100'; ?>">
-                <i class="fa-solid fa-cloud-arrow-down block md:inline mb-1 md:mb-0 text-royal-gold"></i> النسخ الاحتياطي
+            <a href="login.php?action=logout" class="inline-flex items-center gap-1.5 bg-[#C24B38]/20 hover:bg-[#C24B38] text-[#FFDAD3] hover:text-white text-xs font-semibold px-3 py-2 rounded-full transition" title="تسجيل الخروج">
+                <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                <span class="hidden sm:inline">خروج</span>
             </a>
         </div>
     </div>
 </div>
-<div class="bg-royal-sand/20 py-2.5 px-4 text-center border-b border-royal-gold/5 text-[10px] text-royal-darkgold font-bold">
-    <i class="fa-solid fa-lock"></i> لوحة تحكم المسؤول الآمنة (بيئة الإدارة)
+
+<div class="bg-white border-b border-[#163A2E]/10 shadow-[0_6px_20px_-16px_rgba(14,39,30,0.2)]">
+    <div class="container mx-auto max-w-7xl px-4 md:px-6 py-2.5 space-y-2">
+        <?php foreach ($nav_groups as $group_label => $items): ?>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                <span class="shrink-0 text-[10px] font-bold text-[#5B6B65] bg-[#F4F7F4] border border-[#163A2E]/10 px-2.5 py-1 rounded-full min-w-[58px] text-center">
+                    <?php echo $group_label; ?>
+                </span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <?php foreach ($items as $item): ?>
+                        <a href="<?php echo $item['href']; ?>"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition whitespace-nowrap <?php echo $item['active'] ? 'bg-[#163A2E] text-white shadow-sm' : 'text-[#42524C] hover:bg-[#F4F7F4] hover:text-[#0E271E] border border-transparent hover:border-[#163A2E]/12'; ?>">
+                            <i class="fa-solid <?php echo $item['icon']; ?> text-[11px] <?php echo $item['active'] ? 'text-[#E7CB82]' : 'text-[#5B6B65]'; ?>"></i>
+                            <span><?php echo $item['label']; ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
 </div>

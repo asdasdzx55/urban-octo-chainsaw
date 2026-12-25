@@ -66,6 +66,7 @@ $rootPhpFiles = [
     'ajax_chat.php',
     'ai_chat_widget.php',
     'admin_products.php',
+    'admin_dashboard.php',
     'admin_dormant_products.php',
     'admin_invoices.php',
     'admin_edit_product.php',

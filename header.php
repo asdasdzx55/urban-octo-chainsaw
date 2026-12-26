@@ -809,21 +809,47 @@ if (!defined('SH_ASSET_VER')) {
                     };
                 }
 
-                // 3. Enforce fixed 250 EGP for مدينة العبور even when GPS is selected (so dist<=40 doesn't override it)
+                // 3. Fixed 250 EGP for مدينة العبور + REQUIRE GPS/Map pin for KM zones (never show bogus 160 EGP flat Cairo fallback!)
                 if (typeof window.recalcShipping === 'function') {
                     const _origRecalc = window.recalcShipping;
-                    const _applyFixedOverrides = function () {
+                    const _applyShippingRules = function () {
                         const sel = document.getElementById('gov-select');
                         const opt = sel && sel.options[sel.selectedIndex];
-                        if (!opt || !opt.value) return;
+                        const submitBtn = document.getElementById('submit-order-btn');
+                        const shipEl = document.getElementById('shipping-val');
+                        const totEl = document.getElementById('total-val');
+                        const typeEl = document.getElementById('shipping_type');
+                        const badgeEl = document.getElementById('km-distance-badge');
+                        const noteEl = document.getElementById('km-distance-note');
+                        const latVal = parseFloat((document.getElementById('delivery_lat') || {}).value);
+                        const lngVal = parseFloat((document.getElementById('delivery_lng') || {}).value);
+                        const hasCoords = !isNaN(latVal) && !isNaN(lngVal) && latVal > 20 && latVal < 35 && lngVal > 24 && lngVal < 38;
+
+                        // Ensure inline required-GPS notice element exists
+                        let gpsReqBox = document.getElementById('sh-gps-required-alert');
+                        if (!gpsReqBox && submitBtn && submitBtn.parentElement) {
+                            gpsReqBox = document.createElement('div');
+                            gpsReqBox.id = 'sh-gps-required-alert';
+                            gpsReqBox.className = 'hidden my-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold text-center leading-relaxed';
+                            gpsReqBox.innerHTML = '<i class="fa-solid fa-location-crosshairs ml-1 text-amber-600"></i> يرجى تحديد موقع التوصيل على الخريطة (GPS) أولاً لحساب سعر التوصيل الفعلي بدقة.';
+                            submitBtn.parentElement.insertBefore(gpsReqBox, submitBtn);
+                        }
+
+                        if (!opt || !opt.value) {
+                            if (gpsReqBox) gpsReqBox.classList.add('hidden');
+                            return;
+                        }
                         const gName = String((opt.getAttribute('data-name') || '') + ' ' + opt.text);
+                        const isActive = opt.getAttribute('data-active') === '1';
+
+                        if (!isActive) {
+                            if (gpsReqBox) gpsReqBox.classList.add('hidden');
+                            return;
+                        }
+
+                        // Fixed 250 EGP rule for Obour City
                         if (gName.includes('مدينة العبور')) {
                             const fixedCost = parseFloat(opt.getAttribute('data-cost')) || 250;
-                            const typeEl = document.getElementById('shipping_type');
-                            const shipEl = document.getElementById('shipping-val');
-                            const totEl = document.getElementById('total-val');
-                            const badgeEl = document.getElementById('km-distance-badge');
-                            const noteEl = document.getElementById('km-distance-note');
                             if (typeEl) typeEl.value = 'flat';
                             if (shipEl) {
                                 shipEl.innerText = fixedCost + ' ج.م';
@@ -835,15 +861,62 @@ if (!defined('SH_ASSET_VER')) {
                             if (badgeEl && noteEl) {
                                 noteEl.innerHTML = `سعر توصيل ثابت لمدينة العبور: <strong>${fixedCost} ج.م</strong>`;
                             }
+                            if (gpsReqBox) gpsReqBox.classList.add('hidden');
+                            if (submitBtn) submitBtn.disabled = false;
+                            return;
+                        }
+
+                        // All other active zones (القاهرة، الجيزة، 6 أكتوبر، الشيخ زايد، العاشر من رمضان)
+                        // REQUIRE valid GPS/map pin so flat 160 EGP is NEVER charged instead of exact road KM!
+                        if (!hasCoords) {
+                            if (shipEl) {
+                                shipEl.innerText = 'حدد موقعك على الخريطة';
+                                shipEl.className = 'font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded text-[10px]';
+                            }
+                            if (totEl && typeof baseSubtotal !== 'undefined') {
+                                totEl.innerText = baseSubtotal;
+                            }
+                            if (badgeEl) badgeEl.classList.add('hidden');
+                            if (gpsReqBox) gpsReqBox.classList.remove('hidden');
+                            if (submitBtn) submitBtn.disabled = true;
+                        } else {
+                            if (gpsReqBox) gpsReqBox.classList.add('hidden');
+                            if (submitBtn) submitBtn.disabled = false;
                         }
                     };
+
                     window.recalcShipping = function () {
                         _origRecalc();
-                        _applyFixedOverrides();
+                        _applyShippingRules();
                     };
+
+                    // Also ensure moving/changing GPS coordinates ALWAYS recalculates immediately
+                    const latEl = document.getElementById('delivery_lat');
+                    const lngEl = document.getElementById('delivery_lng');
                     const govSel = document.getElementById('gov-select');
-                    if (govSel) govSel.addEventListener('change', () => setTimeout(_applyFixedOverrides, 10));
-                    setTimeout(_applyFixedOverrides, 50);
+                    if (govSel) govSel.addEventListener('change', () => setTimeout(_applyShippingRules, 15));
+                    if (latEl) latEl.addEventListener('change', () => window.recalcShipping());
+                    if (lngEl) lngEl.addEventListener('change', () => window.recalcShipping());
+
+                    // Extra safety: prevent submitting form without GPS on non-Obour zones
+                    const chkForm = document.querySelector('form[action="checkout.php"], form input[name="delivery_lat"]')?.closest('form');
+                    if (chkForm) {
+                        chkForm.addEventListener('submit', (ev) => {
+                            const sel = document.getElementById('gov-select');
+                            const opt = sel && sel.options[sel.selectedIndex];
+                            const gName = opt ? String((opt.getAttribute('data-name') || '') + ' ' + opt.text) : '';
+                            if (gName.includes('مدينة العبور')) return;
+                            const lv = parseFloat((document.getElementById('delivery_lat') || {}).value);
+                            const nv = parseFloat((document.getElementById('delivery_lng') || {}).value);
+                            if (isNaN(lv) || isNaN(nv) || lv <= 20 || nv <= 24) {
+                                ev.preventDefault();
+                                _applyShippingRules();
+                                const gpsBtn = document.querySelector('[onclick*="getGps"], [onclick*="Location"], #gps-btn');
+                                if (gpsBtn) gpsBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        });
+                    }
+                    setTimeout(_applyShippingRules, 60);
                 }
             });
         });

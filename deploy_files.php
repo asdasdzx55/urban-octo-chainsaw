@@ -207,6 +207,25 @@ PHP;
             }
         }
     }
+    $chkSrc = file_get_contents($checkoutPath);
+    if ($chkSrc !== false && strpos($chkSrc, 'SH_REQUIRE_GPS_KM') === false) {
+        $reqAnchor = '// SH_FIXED_OBOUR_250';
+        $reqCode = <<<'PHP'
+// SH_REQUIRE_GPS_KM
+    $is_obour_fixed = (mb_strpos($gov_name, 'مدينة العبور') !== false);
+    if (!$is_obour_fixed && $enable_km && (empty($delivery_lat) || empty($delivery_lng))) {
+        die('<div style="direction:rtl;font-family:sans-serif;text-align:center;padding:40px;max-width:480px;margin:60px auto;border:1px solid #f59e0b;border-radius:16px;background:#fffbeb;"><h3 style="color:#92400e;">تحديد الموقع مطلوب</h3><p>يرجى العودة وتحديد موقع التوصيل على الخريطة (GPS) لحساب سعر التوصيل الفعلي بدقة قبل تأكيد الطلب.</p><a href="checkout.php" style="display:inline-block;margin-top:12px;background:#163A2E;color:#fff;padding:10px 24px;border-radius:99px;text-decoration:none;font-weight:bold;">العودة لصفحة الطلب</a></div>');
+    }
+    // SH_FIXED_OBOUR_250
+PHP;
+        if (strpos($chkSrc, $reqAnchor) !== false) {
+            $chkSrc = str_replace($reqAnchor, $reqCode, $chkSrc);
+            if (file_put_contents($checkoutPath, $chkSrc) !== false) {
+                if (function_exists('opcache_invalidate')) @opcache_invalidate($checkoutPath, true);
+                $checkoutRoadPatched .= '+gps_required';
+            }
+        }
+    }
 }
 
 $posSrc = $sourceDir . '/pos';

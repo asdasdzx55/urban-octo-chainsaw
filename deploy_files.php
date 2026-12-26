@@ -195,6 +195,18 @@ PHP;
     } else {
         $checkoutRoadPatched = 'already_patched';
     }
+    $chkSrc = file_get_contents($checkoutPath);
+    if ($chkSrc !== false && strpos($chkSrc, 'SH_FIXED_OBOUR_250') === false) {
+        $anchor = 'if ($is_km_eligible) {';
+        $fixedRule = "// SH_FIXED_OBOUR_250\n    if (mb_strpos(\$gov_name, 'مدينة العبور') !== false) { \$is_km_eligible = false; \$shipping_type = 'flat'; \$shipping_cost = (float)\$gov_data['cost']; }\n    if (\$is_km_eligible) {";
+        if (strpos($chkSrc, $anchor) !== false) {
+            $chkSrc = str_replace($anchor, $fixedRule, $chkSrc);
+            if (file_put_contents($checkoutPath, $chkSrc) !== false) {
+                if (function_exists('opcache_invalidate')) @opcache_invalidate($checkoutPath, true);
+                $checkoutRoadPatched .= '+obour_fixed_250';
+            }
+        }
+    }
 }
 
 $posSrc = $sourceDir . '/pos';

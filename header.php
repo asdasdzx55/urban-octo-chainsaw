@@ -808,6 +808,43 @@ if (!defined('SH_ASSET_VER')) {
                         return estRoad;
                     };
                 }
+
+                // 3. Enforce fixed 250 EGP for مدينة العبور even when GPS is selected (so dist<=40 doesn't override it)
+                if (typeof window.recalcShipping === 'function') {
+                    const _origRecalc = window.recalcShipping;
+                    const _applyFixedOverrides = function () {
+                        const sel = document.getElementById('gov-select');
+                        const opt = sel && sel.options[sel.selectedIndex];
+                        if (!opt || !opt.value) return;
+                        const gName = String((opt.getAttribute('data-name') || '') + ' ' + opt.text);
+                        if (gName.includes('مدينة العبور')) {
+                            const fixedCost = parseFloat(opt.getAttribute('data-cost')) || 250;
+                            const typeEl = document.getElementById('shipping_type');
+                            const shipEl = document.getElementById('shipping-val');
+                            const totEl = document.getElementById('total-val');
+                            const badgeEl = document.getElementById('km-distance-badge');
+                            const noteEl = document.getElementById('km-distance-note');
+                            if (typeEl) typeEl.value = 'flat';
+                            if (shipEl) {
+                                shipEl.innerText = fixedCost + ' ج.م';
+                                shipEl.className = 'font-bold text-royal-darkgold bg-royal-sand px-2 py-0.5 rounded text-[10px]';
+                            }
+                            if (totEl && typeof baseSubtotal !== 'undefined') {
+                                totEl.innerText = (baseSubtotal + fixedCost);
+                            }
+                            if (badgeEl && noteEl) {
+                                noteEl.innerHTML = `سعر توصيل ثابت لمدينة العبور: <strong>${fixedCost} ج.م</strong>`;
+                            }
+                        }
+                    };
+                    window.recalcShipping = function () {
+                        _origRecalc();
+                        _applyFixedOverrides();
+                    };
+                    const govSel = document.getElementById('gov-select');
+                    if (govSel) govSel.addEventListener('change', () => setTimeout(_applyFixedOverrides, 10));
+                    setTimeout(_applyFixedOverrides, 50);
+                }
             });
         });
     </script>

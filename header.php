@@ -736,37 +736,78 @@ if (!defined('SH_ASSET_VER')) {
                     }, 2800);
                 }, startDelay);
             });
-            // Priority city override on checkout.php so Obour City & 10th of Ramadan
-            // match BEFORE falling back to Qalyubia / Sharqia (which are inactive)
+            // Real Road Distance (OSRM) + Priority City Override on checkout.php
+            // Ensures delivery drivers are never underpaid by straight-line Haversine distance
             window.addEventListener('load', () => {
-                if (typeof window.matchAndSelectGovernorate !== 'function') return;
-                const _origMatchGov = window.matchAndSelectGovernorate;
-                window.matchAndSelectGovernorate = function (stateName, fullAddressText, lat, lng) {
-                    const hay = String((stateName || '') + ' ' + (fullAddressText || '')).toLowerCase();
-                    const select = document.getElementById('gov-select');
-                    const priorityRules = [
-                        { target: 'مدينة العبور', keys: ['العبور', 'عبور', 'obour', 'el obour', 'al obour'] },
-                        { target: 'العاشر من رمضان', keys: ['العاشر من رمضان', 'العاشر', '10th of ramadan', 'tenth of ramadan', 'ramadan city'] },
-                        { target: 'الشيخ زايد', keys: ['الشيخ زايد', 'شيخ زايد', 'sheikh zayed', 'zayed'] },
-                        { target: '6 أكتوبر', keys: ['6 أكتوبر', '6 اكتوبر', 'السادس من أكتوبر', 'السادس من اكتوبر', '6th of october', 'october city'] },
-                    ];
-                    if (select) {
-                        for (const rule of priorityRules) {
-                            if (rule.keys.some(k => hay.includes(k))) {
-                                for (let i = 0; i < select.options.length; i++) {
-                                    const opt = select.options[i];
-                                    const optName = String((opt.getAttribute('data-name') || '') + ' ' + opt.text).trim();
-                                    if (optName.includes(rule.target) && !opt.disabled) {
-                                        select.selectedIndex = i;
-                                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                                        return;
+                // 1. Priority city override so Obour City & 10th of Ramadan match BEFORE Qalyubia / Sharqia
+                if (typeof window.matchAndSelectGovernorate === 'function') {
+                    const _origMatchGov = window.matchAndSelectGovernorate;
+                    window.matchAndSelectGovernorate = function (stateName, fullAddressText, lat, lng) {
+                        const hay = String((stateName || '') + ' ' + (fullAddressText || '')).toLowerCase();
+                        const select = document.getElementById('gov-select');
+                        const priorityRules = [
+                            { target: 'مدينة العبور', keys: ['العبور', 'عبور', 'obour', 'el obour', 'al obour'] },
+                            { target: 'العاشر من رمضان', keys: ['العاشر من رمضان', 'العاشر', '10th of ramadan', 'tenth of ramadan', 'ramadan city'] },
+                            { target: 'الشيخ زايد', keys: ['الشيخ زايد', 'شيخ زايد', 'sheikh zayed', 'zayed'] },
+                            { target: '6 أكتوبر', keys: ['6 أكتوبر', '6 اكتوبر', 'السادس من أكتوبر', 'السادس من اكتوبر', '6th of october', 'october city'] },
+                        ];
+                        if (select) {
+                            for (const rule of priorityRules) {
+                                if (rule.keys.some(k => hay.includes(k))) {
+                                    for (let i = 0; i < select.options.length; i++) {
+                                        const opt = select.options[i];
+                                        const optName = String((opt.getAttribute('data-name') || '') + ' ' + opt.text).trim();
+                                        if (optName.includes(rule.target) && !opt.disabled) {
+                                            select.selectedIndex = i;
+                                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                                            return;
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    return _origMatchGov(stateName, fullAddressText, lat, lng);
-                };
+                        return _origMatchGov(stateName, fullAddressText, lat, lng);
+                    };
+                }
+
+                // 2. Replace straight-line Haversine with Cairo-adjusted road distance (x1.38) immediately
+                //    AND upgrade asynchronously to exact OSRM driving route distance!
+                if (typeof window.calculateDistanceKm === 'function') {
+                    const _origHaversine = window.calculateDistanceKm;
+                    window.__shRoadDistCache = window.__shRoadDistCache || {};
+                    window.__shFetchingOsrm = window.__shFetchingOsrm || {};
+
+                    window.calculateDistanceKm = function (lat1, lon1, lat2, lon2) {
+                        const key = `${Number(lat2).toFixed(4)},${Number(lon2).toFixed(4)}`;
+                        if (typeof window.__shRoadDistCache[key] === 'number') {
+                            return window.__shRoadDistCache[key];
+                        }
+                        const straight = parseFloat(_origHaversine(lat1, lon1, lat2, lon2)) || 0;
+                        const estRoad = Math.round(straight * 1.38 * 10) / 10;
+
+                        if (!window.__shFetchingOsrm[key] && !isNaN(lat2) && !isNaN(lon2)) {
+                            window.__shFetchingOsrm[key] = true;
+                            const url = `https://router.project-osrm.org/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false`;
+                            fetch(url)
+                                .then(r => r.ok ? r.json() : null)
+                                .then(data => {
+                                    const meters = data && data.routes && data.routes[0] ? data.routes[0].distance : 0;
+                                    if (meters > 0) {
+                                        window.__shRoadDistCache[key] = Math.round((meters / 1000) * 10) / 10;
+                                        if (typeof window.recalcShipping === 'function') {
+                                            window.recalcShipping();
+                                        }
+                                        const kmText = document.getElementById('km-distance-text');
+                                        if (kmText) {
+                                            kmText.innerHTML = `مسافة الطريق الفعلية من متجرنا: <strong>${window.__shRoadDistCache[key]} كم</strong>`;
+                                        }
+                                    }
+                                })
+                                .catch(() => {});
+                        }
+                        return estRoad;
+                    };
+                }
             });
         });
     </script>

@@ -153,6 +153,50 @@ if (strpos($existingHt, $redirectMarker) === false) {
     }
 }
 
+// Upgrade server-side checkout.php to real road driving distance (OSRM, fallback Haversine x 1.38)
+$checkoutPath = $targetRoot . '/checkout.php';
+$checkoutRoadPatched = 'skipped';
+if (file_exists($checkoutPath)) {
+    $chkSrc = file_get_contents($checkoutPath);
+    if ($chkSrc !== false && strpos($chkSrc, 'router.project-osrm.org') === false) {
+        $oldHaversine = '$dist_calc = round($earthRadius * $c, 1);';
+        $newRoadBlock = <<<'PHP'
+$straight_km = $earthRadius * $c;
+        $dist_calc = round($straight_km * 1.38, 1); // عامل طرق القاهرة الاحتياطي
+        if (function_exists('curl_init')) {
+            $osrm_url = "https://router.project-osrm.org/route/v1/driving/{$store_lng},{$store_lat};" . (float)$delivery_lng . "," . (float)$delivery_lat . "?overview=false";
+            $och = curl_init($osrm_url);
+            curl_setopt_array($och, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_SSL_VERIFYPEER => true]);
+            $oresp = curl_exec($och);
+            $ocode = curl_getinfo($och, CURLINFO_HTTP_CODE);
+            curl_close($och);
+            if ($ocode === 200 && $oresp) {
+                $odata = json_decode($oresp, true);
+                $ometers = (float)($odata['routes'][0]['distance'] ?? 0);
+                if ($ometers > 0) {
+                    $dist_calc = round($ometers / 1000.0, 1);
+                }
+            }
+        }
+PHP;
+        if (strpos($chkSrc, $oldHaversine) !== false) {
+            $chkSrc = str_replace($oldHaversine, $newRoadBlock, $chkSrc);
+            $chkSrc = str_replace('$dist_calc <= 75.0', '$dist_calc <= 90.0', $chkSrc);
+            $chkSrc = str_replace('dist <= 75.0', 'dist <= 90.0', $chkSrc);
+            if (file_put_contents($checkoutPath, $chkSrc) !== false) {
+                if (function_exists('opcache_invalidate')) @opcache_invalidate($checkoutPath, true);
+                $checkoutRoadPatched = 'patched';
+            } else {
+                $checkoutRoadPatched = 'write_failed';
+            }
+        } else {
+            $checkoutRoadPatched = 'marker_not_found';
+        }
+    } else {
+        $checkoutRoadPatched = 'already_patched';
+    }
+}
+
 $posSrc = $sourceDir . '/pos';
 $posDst = $targetRoot . '/pos';
 if (is_dir($posSrc)) {
@@ -165,5 +209,6 @@ echo json_encode([
     'copied' => $copied,
     'security_removed' => $deletedSecurityFiles,
     'redirect_updated' => $redirectUpdated,
+    'checkout_road_distance' => $checkoutRoadPatched,
     'errors' => $errors
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

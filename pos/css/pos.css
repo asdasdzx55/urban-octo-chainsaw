@@ -289,116 +289,182 @@ button:active, .mobile-tab-btn:active {
 }
 
 /* ==========================================================================
-   DreamSoft POS Desktop Exact Software Replica (v2.9.0)
-   Matches classic Windows DreamSoft POS colors & layout without neon glow
+   DreamSoft PC Layout - Calm Syrian House Edition (v3.9.0)
+   High-density tabular register harmonized with alabaster/charcoal/red brand
    ========================================================================== */
 
-/* Outer Desktop Window Styling */
+/* Outer Desktop Workspace */
 #view-pos-dreamsoft {
-  background-color: #cce4f7;
-  color: #0f172a;
-  font-family: 'Segoe UI', Tahoma, 'Cairo', Arial, sans-serif;
+  background-color: #F7F5F2;
+  color: #231F20;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
   user-select: none;
+}
+
+.dark #view-pos-dreamsoft {
+  background-color: #151313;
+  color: #F3F4F6;
 }
 
 /* Header & Form Labels */
 .ds-win-label {
-  color: #0b3b80;
+  color: #4A4240;
   font-weight: 800;
   font-size: 0.72rem;
   white-space: nowrap;
 }
 
-/* Classic Windows 3D Inset Inputs */
+.dark .ds-win-label {
+  color: #CFC7BC;
+}
+
+/* Clean Crisp Inputs */
 .ds-win-input {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #7ba4d5;
-  border-radius: 4px;
-  padding: 3px 6px;
+  background: #FFFFFF;
+  color: #231F20;
+  border: 1px solid #DCD5CB;
+  border-radius: 8px;
+  padding: 4px 8px;
   font-weight: 700;
   font-size: 0.78rem;
-  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.08);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dark .ds-win-input {
+  background: #151313;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .ds-win-input:focus {
-  border-color: #2563eb;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  border-color: #231F20;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(35, 31, 32, 0.12);
 }
 
-/* Table: Peach Header & Lavender/Pastel Canvas */
+.dark .ds-win-input:focus {
+  border-color: #EFCC7A;
+  background-color: #151313;
+  box-shadow: 0 0 0 2px rgba(239, 204, 122, 0.18);
+}
+
+/* Table: Clean Alabaster & Warm Stone Header */
 .ds-table-replica {
   width: 100%;
   border-collapse: collapse;
-  background-color: #ffffff;
-  border: 1px solid #7ba4d5;
-  font-size: 0.75rem;
+  background-color: #FFFFFF;
+  font-size: 0.76rem;
+}
+
+.dark .ds-table-replica {
+  background-color: #1E1B1C;
 }
 
 .ds-table-replica thead th {
-  background: #fed7aa; /* Peach / salmon tone from DreamSoft */
-  color: #0b3b80;
-  border: 1px solid #cbd5e1;
-  padding: 5px 6px;
-  font-weight: 900;
+  background: #EFECE6;
+  color: #231F20;
+  border: 1px solid #E2DDD5;
+  padding: 7px 6px;
+  font-weight: 800;
   font-size: 0.72rem;
   text-align: center;
   white-space: nowrap;
 }
 
+.dark .ds-table-replica thead th {
+  background: #2A2627;
+  color: #EFECE6;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
 .ds-table-replica tbody {
-  background-color: #e8ecf8; /* Soft lavender/blue canvas */
+  background-color: #FFFFFF;
+}
+
+.dark .ds-table-replica tbody {
+  background-color: #1E1B1C;
 }
 
 .ds-table-replica tbody tr {
-  background-color: #ffffff;
-  border-bottom: 1px solid #cbd5e1;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EAE5DE;
   transition: background-color 0.1s ease;
 }
 
+.dark .ds-table-replica tbody tr {
+  background-color: #1E1B1C;
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
 .ds-table-replica tbody tr:nth-child(even) {
-  background-color: #f8fafc;
+  background-color: #FAF9F7;
+}
+
+.dark .ds-table-replica tbody tr:nth-child(even) {
+  background-color: #242021;
 }
 
 .ds-table-replica tbody tr:hover {
-  background-color: #dbeafe !important;
+  background-color: #F2EFEA !important;
+}
+
+.dark .ds-table-replica tbody tr:hover {
+  background-color: #2F2A2B !important;
 }
 
 .ds-table-replica tbody td {
-  padding: 3.5px 6px;
-  border: 1px solid #cbd5e1;
-  font-size: 0.75rem;
+  padding: 5px 6px;
+  border: 1px solid #EAE5DE;
+  font-size: 0.76rem;
   vertical-align: middle;
 }
 
-/* Left Totals Box: Crisp White Cards with Bold RED Digits (NO NEON) */
+.dark .ds-table-replica tbody td {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Left Totals Box: Crisp White Card with Calm Brand Red Total Digits */
 .ds-total-card {
-  background: #ffffff;
-  border: 2px solid #7ba4d5;
-  border-radius: 6px;
-  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.08);
+  background: #FFFFFF;
+  border: 1.5px solid #E2DDD5;
+  border-radius: 14px;
+}
+
+.dark .ds-total-card {
+  background: #151313;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .ds-total-red {
-  color: #dc2626; /* Crisp DreamSoft Bold Red */
-  font-family: 'Segoe UI', Tahoma, Consolas, monospace;
+  color: #B92B2F;
+  font-family: 'Cairo', 'Segoe UI', Consolas, monospace;
   font-weight: 900;
-  font-size: 2.1rem;
+  font-size: 2.25rem;
   line-height: 1.1;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .ds-total-red {
+  color: #EFCC7A;
 }
 
 /* Bottom Function Keys Toolbar */
 .ds-footer-bar {
-  background: #ffedd5; /* Warm light peach/golden cream */
-  border: 1px solid #fed7aa;
-  border-radius: 6px;
-  padding: 4px 10px;
+  background: #EFECE6;
+  border: 1px solid #E2DDD5;
+  border-radius: 12px;
+  padding: 6px 12px;
   font-size: 0.72rem;
   font-weight: 700;
+  color: #3D3634;
+}
+
+.dark .ds-footer-bar {
+  background: #1E1B1C;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #CFC7BC;
 }
 
 /* Strict Mobile Isolation: DreamSoft layout NEVER displays on mobile screens */

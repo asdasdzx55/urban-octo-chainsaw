@@ -81,17 +81,15 @@ include 'header.php';
 ?>
 
 <div class="min-h-[72vh] flex items-center justify-center py-10 sm:py-16 px-4">
-    <div class="w-full max-w-md bg-white p-7 sm:p-9 border border-[#163A2E]/12 shadow-[0_20px_50px_-20px_rgba(14,39,30,0.22)] rounded-[28px]">
+    <div class="w-full max-w-md bg-white p-7 sm:p-9 border border-[#CE2C2D]/12 shadow-[0_20px_50px_-20px_rgba(143,29,30,0.22)] rounded-[28px]">
         <div class="text-center mb-6">
-            <span class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#163A2E] text-[#E7CB82] flex items-center justify-center text-xl shadow-sm">
-                <i class="fa-solid fa-user"></i>
-            </span>
-            <h2 class="text-2xl font-extrabold text-[#0E271E]">تسجيل الدخول</h2>
-            <p class="text-xs text-[#5B6B65] mt-1.5">ادخل بحسابك لمتابعة طلباتك وحفظ عنوانك للتوصيل السريع.</p>
+            <img src="images/logo.png?v=20261230" class="w-24 h-24 mx-auto mb-2 object-contain" alt="المنزل السوري">
+            <h2 class="text-2xl font-extrabold text-[#8F1D1E]">تسجيل الدخول</h2>
+            <p class="text-xs text-[#6E5B59] mt-1.5">ادخل بحسابك لمتابعة طلباتك وحفظ عنوانك للتوصيل السريع.</p>
         </div>
 
         <?php if (!empty($auth_error)): ?>
-            <div class="bg-[#FFF1EE] text-[#C24B38] p-3.5 mb-5 text-xs border border-[#C24B38]/25 rounded-2xl font-semibold flex items-center gap-2">
+            <div class="bg-[#FEF2F2] text-[#A61C1E] p-3.5 mb-5 text-xs border border-[#A61C1E]/25 rounded-2xl font-semibold flex items-center gap-2">
                 <i class="fa-solid fa-circle-exclamation shrink-0"></i>
                 <span><?php echo htmlspecialchars($auth_error); ?></span>
             </div>
@@ -100,8 +98,8 @@ include 'header.php';
         <?php if ($google_client_id !== ''): ?>
             <div class="mb-5">
                 <div class="sh-google-wrap">
-                    <span class="text-[11px] font-bold text-[#163A2E] mb-2.5 flex items-center gap-1.5">
-                        <i class="fa-solid fa-bolt text-[#C89B3C] text-[10px]"></i> دخول سريع وآمن بضغطة واحدة
+                    <span class="text-[11px] font-bold text-[#CE2C2D] mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-[#FABC2A] text-[10px]"></i> دخول سريع وآمن بضغطة واحدة
                     </span>
                     <div id="g_id_onload"
                          data-client_id="<?php echo htmlspecialchars($google_client_id); ?>"
@@ -120,7 +118,7 @@ include 'header.php';
                 </div>
                 <div class="flex items-center gap-3 my-5">
                     <span class="flex-1 h-px bg-gray-200"></span>
-                    <span class="text-[11px] text-[#5B6B65] font-medium">أو الدخول بالموبايل / الإيميل</span>
+                    <span class="text-[11px] text-[#6E5B59] font-medium">أو الدخول بالموبايل / الإيميل</span>
                     <span class="flex-1 h-px bg-gray-200"></span>
                 </div>
             </div>
@@ -128,7 +126,7 @@ include 'header.php';
             <script>
                 async function handleGoogleSignIn(response) {
                     const statusEl = document.getElementById('google-auth-status');
-                    statusEl.className = 'text-center text-xs font-bold mt-2 text-[#163A2E]';
+                    statusEl.className = 'text-center text-xs font-bold mt-2 text-[#CE2C2D]';
                     statusEl.textContent = 'جاري التحقق من حساب جوجل...';
                     try {
                         const res = await fetch('google_auth.php', {
@@ -143,11 +141,11 @@ include 'header.php';
                         if (data.success && data.redirect) {
                             location.href = data.redirect;
                         } else {
-                            statusEl.className = 'text-center text-xs font-bold mt-2 text-[#C24B38]';
+                            statusEl.className = 'text-center text-xs font-bold mt-2 text-[#A61C1E]';
                             statusEl.textContent = data.error || 'تعذر تسجيل الدخول بجوجل.';
                         }
                     } catch (e) {
-                        statusEl.className = 'text-center text-xs font-bold mt-2 text-[#C24B38]';
+                        statusEl.className = 'text-center text-xs font-bold mt-2 text-[#A61C1E]';
                         statusEl.textContent = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
                     }
                 }
@@ -159,36 +157,36 @@ include 'header.php';
             <input type="hidden" name="next" value="<?php echo htmlspecialchars($safe_next); ?>">
 
             <div>
-                <label class="block text-[11px] font-bold text-[#182420] mb-1.5">رقم الموبايل أو البريد الإلكتروني أو اسم المستخدم</label>
+                <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1.5">رقم الموبايل أو البريد الإلكتروني أو اسم المستخدم</label>
                 <input type="text" name="username" required autocomplete="username"
                        placeholder="مثال: 01012345678 أو name@gmail.com"
-                       class="w-full px-4 py-3.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-sm focus:border-[#163A2E] focus:bg-white transition">
+                       class="w-full px-4 py-3.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold text-[#182420] mb-1.5">كلمة المرور</label>
+                <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1.5">كلمة المرور</label>
                 <div class="relative">
                     <input type="password" id="login-password" name="password" required autocomplete="current-password"
                            placeholder="أدخل كلمة المرور"
-                           class="w-full px-4 py-3.5 pl-11 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-sm focus:border-[#163A2E] focus:bg-white transition">
-                    <button type="button" onclick="const i=document.getElementById('login-password');i.type=i.type==='password'?'text':'password';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5B6B65] hover:text-[#163A2E]" aria-label="إظهار كلمة المرور">
+                           class="w-full px-4 py-3.5 pl-11 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
+                    <button type="button" onclick="const i=document.getElementById('login-password');i.type=i.type==='password'?'text':'password';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5B59] hover:text-[#CE2C2D]" aria-label="إظهار كلمة المرور">
                         <i class="fa-regular fa-eye text-sm"></i>
                     </button>
                 </div>
             </div>
 
             <div class="flex justify-between items-center text-xs px-0.5">
-                <a href="forgot_password.php" class="text-[#163A2E] hover:text-[#C24B38] font-bold transition">نسيت كلمة المرور؟</a>
+                <a href="forgot_password.php" class="text-[#CE2C2D] hover:text-[#A61C1E] font-bold transition">نسيت كلمة المرور؟</a>
             </div>
 
-            <button type="submit" name="login_submit" class="w-full bg-[#163A2E] hover:bg-[#0E271E] text-white font-bold py-3.5 rounded-full shadow-md transition text-sm cursor-pointer">
+            <button type="submit" name="login_submit" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white font-bold py-3.5 rounded-full shadow-md transition text-sm cursor-pointer">
                 دخول لحسابي
             </button>
         </form>
 
-        <div class="mt-7 pt-5 border-t border-gray-100 text-center text-xs text-[#5B6B65]">
+        <div class="mt-7 pt-5 border-t border-gray-100 text-center text-xs text-[#6E5B59]">
             لسه جديد معانا؟
-            <a href="register.php<?php echo $safe_next !== 'index.php' ? '?next=' . urlencode($safe_next) : ''; ?>" class="text-[#163A2E] hover:text-[#C24B38] font-extrabold underline underline-offset-4 mr-1">إنشاء حساب جديد</a>
+            <a href="register.php<?php echo $safe_next !== 'index.php' ? '?next=' . urlencode($safe_next) : ''; ?>" class="text-[#CE2C2D] hover:text-[#A61C1E] font-extrabold underline underline-offset-4 mr-1">إنشاء حساب جديد</a>
         </div>
     </div>
 </div>

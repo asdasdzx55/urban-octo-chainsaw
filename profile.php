@@ -90,16 +90,16 @@ include 'header.php';
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
         <div class="flex items-center gap-3.5">
             <?php if (!empty($u['avatar_url'])): ?>
-                <img src="<?php echo htmlspecialchars($u['avatar_url']); ?>" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#C89B3C]" alt="صورة الحساب">
+                <img src="<?php echo htmlspecialchars($u['avatar_url']); ?>" class="w-14 h-14 rounded-2xl object-cover border-2 border-[#FABC2A]" alt="صورة الحساب">
             <?php else: ?>
-                <span class="w-14 h-14 rounded-2xl bg-[#163A2E] text-[#E7CB82] flex items-center justify-center text-2xl font-bold shadow-sm">
+                <span class="w-14 h-14 rounded-2xl bg-[#CE2C2D] text-[#FDE08B] flex items-center justify-center text-2xl font-bold shadow-sm">
                     <i class="fa-solid fa-user"></i>
                 </span>
             <?php endif; ?>
             <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0E271E]">أهلاً <?php echo htmlspecialchars($u['full_name'] ?: $u['username']); ?></h2>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#8F1D1E]">أهلاً <?php echo htmlspecialchars($u['full_name'] ?: $u['username']); ?></h2>
                 <div class="flex flex-wrap items-center gap-2 mt-1">
-                    <span class="text-xs text-[#5B6B65]"><?php echo htmlspecialchars($u['email'] ?? ''); ?></span>
+                    <span class="text-xs text-[#6E5B59]"><?php echo htmlspecialchars($u['email'] ?? ''); ?></span>
                     <?php if ($is_google_linked): ?>
                         <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
                             <i class="fa-brands fa-google text-[9px]"></i> مربوط بجوجل
@@ -108,14 +108,14 @@ include 'header.php';
                 </div>
             </div>
         </div>
-        <a href="login.php?action=logout" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FFF1EE] hover:bg-[#C24B38] text-[#C24B38] hover:text-white text-xs font-bold border border-[#C24B38]/20 transition self-start sm:self-auto">
+        <a href="login.php?action=logout" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FEF2F2] hover:bg-[#A61C1E] text-[#A61C1E] hover:text-white text-xs font-bold border border-[#A61C1E]/20 transition self-start sm:self-auto">
             <i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج
         </a>
     </div>
 
     <?php if ($is_complete_step || empty(trim((string)($u['phone'] ?? ''))) || empty(trim((string)($u['street'] ?? '')))): ?>
-        <div class="bg-[#FFF8EB] border border-[#C89B3C]/45 text-[#5A4315] p-4 mb-6 rounded-2xl text-xs sm:text-sm font-semibold flex items-start gap-2.5">
-            <i class="fa-solid fa-circle-info text-[#C89B3C] mt-0.5 shrink-0"></i>
+        <div class="bg-[#FFF8EB] border border-[#FABC2A]/45 text-[#6B4A00] p-4 mb-6 rounded-2xl text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-[#FABC2A] mt-0.5 shrink-0"></i>
             <span>باقي خطوة واحدة سريعة: كمّل <strong>رقم الموبايل</strong> و<strong>عنوان التوصيل (القاهرة، الجيزة، العبور، أو العاشر من رمضان)</strong> علشان تطلب بسرعة في كل مرة. (جوجل لا يشارك رقم الهاتف أو العنوان تلقائياً للحفاظ على خصوصيتك).</span>
         </div>
     <?php endif; ?>
@@ -126,7 +126,7 @@ include 'header.php';
         </div>
     <?php endif; ?>
     <?php if (!empty($error_msg)): ?>
-        <div class="bg-[#FFF1EE] text-[#C24B38] p-4 mb-6 rounded-2xl border border-[#C24B38]/25 text-xs font-bold text-center">
+        <div class="bg-[#FEF2F2] text-[#A61C1E] p-4 mb-6 rounded-2xl border border-[#A61C1E]/25 text-xs font-bold text-center">
             <i class="fa-solid fa-circle-exclamation ml-1"></i> <?php echo htmlspecialchars($error_msg); ?>
         </div>
     <?php endif; ?>
@@ -134,9 +134,9 @@ include 'header.php';
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- البيانات والعنوان -->
         <div class="lg:col-span-6 space-y-6">
-            <div class="bg-white p-6 sm:p-7 border border-[#163A2E]/10 shadow-sm rounded-[24px]">
-                <h3 class="font-bold text-base border-b border-gray-100 pb-3 mb-5 text-[#0E271E] flex items-center gap-2">
-                    <i class="fa-solid fa-address-card text-[#C89B3C]"></i> بياناتي وعنوان التوصيل
+            <div class="bg-white p-6 sm:p-7 border border-[#CE2C2D]/10 shadow-sm rounded-[24px]">
+                <h3 class="font-bold text-base border-b border-gray-100 pb-3 mb-5 text-[#8F1D1E] flex items-center gap-2">
+                    <i class="fa-solid fa-address-card text-[#FABC2A]"></i> بياناتي وعنوان التوصيل
                 </h3>
 
                 <form method="POST" action="profile.php" class="space-y-3.5">
@@ -146,59 +146,59 @@ include 'header.php';
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[11px] text-[#5B6B65] font-bold block mb-1">الاسم الكامل *</label>
-                            <input type="text" name="full_name" required value="<?php echo htmlspecialchars($u['full_name'] ?? $u['username']); ?>" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs">
+                            <label class="text-[11px] text-[#6E5B59] font-bold block mb-1">الاسم الكامل *</label>
+                            <input type="text" name="full_name" required value="<?php echo htmlspecialchars($u['full_name'] ?? $u['username']); ?>" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs">
                         </div>
                         <div>
-                            <label class="text-[11px] text-[#5B6B65] font-bold block mb-1">رقم الموبايل (واتساب) *</label>
-                            <input type="tel" name="phone" required dir="ltr" value="<?php echo htmlspecialchars($u['phone'] ?? ''); ?>" placeholder="01012345678" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs text-right">
+                            <label class="text-[11px] text-[#6E5B59] font-bold block mb-1">رقم الموبايل (واتساب) *</label>
+                            <input type="tel" name="phone" required dir="ltr" value="<?php echo htmlspecialchars($u['phone'] ?? ''); ?>" placeholder="01012345678" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs text-right">
                         </div>
                     </div>
 
                     <div>
-                        <label class="text-[11px] text-[#5B6B65] font-bold block mb-1">البريد الإلكتروني *</label>
-                        <input type="email" name="email" required value="<?php echo htmlspecialchars($u['email'] ?? ''); ?>" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs">
+                        <label class="text-[11px] text-[#6E5B59] font-bold block mb-1">البريد الإلكتروني *</label>
+                        <input type="email" name="email" required value="<?php echo htmlspecialchars($u['email'] ?? ''); ?>" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs">
                     </div>
 
                     <div class="border-t border-gray-100 pt-4 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-[#163A2E] font-bold"><i class="fa-solid fa-location-dot text-[#C89B3C] ml-1"></i> العنوان الافتراضي</span>
-                            <span class="text-[10px] font-bold bg-[#FFF8EB] text-[#8A6720] px-2.5 py-0.5 rounded-full">القاهرة • الجيزة • العبور • العاشر</span>
+                            <span class="text-xs text-[#CE2C2D] font-bold"><i class="fa-solid fa-location-dot text-[#FABC2A] ml-1"></i> العنوان الافتراضي</span>
+                            <span class="text-[10px] font-bold bg-[#FFF8EB] text-[#9E6E08] px-2.5 py-0.5 rounded-full">القاهرة • الجيزة • العبور • العاشر</span>
                         </div>
 
-                        <select name="gov_id" required class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs text-[#182420]">
+                        <select name="gov_id" required class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs text-[#2A1A1A]">
                             <option value="">اختر المحافظة *</option>
                             <?php foreach ($all_govs as $gov): ?>
                                 <option value="<?php echo $gov['id']; ?>" <?php echo (isset($u['gov_id']) && $u['gov_id'] == $gov['id']) ? 'selected' : ''; ?>><?php echo htmlspecialchars($gov['gov_name']); ?></option>
                             <?php endforeach; ?>
                         </select>
 
-                        <input type="text" name="street" required value="<?php echo htmlspecialchars($u['street'] ?? ''); ?>" placeholder="اسم الشارع / المنطقة / الميدان *" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs">
+                        <input type="text" name="street" required value="<?php echo htmlspecialchars($u['street'] ?? ''); ?>" placeholder="اسم الشارع / المنطقة / الميدان *" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs">
 
                         <div class="grid grid-cols-3 gap-2.5">
-                            <input type="text" name="building" value="<?php echo htmlspecialchars($u['building'] ?? ''); ?>" placeholder="عمارة" class="w-full px-3 py-2.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-xl text-xs text-center">
-                            <input type="text" name="floor" value="<?php echo htmlspecialchars($u['floor'] ?? ''); ?>" placeholder="دور" class="w-full px-3 py-2.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-xl text-xs text-center">
-                            <input type="text" name="apartment" value="<?php echo htmlspecialchars($u['apartment'] ?? ''); ?>" placeholder="شقة" class="w-full px-3 py-2.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-xl text-xs text-center">
+                            <input type="text" name="building" value="<?php echo htmlspecialchars($u['building'] ?? ''); ?>" placeholder="عمارة" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-xl text-xs text-center">
+                            <input type="text" name="floor" value="<?php echo htmlspecialchars($u['floor'] ?? ''); ?>" placeholder="دور" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-xl text-xs text-center">
+                            <input type="text" name="apartment" value="<?php echo htmlspecialchars($u['apartment'] ?? ''); ?>" placeholder="شقة" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-xl text-xs text-center">
                         </div>
 
-                        <input type="text" name="landmark" value="<?php echo htmlspecialchars($u['landmark'] ?? ''); ?>" placeholder="أقرب علامة مميزة (اختياري)" class="w-full px-3.5 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none focus:bg-white focus:border-[#163A2E] rounded-2xl text-xs">
+                        <input type="text" name="landmark" value="<?php echo htmlspecialchars($u['landmark'] ?? ''); ?>" placeholder="أقرب علامة مميزة (اختياري)" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none focus:bg-white focus:border-[#CE2C2D] rounded-2xl text-xs">
                     </div>
 
-                    <button type="submit" name="update_profile" class="w-full bg-[#163A2E] hover:bg-[#0E271E] text-white font-bold py-3.5 rounded-full shadow transition text-xs cursor-pointer">
+                    <button type="submit" name="update_profile" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white font-bold py-3.5 rounded-full shadow transition text-xs cursor-pointer">
                         <?php echo ($safe_next !== '' && $safe_next !== 'profile.php') ? 'حفظ ومتابعة الطلب' : 'حفظ البيانات والعنوان'; ?>
                     </button>
                 </form>
             </div>
 
             <!-- تغيير كلمة المرور -->
-            <div class="bg-white p-6 border border-[#163A2E]/10 shadow-sm rounded-[24px]">
-                <h3 class="font-bold text-sm text-[#0E271E] mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-[#C89B3C]"></i> تعيين / تغيير كلمة المرور
+            <div class="bg-white p-6 border border-[#CE2C2D]/10 shadow-sm rounded-[24px]">
+                <h3 class="font-bold text-sm text-[#8F1D1E] mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-[#FABC2A]"></i> تعيين / تغيير كلمة المرور
                 </h3>
                 <form method="POST" action="profile.php" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input type="password" name="new_password" required minlength="6" placeholder="كلمة مرور جديدة" class="px-3.5 py-2.5 border border-[#163A2E]/15 bg-[#F4F7F4] rounded-xl text-xs outline-none focus:border-[#163A2E] focus:bg-white">
-                    <input type="password" name="confirm_password" required minlength="6" placeholder="تأكيد كلمة المرور" class="px-3.5 py-2.5 border border-[#163A2E]/15 bg-[#F4F7F4] rounded-xl text-xs outline-none focus:border-[#163A2E] focus:bg-white">
-                    <button type="submit" name="change_password" class="sm:col-span-2 bg-[#F4F7F4] hover:bg-[#163A2E] text-[#163A2E] hover:text-white font-bold py-2.5 rounded-full text-xs transition cursor-pointer">
+                    <input type="password" name="new_password" required minlength="6" placeholder="كلمة مرور جديدة" class="px-3.5 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] rounded-xl text-xs outline-none focus:border-[#CE2C2D] focus:bg-white">
+                    <input type="password" name="confirm_password" required minlength="6" placeholder="تأكيد كلمة المرور" class="px-3.5 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] rounded-xl text-xs outline-none focus:border-[#CE2C2D] focus:bg-white">
+                    <button type="submit" name="change_password" class="sm:col-span-2 bg-[#FBF7F2] hover:bg-[#CE2C2D] text-[#CE2C2D] hover:text-white font-bold py-2.5 rounded-full text-xs transition cursor-pointer">
                         تحديث كلمة المرور
                     </button>
                 </form>
@@ -207,39 +207,39 @@ include 'header.php';
 
         <!-- سجل الطلبات -->
         <div class="lg:col-span-6">
-            <div class="bg-white p-6 border border-[#163A2E]/10 shadow-sm rounded-[24px]">
-                <h3 class="font-bold text-base border-b border-gray-100 pb-3 mb-4 text-[#0E271E] flex items-center gap-2">
-                    <i class="fa-solid fa-receipt text-[#C89B3C]"></i> سجل طلباتي (<?php echo count($user_orders); ?>)
+            <div class="bg-white p-6 border border-[#CE2C2D]/10 shadow-sm rounded-[24px]">
+                <h3 class="font-bold text-base border-b border-gray-100 pb-3 mb-4 text-[#8F1D1E] flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-[#FABC2A]"></i> سجل طلباتي (<?php echo count($user_orders); ?>)
                 </h3>
 
                 <?php if (empty($user_orders)): ?>
-                    <div class="text-center text-[#5B6B65] py-14 text-xs">
+                    <div class="text-center text-[#6E5B59] py-14 text-xs">
                         <i class="fa-solid fa-bag-shopping text-4xl mb-3 block text-gray-300"></i>
                         لسه معملتش أي طلبات معانا.
-                        <a href="shop.php" class="text-[#163A2E] font-bold block mt-2 underline">تصفح المتجر الآن</a>
+                        <a href="shop.php" class="text-[#CE2C2D] font-bold block mt-2 underline">تصفح المتجر الآن</a>
                     </div>
                 <?php else: ?>
                     <div class="space-y-3.5 max-h-[640px] overflow-y-auto pl-1">
                         <?php foreach ($user_orders as $ord): ?>
-                            <div class="p-4 border border-[#163A2E]/8 bg-[#F4F7F4]/70 rounded-2xl space-y-2.5">
+                            <div class="p-4 border border-[#CE2C2D]/8 bg-[#FBF7F2]/70 rounded-2xl space-y-2.5">
                                 <div class="flex justify-between items-center text-xs">
                                     <div>
-                                        <span class="font-bold text-[#0E271E]">طلب #<?php echo $ord['id']; ?></span>
-                                        <span class="text-[#5B6B65] mr-2"><?php echo date('Y-m-d', strtotime($ord['created_at'])); ?></span>
+                                        <span class="font-bold text-[#8F1D1E]">طلب #<?php echo $ord['id']; ?></span>
+                                        <span class="text-[#6E5B59] mr-2"><?php echo date('Y-m-d', strtotime($ord['created_at'])); ?></span>
                                     </div>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold <?php echo $ord['status'] == 'ملغي' ? 'bg-red-50 text-red-700' : ($ord['status'] == 'تم التوصيل' ? 'bg-emerald-50 text-emerald-700' : 'bg-[#FFF8EB] text-[#8A6720]'); ?>">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold <?php echo $ord['status'] == 'ملغي' ? 'bg-red-50 text-red-700' : ($ord['status'] == 'تم التوصيل' ? 'bg-emerald-50 text-emerald-700' : 'bg-[#FFF8EB] text-[#9E6E08]'); ?>">
                                         <?php echo htmlspecialchars($ord['status']); ?>
                                     </span>
                                 </div>
-                                <div class="bg-white p-3 rounded-xl border border-gray-100 text-[11px] text-[#42524C] whitespace-pre-line leading-relaxed">
+                                <div class="bg-white p-3 rounded-xl border border-gray-100 text-[11px] text-[#4F3B3A] whitespace-pre-line leading-relaxed">
                                     <?php echo htmlspecialchars(trim($ord['order_details'])); ?>
                                 </div>
                                 <div class="flex justify-between items-center text-xs pt-1">
                                     <div>
-                                        <span class="text-[#5B6B65]">تقريبي:</span>
-                                        <span class="font-extrabold text-[#163A2E]"><?php echo htmlspecialchars($ord['total_price']); ?> <?php echo htmlspecialchars($ord['currency'] ?: ($settings['store_currency'] ?? 'ج.م')); ?></span>
+                                        <span class="text-[#6E5B59]">تقريبي:</span>
+                                        <span class="font-extrabold text-[#CE2C2D]"><?php echo htmlspecialchars($ord['total_price']); ?> <?php echo htmlspecialchars($ord['currency'] ?: ($settings['store_currency'] ?? 'ج.م')); ?></span>
                                     </div>
-                                    <a href="track.php?view_id=<?php echo $ord['id']; ?>&search_query=<?php echo urlencode($ord['customer_phone']); ?>&track_submit=1" class="bg-[#163A2E] hover:bg-[#0E271E] text-white py-1.5 px-3.5 rounded-full text-[10px] font-bold transition inline-flex items-center gap-1">
+                                    <a href="track.php?view_id=<?php echo $ord['id']; ?>&search_query=<?php echo urlencode($ord['customer_phone']); ?>&track_submit=1" class="bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white py-1.5 px-3.5 rounded-full text-[10px] font-bold transition inline-flex items-center gap-1">
                                         <i class="fa-solid fa-truck-fast"></i> تتبع الطلب
                                     </a>
                                 </div>

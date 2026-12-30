@@ -100,19 +100,17 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
 ?>
 
 <div class="min-h-[75vh] flex items-center justify-center py-12 px-4">
-    <div class="w-full max-w-md bg-white p-7 sm:p-9 border border-[#163A2E]/12 shadow-[0_20px_50px_-20px_rgba(14,39,30,0.22)] rounded-[28px]">
+    <div class="w-full max-w-md bg-white p-7 sm:p-9 border border-[#CE2C2D]/12 shadow-[0_20px_50px_-20px_rgba(143,29,30,0.22)] rounded-[28px]">
         <div class="text-center mb-6">
-            <span class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#163A2E] text-[#E7CB82] flex items-center justify-center text-xl shadow-sm">
-                <i class="fa-solid fa-key"></i>
-            </span>
-            <h2 class="text-2xl font-extrabold text-[#0E271E]">استعادة الحساب</h2>
-            <p class="text-xs text-[#5B6B65] mt-1.5">
+            <img src="images/logo.png?v=20261230" class="w-24 h-24 mx-auto mb-2 object-contain" alt="المنزل السوري">
+            <h2 class="text-2xl font-extrabold text-[#8F1D1E]">استعادة الحساب</h2>
+            <p class="text-xs text-[#6E5B59] mt-1.5">
                 <?php if ($step === 1): ?>استعد دخولك بسرعة عبر جوجل أو كود تحقق على إيميلك.<?php elseif ($step === 2): ?>أدخل الكود المرسل لبريدك وكلمة المرور الجديدة.<?php endif; ?>
             </p>
         </div>
 
         <?php if (!empty($error)): ?>
-            <div class="bg-[#FFF1EE] text-[#C24B38] p-3.5 mb-5 text-xs border border-[#C24B38]/25 rounded-2xl font-semibold">
+            <div class="bg-[#FEF2F2] text-[#A61C1E] p-3.5 mb-5 text-xs border border-[#A61C1E]/25 rounded-2xl font-semibold">
                 <i class="fa-solid fa-circle-exclamation ml-1"></i> <?php echo htmlspecialchars($error); ?>
             </div>
         <?php endif; ?>
@@ -124,7 +122,7 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
 
         <?php if ($step === 1 && $google_client_id !== ''): ?>
             <div class="sh-google-wrap mb-5 text-center">
-                <p class="text-xs font-bold text-[#163A2E] mb-2.5">لو إيميلك Gmail، ادخل مباشرة بدون كلمة مرور:</p>
+                <p class="text-xs font-bold text-[#CE2C2D] mb-2.5">لو إيميلك Gmail، ادخل مباشرة بدون كلمة مرور:</p>
                 <div id="g_id_onload" data-client_id="<?php echo htmlspecialchars($google_client_id); ?>" data-callback="handleGoogleRecover" data-auto_prompt="false"></div>
                 <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill" data-logo_alignment="left" data-width="290" data-locale="ar"></div>
             </div>
@@ -146,10 +144,10 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
         <?php if ($step === 1): ?>
             <form method="POST" action="forgot_password.php" class="space-y-4">
                 <div>
-                    <label class="block text-[11px] font-bold text-[#182420] mb-1.5">البريد الإلكتروني المسجل *</label>
-                    <input type="email" name="email" required placeholder="name@gmail.com" class="w-full px-4 py-3.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-sm focus:border-[#163A2E] focus:bg-white transition">
+                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1.5">البريد الإلكتروني المسجل *</label>
+                    <input type="email" name="email" required placeholder="name@gmail.com" class="w-full px-4 py-3.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
                 </div>
-                <button type="submit" name="send_code_submit" class="w-full bg-[#163A2E] hover:bg-[#0E271E] text-white font-bold py-3.5 rounded-full shadow transition text-sm cursor-pointer">
+                <button type="submit" name="send_code_submit" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white font-bold py-3.5 rounded-full shadow transition text-sm cursor-pointer">
                     إرسال كود التحقق
                 </button>
             </form>
@@ -157,23 +155,23 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
             <form method="POST" action="forgot_password.php" class="space-y-3.5">
                 <input type="hidden" name="email" value="<?php echo htmlspecialchars($_SESSION['reset_email'] ?? ($_POST['email'] ?? '')); ?>">
                 <div>
-                    <label class="block text-[11px] font-bold text-[#182420] mb-1">كود التحقق (6 أرقام) *</label>
-                    <input type="text" name="reset_code" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full px-4 py-3.5 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-lg tracking-[0.4em] text-center font-bold focus:border-[#163A2E] focus:bg-white">
+                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">كود التحقق (6 أرقام) *</label>
+                    <input type="text" name="reset_code" required maxlength="6" inputmode="numeric" dir="ltr" placeholder="123456" class="w-full px-4 py-3.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-lg tracking-[0.4em] text-center font-bold focus:border-[#CE2C2D] focus:bg-white">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-[#182420] mb-1">كلمة المرور الجديدة *</label>
-                    <input type="password" name="new_password" required minlength="6" placeholder="6 أحرف أو أكثر" class="w-full px-4 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-sm focus:border-[#163A2E] focus:bg-white">
+                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">كلمة المرور الجديدة *</label>
+                    <input type="password" name="new_password" required minlength="6" placeholder="6 أحرف أو أكثر" class="w-full px-4 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-[#182420] mb-1">تأكيد كلمة المرور *</label>
-                    <input type="password" name="confirm_password" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full px-4 py-3 border border-[#163A2E]/15 bg-[#F4F7F4] outline-none rounded-2xl text-sm focus:border-[#163A2E] focus:bg-white">
+                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">تأكيد كلمة المرور *</label>
+                    <input type="password" name="confirm_password" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full px-4 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white">
                 </div>
-                <button type="submit" name="reset_submit" class="w-full bg-[#C89B3C] hover:bg-[#b5892f] text-[#0E271E] font-bold py-3.5 rounded-full shadow transition text-sm cursor-pointer">
+                <button type="submit" name="reset_submit" class="w-full bg-[#FABC2A] hover:bg-[#E0A415] text-[#8F1D1E] font-bold py-3.5 rounded-full shadow transition text-sm cursor-pointer">
                     تحديث كلمة المرور
                 </button>
             </form>
         <?php else: ?>
-            <a href="login.php" class="block w-full text-center bg-[#163A2E] hover:bg-[#0E271E] text-white font-bold py-3.5 rounded-full shadow transition text-sm">
+            <a href="login.php" class="block w-full text-center bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white font-bold py-3.5 rounded-full shadow transition text-sm">
                 الذهاب لتسجيل الدخول
             </a>
         <?php endif; ?>
@@ -183,7 +181,7 @@ $wa_url = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsapp_number) . "?
                 <i class="fa-brands fa-whatsapp text-sm"></i> مساعدة سريعة عبر واتساب
             </a>
             <div>
-                <a href="login.php" class="text-xs text-[#5B6B65] hover:text-[#163A2E] font-semibold">العودة لصفحة الدخول</a>
+                <a href="login.php" class="text-xs text-[#6E5B59] hover:text-[#CE2C2D] font-semibold">العودة لصفحة الدخول</a>
             </div>
         </div>
     </div>

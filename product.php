@@ -128,8 +128,8 @@ include 'header.php';
     .product-thumb-btn:hover,
     .product-thumb-btn.is-active {
         opacity: 1;
-        border-color: #D4AF37;
-        box-shadow: 0 2px 8px rgba(212, 175, 55, 0.28);
+        border-color: #CE2C2D;
+        box-shadow: 0 2px 8px rgba(206, 44, 45, 0.28);
     }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }

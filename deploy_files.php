@@ -75,6 +75,7 @@ $rootPhpFiles = [
     'ai_helpers.php',
     'ajax_ai_description.php',
     'admin_suppliers.php',
+    'manifest.json',
 ];
 foreach ($rootPhpFiles as $rootFile) {
     $srcPath = $sourceDir . '/' . $rootFile;

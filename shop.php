@@ -92,7 +92,7 @@ include 'header.php';
                 </a>
                 <?php foreach($categories_tree as $c_mob): 
                     $c_img = !empty($c_mob['image_url']) ? $c_mob['image_url'] : 'images/categories/pantry.jpg';
-                    $c_img_v = $c_img . (strpos($c_img, '?') === false ? '?v=20261226b' : '');
+                    $c_img_v = $c_img . (strpos($c_img, '?') === false ? '?v=20261230' : '');
                     $is_active = ($cat === $c_mob['name'] && empty($sub_cat));
                 ?>
                     <a href="shop.php?category=<?php echo urlencode($c_mob['name']); ?>" class="shrink-0 flex flex-col items-center gap-1 group">
@@ -271,16 +271,16 @@ include 'header.php';
                     ?>
                         <div class="product-card group relative flex flex-col p-2.5 sm:p-3 overflow-hidden">
                             <!-- الصورة والتأثيرات (تبديل تلقائي لجميع صور المنتج والأطعمة) -->
-                            <div class="product-image-container sh-auto-gallery block overflow-hidden bg-[#F4F7F4] aspect-square relative rounded-[16px]" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
+                            <div class="product-image-container sh-auto-gallery block overflow-hidden bg-[#FBF7F2] aspect-square relative rounded-[16px]" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
                                 <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
-                                    <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
+                                    <span class="absolute top-2 right-2 bg-[#A61C1E] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
                                 <?php elseif(!empty($p_var_info)): ?>
-                                    <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
+                                    <span class="absolute top-2 right-2 bg-[#CE2C2D] text-[#FDE08B] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                                 <?php endif; ?>
 
                                 <!-- زر قائمة الأمنيات (القلب) -->
                                 <button type="button" onclick="toggleWishlist(event, <?php echo $p['id']; ?>)" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm transition-all z-20 focus:outline-none hover:scale-105">
-                                    <i class="<?php echo in_wishlist($p['id']) ? 'fa-solid text-[#C24B38]' : 'fa-regular text-[#5B6B65]'; ?> fa-heart text-xs"></i>
+                                    <i class="<?php echo in_wishlist($p['id']) ? 'fa-solid text-[#A61C1E]' : 'fa-regular text-[#6E5B59]'; ?> fa-heart text-xs"></i>
                                 </button>
 
                                 <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full">
@@ -301,8 +301,8 @@ include 'header.php';
                             <!-- تفاصيل الكارت -->
                             <div class="pt-3 flex-1 flex flex-col justify-between">
                                 <div>
-                                    <span class="text-[10px] font-semibold text-[#5B6B65] block mb-0.5 truncate"><?php echo htmlspecialchars($p['category']); ?></span>
-                                    <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-xs sm:text-sm font-bold text-[#182420] hover:text-[#163A2E] transition-colors leading-snug line-clamp-2 min-h-[2.4em]"><?php echo htmlspecialchars($p['name']); ?></a>
+                                    <span class="text-[10px] font-semibold text-[#6E5B59] block mb-0.5 truncate"><?php echo htmlspecialchars($p['category']); ?></span>
+                                    <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-xs sm:text-sm font-bold text-[#2A1A1A] hover:text-[#CE2C2D] transition-colors leading-snug line-clamp-2 min-h-[2.4em]"><?php echo htmlspecialchars($p['name']); ?></a>
 
                                     <?php
                                     $rating_data = getProductRating($p['id']);
@@ -310,18 +310,18 @@ include 'header.php';
                                     ?>
                                         <div class="flex items-center gap-1 mt-1 text-[10px]">
                                             <div class="flex gap-0.5"><?php echo renderStars($rating_data['avg']); ?></div>
-                                            <span class="text-[#5B6B65] font-bold">(<?php echo $rating_data['count']; ?>)</span>
+                                            <span class="text-[#6E5B59] font-bold">(<?php echo $rating_data['count']; ?>)</span>
                                         </div>
                                     <?php endif; ?>
                                 </div>
 
                                 <div class="mt-2.5 space-y-2">
                                     <div class="flex items-baseline gap-1.5 flex-wrap">
-                                        <span class="text-[#163A2E] text-sm sm:text-base font-extrabold">
+                                        <span class="text-[#CE2C2D] text-sm sm:text-base font-extrabold">
                                             <?php echo htmlspecialchars($p['price']); ?> <small class="text-[10px] font-bold"><?php echo htmlspecialchars($settings['store_currency'] ?? 'ج.م'); ?></small>
                                         </span>
                                         <?php if(!empty($p['is_weight_based'])): ?>
-                                            <span class="text-[10px] text-[#5B6B65]">/ كيلو</span>
+                                            <span class="text-[10px] text-[#6E5B59]">/ كيلو</span>
                                         <?php endif; ?>
                                         <?php if($p['old_price'] && $p['old_price'] > $p['price']): ?>
                                             <span class="text-gray-400 text-[10px] line-through"><?php echo htmlspecialchars($p['old_price']); ?></span>
@@ -331,11 +331,11 @@ include 'header.php';
                                     <!-- زر الإضافة للسلة أو اختيار الوزن / الطعم -->
                                     <div class="add-to-cart-btn">
                                         <?php if(!empty($p['is_weight_based'])): ?>
-                                            <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#C89B3C]/18 hover:bg-[#C89B3C] text-[#0E271E] text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5">
+                                            <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#FABC2A]/18 hover:bg-[#FABC2A] text-[#8F1D1E] text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5">
                                                 <i class="fa-solid fa-scale-balanced text-[11px]"></i> اختر الوزن
                                             </a>
                                         <?php elseif(!empty($p_var_info)): ?>
-                                            <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#163A2E]/10 hover:bg-[#163A2E] text-[#163A2E] hover:text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5">
+                                            <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#CE2C2D]/10 hover:bg-[#CE2C2D] text-[#CE2C2D] hover:text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5">
                                                 <i class="fa-solid fa-layer-group text-[10px]"></i> <?php echo htmlspecialchars(getVariantChooseButtonLabel($p_var_info)); ?>
                                             </a>
                                         <?php else: ?>
@@ -345,7 +345,7 @@ include 'header.php';
                                                 <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($p['name']); ?>">
                                                 <input type="hidden" name="product_price" value="<?php echo $p['price']; ?>">
                                                 <input type="hidden" name="product_image" value="<?php echo htmlspecialchars($p['image_url']); ?>">
-                                                <button type="submit" name="add_to_cart" class="w-full bg-[#163A2E] hover:bg-[#0E271E] text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                                                <button type="submit" name="add_to_cart" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 transition rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
                                                     <i class="fa-solid fa-plus text-[10px]"></i> أضف للسلة
                                                 </button>
                                             </form>

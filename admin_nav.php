@@ -37,25 +37,25 @@ $nav_groups = [
     ],
 ];
 ?>
-<div class="bg-[#0E271E] text-white border-b border-[#C89B3C]/25">
+<div class="bg-[#8F1D1E] text-white border-b border-[#FABC2A]/25">
     <div class="container mx-auto max-w-7xl px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-[#C89B3C] text-[#0E271E] flex items-center justify-center text-sm font-extrabold shadow-sm">
-                <i class="fa-solid fa-gauge-high"></i>
+            <span class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm shrink-0">
+                <img src="images/logo-icon.png?v=20261230" class="w-full h-full object-contain" alt="المنزل السوري">
             </span>
             <div class="leading-tight">
                 <div class="font-bold text-sm text-white">لوحة إدارة <?php echo htmlspecialchars($settings['store_name'] ?? 'المنزل السوري'); ?></div>
-                <div class="text-[11px] text-[#B9CEC5]">تحكم كامل بالمبيعات والكتالوج والإعدادات</div>
+                <div class="text-[11px] text-[#FCD6D2]">تحكم كامل بالمبيعات والكتالوج والإعدادات</div>
             </div>
         </div>
         <div class="flex items-center gap-2">
             <a href="/pos/" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-full transition shadow-sm">
-                <i class="fa-solid fa-cash-register text-[11px] text-[#F5DC9B]"></i> كاشير الويب
+                <i class="fa-solid fa-cash-register text-[11px] text-[#FFF0B3]"></i> كاشير الويب
             </a>
             <a href="index.php" target="_blank" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-full transition">
                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> المتجر
             </a>
-            <a href="login.php?action=logout" class="inline-flex items-center gap-1.5 bg-[#C24B38]/20 hover:bg-[#C24B38] text-[#FFDAD3] hover:text-white text-xs font-semibold px-3 py-2 rounded-full transition" title="تسجيل الخروج">
+            <a href="login.php?action=logout" class="inline-flex items-center gap-1.5 bg-black/20 hover:bg-[#FABC2A] text-[#FEE2E2] hover:text-[#2A1A1A] text-xs font-semibold px-3 py-2 rounded-full transition" title="تسجيل الخروج">
                 <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
                 <span class="hidden sm:inline">خروج</span>
             </a>
@@ -63,18 +63,18 @@ $nav_groups = [
     </div>
 </div>
 
-<div class="bg-white border-b border-[#163A2E]/10 shadow-[0_6px_20px_-16px_rgba(14,39,30,0.2)]">
+<div class="bg-white border-b border-[#CE2C2D]/10 shadow-[0_6px_20px_-16px_rgba(143,29,30,0.2)]">
     <div class="container mx-auto max-w-7xl px-4 md:px-6 py-2.5 space-y-2">
         <?php foreach ($nav_groups as $group_label => $items): ?>
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                <span class="shrink-0 text-[10px] font-bold text-[#5B6B65] bg-[#F4F7F4] border border-[#163A2E]/10 px-2.5 py-1 rounded-full min-w-[58px] text-center">
+                <span class="shrink-0 text-[10px] font-bold text-[#6E5B59] bg-[#FBF7F2] border border-[#CE2C2D]/10 px-2.5 py-1 rounded-full min-w-[58px] text-center">
                     <?php echo $group_label; ?>
                 </span>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <?php foreach ($items as $item): ?>
                         <a href="<?php echo $item['href']; ?>"
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition whitespace-nowrap <?php echo $item['active'] ? 'bg-[#163A2E] text-white shadow-sm' : 'text-[#42524C] hover:bg-[#F4F7F4] hover:text-[#0E271E] border border-transparent hover:border-[#163A2E]/12'; ?>">
-                            <i class="fa-solid <?php echo $item['icon']; ?> text-[11px] <?php echo $item['active'] ? 'text-[#E7CB82]' : 'text-[#5B6B65]'; ?>"></i>
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition whitespace-nowrap <?php echo $item['active'] ? 'bg-[#CE2C2D] text-white shadow-sm' : 'text-[#4F3B3A] hover:bg-[#FBF7F2] hover:text-[#8F1D1E] border border-transparent hover:border-[#CE2C2D]/12'; ?>">
+                            <i class="fa-solid <?php echo $item['icon']; ?> text-[11px] <?php echo $item['active'] ? 'text-[#FDE08B]' : 'text-[#6E5B59]'; ?>"></i>
                             <span><?php echo $item['label']; ?></span>
                         </a>
                     <?php endforeach; ?>

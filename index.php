@@ -18,7 +18,7 @@ try {
 } catch (Exception $e) {}
 
 include 'header.php';
-$img_v = defined('SH_ASSET_VER') ? SH_ASSET_VER : '20261226b';
+$img_v = defined('SH_ASSET_VER') ? SH_ASSET_VER : '20261230';
 $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
 ?>
 <style>
@@ -28,7 +28,7 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
         transition: all 0.25s ease;
     }
     .hero-slider .swiper-pagination-bullet-active {
-        background: #C89B3C !important;
+        background: #FABC2A !important;
         width: 26px !important;
         border-radius: 99px !important;
     }
@@ -51,24 +51,24 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
             <!-- السلايدر الرئيسي (8 أعمدة على الكمبيوتر) -->
-            <div class="lg:col-span-8 relative group rounded-[28px] overflow-hidden shadow-[0_20px_50px_-24px_rgba(14,39,30,0.45)] bg-[#0E271E]">
+            <div class="lg:col-span-8 relative group rounded-[28px] overflow-hidden shadow-[0_20px_50px_-24px_rgba(143,29,30,0.45)] bg-[#8F1D1E]">
                 <div class="swiper hero-slider h-[340px] sm:h-[420px] lg:h-[460px]">
                     <div class="swiper-wrapper">
                         <?php if(empty($slides)): ?>
                             <div class="swiper-slide relative flex items-end">
                                 <img src="images/hero_cheese_sweets.jpg?v=<?php echo $img_v; ?>" class="absolute inset-0 w-full h-full object-cover" alt="أجبان ومؤونة شامية">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#0E271E]/95 via-[#0E271E]/45 to-transparent"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#8F1D1E]/95 via-[#8F1D1E]/45 to-transparent"></div>
                                 <div class="relative z-10 p-6 sm:p-10 max-w-xl text-white">
-                                    <span class="inline-flex items-center gap-1.5 bg-[#C89B3C] text-[#0E271E] text-[11px] font-bold px-3 py-1 rounded-full mb-3">
+                                    <span class="inline-flex items-center gap-1.5 bg-[#FABC2A] text-[#8F1D1E] text-[11px] font-bold px-3 py-1 rounded-full mb-3">
                                         طازج يومياً في المنزل السوري
                                     </span>
                                     <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
                                         أجبان بلدية ومؤونة شامية على أصولها
                                     </h1>
-                                    <p class="text-xs sm:text-sm text-[#DCE6E1] mb-5 leading-relaxed">
+                                    <p class="text-xs sm:text-sm text-[#FFE8E3] mb-5 leading-relaxed">
                                         شلل وحلوم وقشقوان ومكدوس بالجوز وزيت زيتون بكر ممتاز يوصلك لحد باب بيتك.
                                     </p>
-                                    <a href="shop.php" class="inline-flex items-center gap-2 bg-white text-[#0E271E] hover:bg-[#C89B3C] font-bold text-xs sm:text-sm px-6 py-3 rounded-full transition shadow-lg">
+                                    <a href="shop.php" class="inline-flex items-center gap-2 bg-white text-[#8F1D1E] hover:bg-[#FABC2A] font-bold text-xs sm:text-sm px-6 py-3 rounded-full transition shadow-lg">
                                         تسوق الآن <i class="fa-solid fa-arrow-left text-xs"></i>
                                     </a>
                                 </div>
@@ -77,17 +77,17 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
                             <?php foreach($slides as $slide): ?>
                             <div class="swiper-slide relative flex items-end">
                                 <img src="<?php echo htmlspecialchars($slide['image_url']); ?>" class="absolute inset-0 w-full h-full object-cover" alt="<?php echo htmlspecialchars($slide['title']); ?>">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#0E271E]/92 via-[#0E271E]/40 to-transparent"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#8F1D1E]/92 via-[#8F1D1E]/40 to-transparent"></div>
                                 <div class="relative z-10 p-6 sm:p-10 max-w-xl text-white">
                                     <?php if(!empty($slide['subtitle'])): ?>
-                                        <span class="inline-flex items-center gap-1.5 bg-[#C89B3C] text-[#0E271E] text-[11px] font-bold px-3 py-1 rounded-full mb-3">
+                                        <span class="inline-flex items-center gap-1.5 bg-[#FABC2A] text-[#8F1D1E] text-[11px] font-bold px-3 py-1 rounded-full mb-3">
                                             <?php echo htmlspecialchars($slide['subtitle']); ?>
                                         </span>
                                     <?php endif; ?>
                                     <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-4 drop-shadow">
                                         <?php echo htmlspecialchars($slide['title']); ?>
                                     </h2>
-                                    <a href="<?php echo htmlspecialchars($slide['link_url'] ?: 'shop.php'); ?>" class="inline-flex items-center gap-2 bg-white text-[#0E271E] hover:bg-[#C89B3C] font-bold text-xs sm:text-sm px-6 py-3 rounded-full transition shadow-lg">
+                                    <a href="<?php echo htmlspecialchars($slide['link_url'] ?: 'shop.php'); ?>" class="inline-flex items-center gap-2 bg-white text-[#8F1D1E] hover:bg-[#FABC2A] font-bold text-xs sm:text-sm px-6 py-3 rounded-full transition shadow-lg">
                                         تسوق الآن <i class="fa-solid fa-arrow-left text-xs"></i>
                                     </a>
                                 </div>
@@ -96,35 +96,35 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
                         <?php endif; ?>
                     </div>
                     <div class="swiper-pagination !bottom-4 !text-right !px-6"></div>
-                    <div class="swiper-button-next !w-10 !h-10 !rounded-full !bg-white/20 !backdrop-blur-md !text-white hover:!bg-[#C89B3C] hover:!text-[#0E271E] transition hidden md:flex"></div>
-                    <div class="swiper-button-prev !w-10 !h-10 !rounded-full !bg-white/20 !backdrop-blur-md !text-white hover:!bg-[#C89B3C] hover:!text-[#0E271E] transition hidden md:flex"></div>
+                    <div class="swiper-button-next !w-10 !h-10 !rounded-full !bg-white/20 !backdrop-blur-md !text-white hover:!bg-[#FABC2A] hover:!text-[#8F1D1E] transition hidden md:flex"></div>
+                    <div class="swiper-button-prev !w-10 !h-10 !rounded-full !bg-white/20 !backdrop-blur-md !text-white hover:!bg-[#FABC2A] hover:!text-[#8F1D1E] transition hidden md:flex"></div>
                 </div>
             </div>
 
             <!-- عمود جانبي مزدوج (4 أعمدة على الكمبيوتر / كارتان أفقيان على الموبايل) -->
             <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
                 <!-- كارت سلة الإفطار -->
-                <a href="shop.php?category=<?php echo urlencode('أجبان وألبان'); ?>" class="group relative rounded-[24px] overflow-hidden min-h-[165px] lg:min-h-0 flex-1 bg-[#163A2E] text-white flex items-end shadow-md">
+                <a href="shop.php?category=<?php echo urlencode('أجبان وألبان'); ?>" class="group relative rounded-[24px] overflow-hidden min-h-[165px] lg:min-h-0 flex-1 bg-[#CE2C2D] text-white flex items-end shadow-md">
                     <img src="images/special_offer.jpg?v=<?php echo $img_v; ?>" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="سلة الإفطار الشامية">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0E271E]/95 via-[#0E271E]/35 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#8F1D1E]/95 via-[#8F1D1E]/35 to-transparent"></div>
                     <div class="relative z-10 p-4 sm:p-5 w-full">
-                        <span class="inline-block bg-[#C24B38] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">عرض مميز</span>
+                        <span class="inline-block bg-[#A61C1E] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">عرض مميز</span>
                         <h3 class="text-sm sm:text-lg font-bold leading-snug">سلة الإفطار الشامية</h3>
-                        <span class="inline-flex items-center gap-1 text-[11px] text-[#E7CB82] font-semibold mt-1">تصفح الأجبان <i class="fa-solid fa-arrow-left text-[9px]"></i></span>
+                        <span class="inline-flex items-center gap-1 text-[11px] text-[#FDE08B] font-semibold mt-1">تصفح الأجبان <i class="fa-solid fa-arrow-left text-[9px]"></i></span>
                     </div>
                 </a>
 
                 <!-- كارت الحلويات والمؤونة + زر التطبيق -->
-                <div class="sh-pine-panel rounded-[24px] p-4 sm:p-6 text-white flex flex-col justify-between shadow-md border border-[#C89B3C]/25 min-h-[165px] lg:min-h-0 flex-1">
+                <div class="sh-pine-panel rounded-[24px] p-4 sm:p-6 text-white flex flex-col justify-between shadow-md border border-[#FABC2A]/25 min-h-[165px] lg:min-h-0 flex-1">
                     <div>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E7CB82] mb-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#FDE08B] mb-2">
                             <i class="fa-solid fa-truck-fast"></i> توصيل سريع للبيت
                         </span>
                         <h3 class="text-sm sm:text-xl font-extrabold leading-snug mb-1.5">اطلب أسرع من تطبيق الهاتف</h3>
-                        <p class="text-[11px] text-[#DCE6E1] leading-relaxed hidden sm:block">تصفح الأقسام وتابع طلباتك فوراً بدون تحميل ثقيل على جهازك.</p>
+                        <p class="text-[11px] text-[#FFE8E3] leading-relaxed hidden sm:block">تصفح الأقسام وتابع طلباتك فوراً بدون تحميل ثقيل على جهازك.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-3">
-                        <button type="button" data-sh-install-app class="inline-flex items-center gap-1.5 bg-[#C89B3C] hover:bg-[#d8ad4d] text-[#0E271E] font-bold text-xs px-4 py-2.5 rounded-full transition shadow cursor-pointer">
+                        <button type="button" data-sh-install-app class="inline-flex items-center gap-1.5 bg-[#FABC2A] hover:bg-[#E8A918] text-[#8F1D1E] font-bold text-xs px-4 py-2.5 rounded-full transition shadow cursor-pointer">
                             <i class="fa-solid fa-download text-[11px]"></i> تثبيت التطبيق
                         </button>
                         <a href="shop.php" class="hidden sm:inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-full transition">
@@ -142,38 +142,38 @@ $currency = htmlspecialchars($settings['store_currency'] ?? 'ج.م');
 <section class="py-4">
     <div class="container mx-auto px-4 md:px-6 max-w-7xl">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-            <div class="bg-white border border-[#163A2E]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
-                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#163A2E]/8 text-[#163A2E] flex items-center justify-center"><i class="fa-solid fa-award text-base"></i></span>
+            <div class="bg-white border border-[#CE2C2D]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
+                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#CE2C2D]/8 text-[#CE2C2D] flex items-center justify-center"><i class="fa-solid fa-award text-base"></i></span>
                 <div class="min-w-0">
-                    <h4 class="text-xs font-bold text-[#0E271E] truncate">جودة أصلية</h4>
-                    <p class="text-[10px] text-[#5B6B65] truncate">منتجات شامية مضمونة</p>
+                    <h4 class="text-xs font-bold text-[#8F1D1E] truncate">جودة أصلية</h4>
+                    <p class="text-[10px] text-[#6E5B59] truncate">منتجات شامية مضمونة</p>
                 </div>
             </div>
-            <div class="bg-white border border-[#163A2E]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
-                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#C24B38]/10 text-[#C24B38] flex items-center justify-center"><i class="fa-solid fa-tag text-base"></i></span>
+            <div class="bg-white border border-[#CE2C2D]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
+                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#A61C1E]/10 text-[#A61C1E] flex items-center justify-center"><i class="fa-solid fa-tag text-base"></i></span>
                 <div class="min-w-0">
-                    <h4 class="text-xs font-bold text-[#0E271E] truncate">أسعار منافسة</h4>
-                    <p class="text-[10px] text-[#5B6B65] truncate">عروض يومية وتوفير</p>
+                    <h4 class="text-xs font-bold text-[#8F1D1E] truncate">أسعار منافسة</h4>
+                    <p class="text-[10px] text-[#6E5B59] truncate">عروض يومية وتوفير</p>
                 </div>
             </div>
-            <div class="bg-white border border-[#163A2E]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
-                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#C89B3C]/15 text-[#8A6720] flex items-center justify-center"><i class="fa-solid fa-motorcycle text-base"></i></span>
+            <div class="bg-white border border-[#CE2C2D]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
+                <span class="w-10 h-10 shrink-0 rounded-xl bg-[#FABC2A]/15 text-[#9E6E08] flex items-center justify-center"><i class="fa-solid fa-motorcycle text-base"></i></span>
                 <div class="min-w-0">
-                    <h4 class="text-xs font-bold text-[#0E271E] truncate">القاهرة • الجيزة • العبور • العاشر</h4>
-                    <p class="text-[10px] text-[#5B6B65] truncate">توصيل سريع لحد باب البيت</p>
+                    <h4 class="text-xs font-bold text-[#8F1D1E] truncate">القاهرة • الجيزة • العبور • العاشر</h4>
+                    <p class="text-[10px] text-[#6E5B59] truncate">توصيل سريع لحد باب البيت</p>
                 </div>
             </div>
-            <div class="bg-white border border-[#163A2E]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
+            <div class="bg-white border border-[#CE2C2D]/8 rounded-2xl px-3.5 py-3 flex items-center gap-3">
                 <span class="w-10 h-10 shrink-0 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-money-bill-wave text-base"></i></span>
                 <div class="min-w-0">
-                    <h4 class="text-xs font-bold text-[#0E271E] truncate">الدفع نقداً عند الاستلام</h4>
-                    <p class="text-[10px] text-[#5B6B65] truncate">المبلغ تقريبي ويُؤكد عند التجهيز</p>
+                    <h4 class="text-xs font-bold text-[#8F1D1E] truncate">الدفع نقداً عند الاستلام</h4>
+                    <p class="text-[10px] text-[#6E5B59] truncate">المبلغ تقريبي ويُؤكد عند التجهيز</p>
                 </div>
             </div>
         </div>
         <!-- تنبيه واضح عن نطاق التوصيل والدفع والمبلغ التقريبي -->
-        <div class="mt-3 bg-[#FFF8EB] border border-[#C89B3C]/40 rounded-2xl px-4 py-3 flex items-start sm:items-center gap-2.5 text-[11px] sm:text-xs text-[#5A4315]">
-            <i class="fa-solid fa-circle-info text-[#C89B3C] mt-0.5 sm:mt-0 shrink-0"></i>
+        <div class="mt-3 bg-[#FFF8EB] border border-[#FABC2A]/40 rounded-2xl px-4 py-3 flex items-start sm:items-center gap-2.5 text-[11px] sm:text-xs text-[#6B4A00]">
+            <i class="fa-solid fa-circle-info text-[#FABC2A] mt-0.5 sm:mt-0 shrink-0"></i>
             <p class="leading-relaxed">
                 <strong>معلومة مهمة:</strong> التوصيل حالياً داخل <strong>القاهرة والجيزة ومدينة العبور والعاشر من رمضان فقط</strong>، والدفع <strong>نقداً عند الاستلام</strong>. <strong>مبلغ الأوردر المعروض تقريبي</strong> لأن أصناف الوزن قد تزيد أو تنقص قليلاً (ربع/نصف كيلو) وبعض الكميات يتم تحديثها، ويُؤكد المبلغ النهائي معكم عند التجهيز قبل التوصيل.
             </p>
@@ -190,13 +190,13 @@ if(!empty($cats_to_show)):
     <div class="container mx-auto px-4 md:px-6 max-w-7xl">
         <div class="flex items-center justify-between gap-3 mb-5">
             <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0E271E]">تسوق حسب القسم</h2>
-                <p class="text-xs text-[#5B6B65] mt-0.5">اختار القسم وتصفح الأصناف المتوفرة مباشرة</p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#8F1D1E]">تسوق حسب القسم</h2>
+                <p class="text-xs text-[#6E5B59] mt-0.5">اختار القسم وتصفح الأصناف المتوفرة مباشرة</p>
             </div>
             <div class="flex items-center gap-2">
-                <button type="button" id="cat-scroll-right" class="hidden sm:flex w-9 h-9 rounded-full bg-white text-[#163A2E] hover:bg-[#163A2E] hover:text-white border border-[#163A2E]/15 items-center justify-center transition cursor-pointer" title="السابق"><i class="fa-solid fa-arrow-right text-xs"></i></button>
-                <button type="button" id="cat-scroll-left" class="hidden sm:flex w-9 h-9 rounded-full bg-white text-[#163A2E] hover:bg-[#163A2E] hover:text-white border border-[#163A2E]/15 items-center justify-center transition cursor-pointer" title="التالي"><i class="fa-solid fa-arrow-left text-xs"></i></button>
-                <a href="shop.php" class="text-xs font-bold text-[#163A2E] bg-white hover:bg-[#163A2E] hover:text-white border border-[#163A2E]/15 px-3.5 py-2 rounded-full transition flex items-center gap-1.5">
+                <button type="button" id="cat-scroll-right" class="hidden sm:flex w-9 h-9 rounded-full bg-white text-[#CE2C2D] hover:bg-[#CE2C2D] hover:text-white border border-[#CE2C2D]/15 items-center justify-center transition cursor-pointer" title="السابق"><i class="fa-solid fa-arrow-right text-xs"></i></button>
+                <button type="button" id="cat-scroll-left" class="hidden sm:flex w-9 h-9 rounded-full bg-white text-[#CE2C2D] hover:bg-[#CE2C2D] hover:text-white border border-[#CE2C2D]/15 items-center justify-center transition cursor-pointer" title="التالي"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                <a href="shop.php" class="text-xs font-bold text-[#CE2C2D] bg-white hover:bg-[#CE2C2D] hover:text-white border border-[#CE2C2D]/15 px-3.5 py-2 rounded-full transition flex items-center gap-1.5">
                     كل الأقسام <i class="fa-solid fa-angle-left text-[10px]"></i>
                 </a>
             </div>
@@ -210,14 +210,14 @@ if(!empty($cats_to_show)):
                     $count = isset($cat['product_count']) ? (int)$cat['product_count'] : 0;
                 ?>
                 <div class="swiper-slide !w-auto">
-                    <a href="shop.php?category=<?php echo urlencode($cat['name']); ?>" class="cat-tile block w-[106px] sm:w-[132px] bg-white rounded-[22px] p-2 border border-[#163A2E]/8 hover:border-[#163A2E]/30 hover:shadow-lg transition-all text-center">
-                        <div class="w-full aspect-square rounded-[16px] overflow-hidden bg-[#F4F7F4] relative">
+                    <a href="shop.php?category=<?php echo urlencode($cat['name']); ?>" class="cat-tile block w-[106px] sm:w-[132px] bg-white rounded-[22px] p-2 border border-[#CE2C2D]/8 hover:border-[#CE2C2D]/30 hover:shadow-lg transition-all text-center">
+                        <div class="w-full aspect-square rounded-[16px] overflow-hidden bg-[#FBF7F2] relative">
                             <img src="<?php echo $cat_img; ?>" class="w-full h-full object-cover" alt="<?php echo htmlspecialchars($cat['name']); ?>" loading="lazy">
                             <?php if($count > 0): ?>
-                                <span class="absolute top-1.5 left-1.5 bg-[#0E271E]/85 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full"><?php echo $count; ?></span>
+                                <span class="absolute top-1.5 left-1.5 bg-[#8F1D1E]/85 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full"><?php echo $count; ?></span>
                             <?php endif; ?>
                         </div>
-                        <h4 class="text-[11px] sm:text-xs font-bold text-[#182420] mt-2 mb-0.5 line-clamp-1 px-0.5">
+                        <h4 class="text-[11px] sm:text-xs font-bold text-[#2A1A1A] mt-2 mb-0.5 line-clamp-1 px-0.5">
                             <?php echo htmlspecialchars($cat['name']); ?>
                         </h4>
                     </a>
@@ -248,10 +248,10 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="container mx-auto px-4 md:px-6 max-w-7xl">
         <div class="flex items-end justify-between gap-3 mb-6">
             <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0E271E]">تشكيلة المنتجات المميزة</h2>
-                <p class="text-xs text-[#5B6B65] mt-0.5">أسعار محدثة مباشرة من المتجر — اضغط وأضف لسلتك فوراً</p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#8F1D1E]">تشكيلة المنتجات المميزة</h2>
+                <p class="text-xs text-[#6E5B59] mt-0.5">أسعار محدثة مباشرة من المتجر — اضغط وأضف لسلتك فوراً</p>
             </div>
-            <a href="shop.php" class="text-xs font-bold text-[#163A2E] hover:text-[#C24B38] flex items-center gap-1.5 shrink-0">
+            <a href="shop.php" class="text-xs font-bold text-[#CE2C2D] hover:text-[#A61C1E] flex items-center gap-1.5 shrink-0">
                 عرض الكل <i class="fa-solid fa-arrow-left text-[10px]"></i>
             </a>
         </div>
@@ -276,15 +276,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     $second_img = $all_imgs[1] ?? '';
                 ?>
                     <article class="product-card flex flex-col p-2.5 sm:p-3 overflow-hidden">
-                        <div class="product-image-container sh-auto-gallery aspect-square bg-[#F4F7F4] rounded-[16px] overflow-hidden relative" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
+                        <div class="product-image-container sh-auto-gallery aspect-square bg-[#FBF7F2] rounded-[16px] overflow-hidden relative" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
                             <?php if($has_discount): ?>
-                                <span class="absolute top-2 right-2 bg-[#C24B38] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
+                                <span class="absolute top-2 right-2 bg-[#A61C1E] text-white text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none">-<?php echo $discount; ?>%</span>
                             <?php elseif(!empty($p_var_info)): ?>
-                                <span class="absolute top-2 right-2 bg-[#163A2E] text-[#E7CB82] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
+                                <span class="absolute top-2 right-2 bg-[#CE2C2D] text-[#FDE08B] text-[10px] font-bold py-0.5 px-2.5 rounded-full z-10 shadow-sm pointer-events-none"><?php echo htmlspecialchars(getVariantCountBadgeLabel($p_var_info)); ?></span>
                             <?php endif; ?>
 
                             <button type="button" onclick="toggleWishlist(event, <?php echo $p['id']; ?>)" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm z-20 hover:scale-105 transition" aria-label="أضف للمفضلة">
-                                <i class="<?php echo in_wishlist($p['id']) ? 'fa-solid text-[#C24B38]' : 'fa-regular text-[#5B6B65]'; ?> fa-heart text-xs"></i>
+                                <i class="<?php echo in_wishlist($p['id']) ? 'fa-solid text-[#A61C1E]' : 'fa-regular text-[#6E5B59]'; ?> fa-heart text-xs"></i>
                             </button>
 
                             <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full">
@@ -305,19 +305,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
                         <div class="pt-3 flex-1 flex flex-col justify-between">
                             <div>
-                                <span class="text-[10px] font-semibold text-[#5B6B65] block mb-0.5 truncate"><?php echo htmlspecialchars($p['category']); ?></span>
-                                <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-xs sm:text-sm font-bold text-[#182420] hover:text-[#163A2E] leading-snug line-clamp-2 min-h-[2.4em]">
+                                <span class="text-[10px] font-semibold text-[#6E5B59] block mb-0.5 truncate"><?php echo htmlspecialchars($p['category']); ?></span>
+                                <a href="product.php?id=<?php echo $p['id']; ?>" class="block text-xs sm:text-sm font-bold text-[#2A1A1A] hover:text-[#CE2C2D] leading-snug line-clamp-2 min-h-[2.4em]">
                                     <?php echo htmlspecialchars($p['name']); ?>
                                 </a>
                             </div>
 
                             <div class="mt-2.5 space-y-2">
                                 <div class="flex items-baseline gap-1.5 flex-wrap">
-                                    <span class="text-sm sm:text-base font-extrabold text-[#163A2E]">
+                                    <span class="text-sm sm:text-base font-extrabold text-[#CE2C2D]">
                                         <?php echo htmlspecialchars($p['price']); ?> <small class="text-[10px] font-bold"><?php echo $currency; ?></small>
                                     </span>
                                     <?php if(!empty($p['is_weight_based'])): ?>
-                                        <span class="text-[10px] text-[#5B6B65]">/ كيلو</span>
+                                        <span class="text-[10px] text-[#6E5B59]">/ كيلو</span>
                                     <?php endif; ?>
                                     <?php if($has_discount): ?>
                                         <span class="text-[10px] text-gray-400 line-through"><?php echo htmlspecialchars($p['old_price']); ?></span>
@@ -326,11 +326,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
                                 <div class="add-to-cart-btn">
                                     <?php if(!empty($p['is_weight_based'])): ?>
-                                        <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#C89B3C]/18 hover:bg-[#C89B3C] text-[#0E271E] text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                        <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#FABC2A]/18 hover:bg-[#FABC2A] text-[#8F1D1E] text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
                                             <i class="fa-solid fa-scale-balanced text-[11px]"></i> اختر الوزن
                                         </a>
                                     <?php elseif(!empty($p_var_info)): ?>
-                                        <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#163A2E]/10 hover:bg-[#163A2E] text-[#163A2E] hover:text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                        <a href="product.php?id=<?php echo $p['id']; ?>" class="w-full bg-[#CE2C2D]/10 hover:bg-[#CE2C2D] text-[#CE2C2D] hover:text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
                                             <i class="fa-solid fa-layer-group text-[10px]"></i> <?php echo htmlspecialchars(getVariantChooseButtonLabel($p_var_info)); ?>
                                         </a>
                                     <?php else: ?>
@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                             <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($p['name']); ?>">
                                             <input type="hidden" name="product_price" value="<?php echo $p['price']; ?>">
                                             <input type="hidden" name="product_image" value="<?php echo htmlspecialchars($p['image_url']); ?>">
-                                            <button type="submit" name="add_to_cart" class="w-full bg-[#163A2E] hover:bg-[#0E271E] text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer">
+                                            <button type="submit" name="add_to_cart" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white text-[11px] sm:text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer">
                                                 <i class="fa-solid fa-plus text-[10px]"></i> أضف للسلة
                                             </button>
                                         </form>
@@ -352,10 +352,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
-            <div class="text-center py-12 px-4 bg-white rounded-3xl border border-dashed border-[#163A2E]/20 max-w-xl mx-auto">
-                <i class="fa-solid fa-box-open text-3xl text-[#163A2E] mb-3"></i>
-                <h4 class="text-base font-bold text-[#0E271E] mb-1">لا توجد منتجات معروضة حالياً</h4>
-                <p class="text-xs text-[#5B6B65]">سيتم إضافة منتجات جديدة قريباً.</p>
+            <div class="text-center py-12 px-4 bg-white rounded-3xl border border-dashed border-[#CE2C2D]/20 max-w-xl mx-auto">
+                <i class="fa-solid fa-box-open text-3xl text-[#CE2C2D] mb-3"></i>
+                <h4 class="text-base font-bold text-[#8F1D1E] mb-1">لا توجد منتجات معروضة حالياً</h4>
+                <p class="text-xs text-[#6E5B59]">سيتم إضافة منتجات جديدة قريباً.</p>
             </div>
         <?php endif; ?>
     </div>
@@ -364,22 +364,22 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- ================= 5. بطاقة العرض الخاص ================= -->
 <section class="py-8">
     <div class="container mx-auto px-4 md:px-6 max-w-7xl">
-        <div class="bg-[#EBF0EC] rounded-[30px] overflow-hidden border border-[#163A2E]/10 grid grid-cols-1 md:grid-cols-12 items-center">
+        <div class="bg-[#FFF4E0] rounded-[30px] overflow-hidden border border-[#CE2C2D]/10 grid grid-cols-1 md:grid-cols-12 items-center">
             <div class="md:col-span-5 h-64 md:h-full min-h-[280px] relative">
                 <img src="images/special_offer.jpg?v=<?php echo $img_v; ?>" class="absolute inset-0 w-full h-full object-cover" alt="سلة الإفطار والمؤونة الشامية" loading="lazy">
             </div>
             <div class="md:col-span-7 p-6 sm:p-10 md:p-12 space-y-4">
-                <span class="inline-flex items-center gap-1.5 bg-[#C24B38] text-white text-[11px] font-bold px-3.5 py-1 rounded-full">
+                <span class="inline-flex items-center gap-1.5 bg-[#A61C1E] text-white text-[11px] font-bold px-3.5 py-1 rounded-full">
                     باقة البيت الشامي
                 </span>
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-[#0E271E] leading-tight">
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-[#8F1D1E] leading-tight">
                     سلة الإفطار والمؤونة الشامية الكاملة
                 </h3>
-                <p class="text-xs sm:text-sm text-[#42524C] leading-relaxed max-w-xl">
+                <p class="text-xs sm:text-sm text-[#4F3B3A] leading-relaxed max-w-xl">
                     كل اللي بتحتاجه سفرة الفطور الشامي الأصيلة: أجبان بلدية (شلل وحلوم وقشقوان)، مكدوس بالجوز، زيت زيتون بكر ممتاز، وزعتر حلبي فاخر بتوصيل سريع لحد باب بيتك.
                 </p>
                 <div class="flex flex-wrap gap-3 pt-1">
-                    <a href="shop.php" class="bg-[#163A2E] hover:bg-[#0E271E] text-white text-xs sm:text-sm font-bold py-3.5 px-7 rounded-full transition shadow-md inline-flex items-center gap-2">
+                    <a href="shop.php" class="bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white text-xs sm:text-sm font-bold py-3.5 px-7 rounded-full transition shadow-md inline-flex items-center gap-2">
                         تصفح العروض والمنتجات <i class="fa-solid fa-arrow-left text-xs"></i>
                     </a>
                 </div>
@@ -393,10 +393,10 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="container mx-auto px-4 md:px-6 max-w-7xl">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-[#0E271E]">من خيرات البيت الشامي</h2>
-                <p class="text-xs text-[#5B6B65] mt-0.5">تشكيلة مختارة من الأجبان، الحلويات، المكدوس، والزيوت الأصيلة</p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#8F1D1E]">من خيرات البيت الشامي</h2>
+                <p class="text-xs text-[#6E5B59] mt-0.5">تشكيلة مختارة من الأجبان، الحلويات، المكدوس، والزيوت الأصيلة</p>
             </div>
-            <a href="shop.php" class="text-xs font-bold text-[#163A2E] hover:underline">اكتشف المزيد</a>
+            <a href="shop.php" class="text-xs font-bold text-[#CE2C2D] hover:underline">اكتشف المزيد</a>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
@@ -411,11 +411,11 @@ document.addEventListener('DOMContentLoaded', function() {
             ];
             foreach($gallery_items as $g):
             ?>
-            <a href="shop.php?category=<?php echo urlencode($g['cat']); ?>" class="aspect-square rounded-[22px] overflow-hidden shadow-sm border border-[#163A2E]/10 relative group block">
+            <a href="shop.php?category=<?php echo urlencode($g['cat']); ?>" class="aspect-square rounded-[22px] overflow-hidden shadow-sm border border-[#CE2C2D]/10 relative group block">
                 <img src="<?php echo htmlspecialchars($g['img']); ?>" class="w-full h-full object-cover group-hover:scale-108 transition duration-500" alt="<?php echo htmlspecialchars($g['title']); ?>" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0E271E]/90 via-[#0E271E]/25 to-transparent flex flex-col justify-end p-3 text-white">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#8F1D1E]/90 via-[#8F1D1E]/25 to-transparent flex flex-col justify-end p-3 text-white">
                     <span class="text-xs font-bold text-white leading-tight"><?php echo htmlspecialchars($g['title']); ?></span>
-                    <span class="text-[10px] text-[#E7CB82] mt-0.5"><?php echo htmlspecialchars($g['sub']); ?></span>
+                    <span class="text-[10px] text-[#FDE08B] mt-0.5"><?php echo htmlspecialchars($g['sub']); ?></span>
                 </div>
             </a>
             <?php endforeach; ?>
@@ -429,21 +429,21 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="container mx-auto px-4 md:px-6 max-w-6xl">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <?php if(!empty($settings['policy_shipping'])): ?>
-            <div class="bg-white p-6 sm:p-7 rounded-[24px] border border-[#163A2E]/10 shadow-sm">
+            <div class="bg-white p-6 sm:p-7 rounded-[24px] border border-[#CE2C2D]/10 shadow-sm">
                 <div class="flex items-center gap-3 mb-3">
-                    <span class="w-10 h-10 rounded-xl bg-[#163A2E] text-[#E7CB82] flex items-center justify-center"><i class="fa-solid fa-truck-fast text-base"></i></span>
-                    <h4 class="font-bold text-base text-[#0E271E]">سياسة الشحن والتوصيل</h4>
+                    <span class="w-10 h-10 rounded-xl bg-[#CE2C2D] text-[#FDE08B] flex items-center justify-center"><i class="fa-solid fa-truck-fast text-base"></i></span>
+                    <h4 class="font-bold text-base text-[#8F1D1E]">سياسة الشحن والتوصيل</h4>
                 </div>
-                <p class="text-[#42524C] text-xs leading-loose whitespace-pre-wrap"><?php echo htmlspecialchars($settings['policy_shipping']); ?></p>
+                <p class="text-[#4F3B3A] text-xs leading-loose whitespace-pre-wrap"><?php echo htmlspecialchars($settings['policy_shipping']); ?></p>
             </div>
             <?php endif; ?>
             <?php if(!empty($settings['policy_return'])): ?>
-            <div class="bg-white p-6 sm:p-7 rounded-[24px] border border-[#163A2E]/10 shadow-sm">
+            <div class="bg-white p-6 sm:p-7 rounded-[24px] border border-[#CE2C2D]/10 shadow-sm">
                 <div class="flex items-center gap-3 mb-3">
-                    <span class="w-10 h-10 rounded-xl bg-[#C89B3C]/20 text-[#0E271E] flex items-center justify-center"><i class="fa-solid fa-arrow-rotate-left text-base"></i></span>
-                    <h4 class="font-bold text-base text-[#0E271E]">سياسة الاستبدال والاسترجاع</h4>
+                    <span class="w-10 h-10 rounded-xl bg-[#FABC2A]/20 text-[#8F1D1E] flex items-center justify-center"><i class="fa-solid fa-arrow-rotate-left text-base"></i></span>
+                    <h4 class="font-bold text-base text-[#8F1D1E]">سياسة الاستبدال والاسترجاع</h4>
                 </div>
-                <p class="text-[#42524C] text-xs leading-loose whitespace-pre-wrap"><?php echo htmlspecialchars($settings['policy_return']); ?></p>
+                <p class="text-[#4F3B3A] text-xs leading-loose whitespace-pre-wrap"><?php echo htmlspecialchars($settings['policy_return']); ?></p>
             </div>
             <?php endif; ?>
         </div>

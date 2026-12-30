@@ -57,7 +57,14 @@
       document.addEventListener('click', (e) => {
         const pop = document.getElementById('order-notif-popover');
         const btn = document.getElementById('btn-order-notif');
-        if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        const drawerBtn = document.getElementById('btn-drawer-order-notif');
+        if (
+          pop &&
+          !pop.classList.contains('hidden') &&
+          !pop.contains(e.target) &&
+          (!btn || !btn.contains(e.target)) &&
+          (!drawerBtn || !drawerBtn.contains(e.target))
+        ) {
           pop.classList.add('hidden');
         }
       });
@@ -269,6 +276,18 @@
       }
     }
 
+    openFromDrawer() {
+      if (window.app && typeof window.app.closeDrawerMenu === 'function') {
+        window.app.closeDrawerMenu();
+      }
+      const pop = document.getElementById('order-notif-popover');
+      if (!pop) return;
+      pop.classList.remove('hidden');
+      this.updateUiState();
+      this.poll(false);
+      if (window.lucide) window.lucide.createIcons({ root: pop });
+    }
+
     async requestPermission() {
       if (!('Notification' in window)) {
         window.app?.showToast('هذا المتصفح لا يدعم إشعارات النظام — التنبيه الداخلي والصوت يعملان', 'warning');
@@ -340,11 +359,13 @@
 
     updateUiState() {
       const count = this.pendingOrders.length;
-      const badge = document.getElementById('notif-badge-count');
-      if (badge) {
-        badge.textContent = count > 99 ? '99+' : String(count);
+      const text = count > 99 ? '99+' : String(count);
+      document.querySelectorAll('.sh-notif-badge, #notif-badge-count').forEach(badge => {
+        badge.textContent = text;
         badge.classList.toggle('hidden', count === 0);
-      }
+      });
+      const dot = document.getElementById('hamburger-notif-dot');
+      if (dot) dot.classList.toggle('hidden', count === 0);
 
       const permEl = document.getElementById('notif-perm-status');
       const permBtn = document.getElementById('notif-perm-btn');

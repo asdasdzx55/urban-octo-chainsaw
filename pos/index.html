@@ -125,7 +125,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.9.0';
+    window.APP_VERSION = '3.9.1';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -343,48 +343,12 @@
         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
       </button>
 
-      <!-- Live Storefront Orders Notification Bell -->
-      <div class="relative">
+      <!-- Live Storefront Orders Notification Bell (Wide PC only; <xl lives inside Hamburger Menu) -->
+      <div class="relative hidden xl:block">
         <button type="button" id="btn-order-notif" onclick="window.orderNotifier?.togglePopover()" class="relative w-9 h-9 rounded-xl bg-[#F2EFEA] dark:bg-white/10 text-[#231F20] dark:text-gray-200 hover:bg-[#E2DDD5] dark:hover:bg-white/20 transition flex items-center justify-center cursor-pointer" title="إشعارات طلبات المتجر">
           <i data-lucide="bell" class="w-4 h-4"></i>
-          <span id="notif-badge-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B92B2F] text-white text-[9px] font-black font-mono flex items-center justify-center border-2 border-white dark:border-[#1E1B1C]">0</span>
+          <span id="notif-badge-count" class="sh-notif-badge hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B92B2F] text-white text-[9px] font-black font-mono flex items-center justify-center border-2 border-white dark:border-[#1E1B1C]">0</span>
         </button>
-
-        <!-- Popover (anchored cleanly below bell) -->
-        <div id="order-notif-popover" class="hidden fixed sm:fixed left-3 sm:left-5 top-16 w-[calc(100vw-24px)] max-w-xs bg-white dark:bg-[#1E1B1C] rounded-2xl shadow-2xl border border-[#E6E0D8] dark:border-white/10 p-3.5 z-[9995] text-right space-y-3" dir="rtl">
-          <div class="flex items-center justify-between border-b border-[#EAE5DE] dark:border-white/10 pb-2.5">
-            <div>
-              <h4 class="text-xs font-black text-[#231F20] dark:text-white">طلبات المتجر المباشرة</h4>
-              <p id="notif-perm-status" class="text-[11px] font-bold text-[#6E6561] dark:text-gray-400">جاري الفحص...</p>
-            </div>
-            <button type="button" id="notif-perm-btn" onclick="window.orderNotifier?.requestPermission()" class="hidden px-2.5 py-1 rounded-lg bg-[#231F20] hover:bg-[#151313] text-white text-[10px] font-bold cursor-pointer">
-              تفعيل
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="window.orderNotifier?.toggleSound()" class="py-2 px-2 rounded-xl bg-[#F7F5F2] hover:bg-[#EFECE6] dark:bg-white/5 text-[#231F20] dark:text-gray-200 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-              <span id="notif-sound-label">الصوت: مفعّل</span>
-            </button>
-            <button type="button" onclick="window.orderNotifier?.triggerTestNotification()" class="py-2 px-2 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-              <span>تجربة الآن</span>
-            </button>
-          </div>
-
-          <button type="button" id="notif-delay-test-btn" onclick="window.orderNotifier?.scheduleTestInOneMinute()" class="w-full py-2 px-3 rounded-xl bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-gray-200 text-[11px] font-bold text-center transition cursor-pointer">
-            تجربة بعد دقيقة
-          </button>
-
-          <div id="order-notif-list" class="space-y-1.5 max-h-56 overflow-y-auto pt-1 border-t border-[#EAE5DE] dark:border-white/10">
-            <div class="text-center py-4 text-[11px] text-[#6E6561]">جاري التحميل...</div>
-          </div>
-
-          <button type="button" onclick="window.orderNotifier?.openOnlineOrdersView()" class="w-full py-2 rounded-xl bg-[#231F20] hover:bg-[#151313] text-white text-[11px] font-bold cursor-pointer">
-            فتح كل طلبات المتجر
-          </button>
-        </div>
       </div>
 
       <!-- Theme Switcher (Desktop Only) -->
@@ -402,14 +366,56 @@
         <i data-lucide="lock" class="w-4 h-4"></i>
       </button>
 
-      <!-- Mobile / Tablet Drawer Toggle -->
-      <button type="button" id="btn-hamburger-menu" onclick="window.app.toggleDrawerMenu()" class="xl:hidden h-9 px-3 rounded-xl bg-[#231F20] hover:bg-[#151313] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer" title="القائمة">
+      <!-- Mobile / Tablet Drawer Toggle (shows small red dot if pending storefront order exists) -->
+      <button type="button" id="btn-hamburger-menu" onclick="window.app.toggleDrawerMenu()" class="relative xl:hidden h-9 px-3 rounded-xl bg-[#231F20] hover:bg-[#151313] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer" title="القائمة">
         <i data-lucide="menu" class="w-4 h-4"></i>
         <span>القائمة</span>
+        <span id="hamburger-notif-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#B92B2F] border-2 border-white dark:border-[#1E1B1C]"></span>
       </button>
     </div>
 
   </header>
+
+  <!-- Live Storefront Orders Notification Popover (outside header so never clipped) -->
+  <div id="order-notif-popover" class="hidden fixed left-3 sm:left-5 top-16 w-[calc(100vw-24px)] max-w-xs bg-white dark:bg-[#1E1B1C] rounded-2xl shadow-2xl border border-[#E6E0D8] dark:border-white/10 p-3.5 z-[9995] text-right space-y-3" dir="rtl">
+    <div class="flex items-center justify-between border-b border-[#EAE5DE] dark:border-white/10 pb-2.5">
+      <div>
+        <h4 class="text-xs font-black text-[#231F20] dark:text-white">طلبات المتجر المباشرة</h4>
+        <p id="notif-perm-status" class="text-[11px] font-bold text-[#6E6561] dark:text-gray-400">جاري الفحص...</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="notif-perm-btn" onclick="window.orderNotifier?.requestPermission()" class="hidden px-2.5 py-1 rounded-lg bg-[#231F20] hover:bg-[#151313] text-white text-[10px] font-bold cursor-pointer">
+          تفعيل
+        </button>
+        <button type="button" onclick="document.getElementById('order-notif-popover')?.classList.add('hidden')" class="w-7 h-7 rounded-lg bg-[#F2EFEA] dark:bg-white/10 text-[#6E6561] hover:text-[#231F20] dark:hover:text-white flex items-center justify-center cursor-pointer" aria-label="إغلاق">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5">
+      <button type="button" onclick="window.orderNotifier?.toggleSound()" class="py-2 px-2 rounded-xl bg-[#F7F5F2] hover:bg-[#EFECE6] dark:bg-white/5 text-[#231F20] dark:text-gray-200 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        <span id="notif-sound-label">الصوت: مفعّل</span>
+      </button>
+      <button type="button" onclick="window.orderNotifier?.triggerTestNotification()" class="py-2 px-2 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+        <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+        <span>تجربة الآن</span>
+      </button>
+    </div>
+
+    <button type="button" id="notif-delay-test-btn" onclick="window.orderNotifier?.scheduleTestInOneMinute()" class="w-full py-2 px-3 rounded-xl bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-gray-200 text-[11px] font-bold text-center transition cursor-pointer">
+      تجربة بعد دقيقة
+    </button>
+
+    <div id="order-notif-list" class="space-y-1.5 max-h-56 overflow-y-auto pt-1 border-t border-[#EAE5DE] dark:border-white/10">
+      <div class="text-center py-4 text-[11px] text-[#6E6561]">جاري التحميل...</div>
+    </div>
+
+    <button type="button" onclick="window.orderNotifier?.openOnlineOrdersView()" class="w-full py-2 rounded-xl bg-[#231F20] hover:bg-[#151313] text-white text-[11px] font-bold cursor-pointer">
+      فتح كل طلبات المتجر
+    </button>
+  </div>
 
   <!-- ==================== MOBILE / TABLET SLIDE-OUT DRAWER MENU ==================== -->
   <div id="mobile-nav-drawer" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden justify-start" onclick="if(event.target === this) window.app.closeDrawerMenu()">
@@ -429,6 +435,15 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
+
+        <!-- Live Order Alerts Button (Inside Hamburger Menu) -->
+        <button type="button" id="btn-drawer-order-notif" onclick="window.orderNotifier?.openFromDrawer()" class="w-full p-2.5 rounded-xl bg-[#F7F5F2] hover:bg-[#EFECE6] dark:bg-white/5 dark:hover:bg-white/10 border border-[#EAE5DE] dark:border-white/10 text-xs font-bold transition flex items-center justify-between text-right text-[#231F20] dark:text-white cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="bell" class="w-4 h-4 text-[#B92B2F] dark:text-[#EFCC7A] shrink-0"></i>
+            <span>إشعارات طلبات المتجر</span>
+          </span>
+          <span class="sh-notif-badge hidden min-w-[20px] h-5 px-1.5 rounded-full bg-[#B92B2F] text-white text-[10px] font-black font-mono flex items-center justify-center">0</span>
+        </button>
 
         <!-- Section 1: البيع -->
         <div class="flex flex-col gap-1">
@@ -518,7 +533,7 @@
           <span>قفل الكاشير</span>
         </button>
 
-        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v3.9.0</p>
+        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v3.9.1</p>
       </div>
 
     </div>
@@ -6204,7 +6219,7 @@
   <script src="js/purchases.js?v=3.6.5"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.7.1"></script>
-  <script src="js/order-notifier.js?v=3.9.0"></script>
+  <script src="js/order-notifier.js?v=3.9.1"></script>
   <script src="js/delivery-settlement.js?v=3.3.0"></script>
   <script src="js/returns.js?v=2.7.5"></script>
   <script src="js/reports.js?v=3.6.0"></script>

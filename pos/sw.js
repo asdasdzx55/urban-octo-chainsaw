@@ -3,7 +3,7 @@
  * Enables PWA installation, offline shell caching, and instant code updates.
  */
 
-const CACHE_NAME = 'syrian-pos-cache-v3.9.1';
+const CACHE_NAME = 'syrian-pos-cache-v4.0.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -29,8 +29,10 @@ const SHELL_ASSETS = [
   './js/orders.js',
   './js/order-notifier.js',
   './js/api.js',
-  './icons/icon-192.svg',
-  './icons/icon-512.svg'
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -111,6 +113,45 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       });
+    })
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'طلب جديد من المتجر',
+    body: 'اضغط لعرض الطلب داخل الكاشير',
+    url: './',
+    tag: 'sh-online-order-' + Date.now(),
+    icon: './icons/icon-192.png?v=20261231',
+    badge: './icons/icon-96.png?v=20261231',
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        data = { ...data, ...parsed };
+      }
+    }
+  } catch (e) {
+    try {
+      const txt = event.data && event.data.text ? event.data.text() : '';
+      if (txt) data.body = txt;
+    } catch (err) {}
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'طلب جديد من المتجر', {
+      body: data.body || '',
+      icon: data.icon || './icons/icon-192.png?v=20261231',
+      badge: data.badge || './icons/icon-96.png?v=20261231',
+      tag: data.tag || ('sh-order-' + Date.now()),
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [200, 100, 200, 100, 250],
+      dir: 'rtl',
+      lang: 'ar',
+      data: { url: data.url || './' }
     })
   );
 });

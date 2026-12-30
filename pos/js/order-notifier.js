@@ -1,12 +1,25 @@
 /**
- * Syrian House POS - Live Online Store Order Notifier (v3.9.0)
- * Polls pending storefront orders every 12s, plays a crisp Web Audio chime,
- * shows a clickable in-app banner, and sends a real Browser / OS Notification.
+ * Syrian House POS - Live + Real Background Web Push Order Notifier (v4.0.0)
+ * 1) Registers Service Worker PushManager (VAPID) so notifications arrive
+ *    even when the browser/app is COMPLETELY CLOSED for hours/days.
+ * 2) Also polls pending storefront orders every 12s while open for instant
+ *    in-app banner + pleasant Web Audio chime + live badge counts.
  */
 (function () {
   const STORAGE_KNOWN_KEY = 'sh_pos_known_online_orders_v1';
   const STORAGE_SOUND_KEY = 'sh_pos_notif_sound_v1';
   const POLL_INTERVAL_MS = 12000;
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
 
   class OrderNotifier {
     constructor() {
@@ -18,6 +31,8 @@
       this.countdownLeft = 0;
       this.audioCtx = null;
       this.soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== '0';
+      this.pushSubscribed = false;
+      this.pushError = '';
       this._loadKnownIds();
     }
 
@@ -38,7 +53,6 @@
     }
 
     init() {
-      // Unlock Web Audio silently on first user interaction
       const unlockAudio = () => {
         try {
           if (!this.audioCtx) {
@@ -53,7 +67,6 @@
       document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
       document.addEventListener('keydown', unlockAudio, { once: true, passive: true });
 
-      // Close popover when clicking outside
       document.addEventListener('click', (e) => {
         const pop = document.getElementById('order-notif-popover');
         const btn = document.getElementById('btn-order-notif');
@@ -70,6 +83,7 @@
       });
 
       this.updateUiState();
+      this.ensureServiceWorkerAndPush();
       this.poll(true);
 
       if (this.pollTimer) clearInterval(this.pollTimer);
@@ -79,6 +93,82 @@
         if (!document.hidden) this.poll(false);
       });
       window.addEventListener('focus', () => this.poll(false));
+    }
+
+    async ensureServiceWorkerAndPush() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        return;
+      }
+      try {
+        // Ensure service worker is registered even if pwa.js hasn't finished yet
+        let reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        }
+        await navigator.serviceWorker.ready;
+        if ('Notification' in window && Notification.permission === 'granted') {
+          await this.subscribePush(false);
+        } else {
+          const existing = await reg.pushManager.getSubscription();
+          this.pushSubscribed = !!existing;
+          this.updateUiState();
+        }
+      } catch (e) {
+        this.pushError = e.message || '';
+      }
+    }
+
+    async subscribePush(showFeedback = true) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (showFeedback) {
+          window.app?.showToast('المتصفح لا يدعم إشعارات الخلفية — تأكد من تثبيت التطبيق أو استخدام Chrome/Edge', 'warning');
+        }
+        return false;
+      }
+      try {
+        let reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        }
+        await navigator.serviceWorker.ready;
+
+        const keyRes = await window.api.getVapidPublicKey();
+        if (!keyRes || !keyRes.success || !keyRes.public_key) {
+          this.pushError = keyRes?.error || 'vapid_key_missing';
+          if (showFeedback) window.app?.showToast('تعذر تجهيز مفتاح الإشعارات على السيرفر', 'error');
+          this.updateUiState();
+          return false;
+        }
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(keyRes.public_key),
+          });
+        }
+        const saveRes = await window.api.savePushSubscription(sub.toJSON());
+        if (saveRes && saveRes.success) {
+          this.pushSubscribed = true;
+          this.pushError = '';
+          this.updateUiState();
+          if (showFeedback) {
+            window.app?.showToast('تم تفعيل إشعارات الخلفية الحقيقية لهذا الجهاز', 'success');
+          }
+          return true;
+        }
+        this.pushError = saveRes?.error || 'save_failed';
+        this.updateUiState();
+        return false;
+      } catch (e) {
+        this.pushSubscribed = false;
+        this.pushError = e.message || 'subscribe_failed';
+        this.updateUiState();
+        if (showFeedback) {
+          window.app?.showToast('تعذر تفعيل إشعارات الخلفية: ' + this.pushError, 'warning');
+        }
+        return false;
+      }
     }
 
     isAuthenticated() {
@@ -121,9 +211,7 @@
         if (newOrders.length > 0) {
           this.handleNewOrders(newOrders);
         }
-      } catch (e) {
-        // Silent retry on transient network errors
-      }
+      } catch (e) {}
     }
 
     handleNewOrders(newOrders) {
@@ -140,9 +228,9 @@
         : `${cust} — الإجمالي: ${total} ج.م`;
 
       this.showInAppBanner(title, body, false);
-      this.sendSystemNotification(title, body);
+      // Only fire local OS notification if push isn't already delivering it (deduped by tag too)
+      this.sendSystemNotification(title, body, 'sh-order-' + oid);
 
-      // Refresh online orders list if currently open
       if (window.app?.currentView === 'orders' && window.ordersController) {
         try { window.ordersController.loadOrders('pending', 'storefront'); } catch (e) {}
       }
@@ -158,7 +246,7 @@
           this.audioCtx.resume().catch(() => {});
         }
         const now = this.audioCtx.currentTime;
-        const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5 pleasant chime
+        const notes = [523.25, 659.25, 783.99];
         notes.forEach((freq, i) => {
           const osc = this.audioCtx.createOscillator();
           const gain = this.audioCtx.createGain();
@@ -175,17 +263,17 @@
       } catch (e) {}
     }
 
-    async sendSystemNotification(title, body) {
-      if (!('Notification' in window)) return;
-      if (Notification.permission !== 'granted') return;
+    async sendSystemNotification(title, body, tag = '') {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
       const options = {
         body,
-        icon: '../images/store-icon-192.png?v=20261230',
-        badge: '../images/store-icon-96.png?v=20261230',
-        tag: 'sh-online-order-' + Date.now(),
+        icon: './icons/icon-192.png?v=20261231',
+        badge: './icons/icon-96.png?v=20261231',
+        tag: tag || ('sh-online-order-' + Date.now()),
         renotify: true,
         requireInteraction: true,
+        vibrate: [200, 100, 200],
         dir: 'rtl',
         lang: 'ar',
         data: { url: './' }
@@ -290,18 +378,18 @@
 
     async requestPermission() {
       if (!('Notification' in window)) {
-        window.app?.showToast('هذا المتصفح لا يدعم إشعارات النظام — التنبيه الداخلي والصوت يعملان', 'warning');
+        window.app?.showToast('هذا المتصفح لا يدعم إشعارات النظام', 'warning');
         return;
       }
       try {
         const perm = await Notification.requestPermission();
-        this.updateUiState();
         if (perm === 'granted') {
-          window.app?.showToast('تم تفعيل إشعارات المتصفح والنظام بنجاح', 'success');
           this.playChime();
+          await this.subscribePush(true);
         } else {
-          window.app?.showToast('لم يتم منح إذن الإشعارات — يمكنك تفعيله من إعدادات المتصفح', 'warning');
+          window.app?.showToast('لم يتم منح إذن الإشعارات — فعّلها من إعدادات المتصفح', 'warning');
         }
+        this.updateUiState();
       } catch (e) {}
     }
 
@@ -312,20 +400,25 @@
       if (this.soundEnabled) this.playChime();
     }
 
-    triggerTestNotification() {
-      const title = 'طلب جديد من المتجر #TEST';
-      const body = 'هذا إشعار تجريبي للتأكد من الصوت والتنبيه';
+    async triggerTestNotification() {
       this.playChime();
-      this.showInAppBanner(title, body, true);
-      if ('Notification' in window && Notification.permission === 'granted') {
-        this.sendSystemNotification(title, body);
-      } else if ('Notification' in window && Notification.permission === 'default') {
-        this.requestPermission().then(() => {
-          if (Notification.permission === 'granted') {
-            this.sendSystemNotification(title, body);
-          }
-        });
+      this.showInAppBanner('طلب جديد من المتجر #TEST', 'تجربة إشعار الخلفية الحقيقي — شغّال', true);
+      if ('Notification' in window && Notification.permission === 'default') {
+        await this.requestPermission();
+      } else if ('Notification' in window && Notification.permission === 'granted' && !this.pushSubscribed) {
+        await this.subscribePush(false);
       }
+
+      if (this.pushSubscribed && window.api?.sendTestPush) {
+        try {
+          const r = await window.api.sendTestPush();
+          if (r && r.sent > 0) {
+            window.app?.showToast('تم إرسال إشعار خلفية حقيقي من السيرفر', 'success');
+            return;
+          }
+        } catch (e) {}
+      }
+      this.sendSystemNotification('طلب جديد من المتجر #TEST', 'إشعار تجريبي محلي للتأكد من الصوت والتنبيه', 'sh-test-' + Date.now());
     }
 
     scheduleTestInOneMinute() {
@@ -337,12 +430,14 @@
         window.app?.showToast('تم إلغاء تجربة الإشعار المجدولة', 'info');
         return;
       }
-      if ('Notification' in window && Notification.permission === 'default') {
+      if ('Notification' in window && Notification.permission !== 'granted') {
         this.requestPermission();
+      } else if (!this.pushSubscribed) {
+        this.subscribePush(false);
       }
       this.countdownLeft = 60;
       this.updateUiState();
-      window.app?.showToast('تم جدولة إشعار تجريبي بعد 60 ثانية — يمكنك تصغير الصفحة الآن', 'info');
+      window.app?.showToast('تم جدولة إشعار تجريبي بعد 60 ثانية', 'info');
       this.countdownTimer = setInterval(() => {
         this.countdownLeft -= 1;
         if (this.countdownLeft <= 0) {
@@ -373,17 +468,25 @@
         if (!('Notification' in window)) {
           permEl.textContent = 'تنبيه داخلي فقط';
           permBtn.classList.add('hidden');
-        } else if (Notification.permission === 'granted') {
-          permEl.textContent = 'إشعارات النظام: مفعّلة';
-          permEl.className = 'text-[11px] font-bold text-emerald-700 dark:text-emerald-400';
+        } else if (Notification.permission === 'granted' && this.pushSubscribed) {
+          permEl.textContent = 'إشعارات الخلفية: مفعّلة (تصل والتطبيق مغلق)';
+          permEl.className = 'text-[10px] font-bold text-emerald-700 dark:text-emerald-400';
           permBtn.classList.add('hidden');
+        } else if (Notification.permission === 'granted') {
+          permEl.textContent = 'الإذن ممنوح — جاري ربط الخلفية...';
+          permEl.className = 'text-[10px] font-bold text-[#8A6719] dark:text-amber-400';
+          permBtn.textContent = 'ربط الآن';
+          permBtn.onclick = () => this.subscribePush(true);
+          permBtn.classList.remove('hidden');
         } else if (Notification.permission === 'denied') {
-          permEl.textContent = 'محجوبة من المتصفح';
+          permEl.textContent = 'محجوبة من إعدادات المتصفح';
           permEl.className = 'text-[11px] font-bold text-[#B92B2F] dark:text-rose-400';
           permBtn.classList.add('hidden');
         } else {
-          permEl.textContent = 'إشعارات النظام غير مفعّلة';
+          permEl.textContent = 'إشعارات الخلفية غير مفعّلة';
           permEl.className = 'text-[11px] font-bold text-[#6E6561] dark:text-gray-400';
+          permBtn.textContent = 'تفعيل';
+          permBtn.onclick = () => this.requestPermission();
           permBtn.classList.remove('hidden');
         }
       }

@@ -4208,6 +4208,69 @@ try {
             ], JSON_UNESCAPED_UNICODE);
             break;
 
+        // ============================================================
+        // 3.07 إشعارات الخلفية الحقيقية (Web Push / VAPID)
+        // ============================================================
+        case 'get_vapid_public_key':
+            require_once __DIR__ . '/web_push_helper.php';
+            shEnsurePushTables($pdo);
+            $vapid = shGetOrCreateVapidKeys($pdo);
+            if (!$vapid) {
+                echo json_encode(['success' => false, 'error' => 'تعذر تهيئة مفاتيح الإشعارات على السيرفر'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            $cnt = (int)$pdo->query("SELECT COUNT(*) FROM push_subscriptions WHERE is_active = 1")->fetchColumn();
+            echo json_encode([
+                'success' => true,
+                'public_key' => $vapid['public'],
+                'active_devices' => $cnt,
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'save_push_subscription':
+            require_once __DIR__ . '/web_push_helper.php';
+            shEnsurePushTables($pdo);
+            $data = !empty($json_payload) ? $json_payload : $_POST;
+            $endpoint = trim((string)($data['endpoint'] ?? ''));
+            $p256dh = trim((string)($data['keys']['p256dh'] ?? $data['p256dh'] ?? ''));
+            $auth = trim((string)($data['keys']['auth'] ?? $data['auth'] ?? ''));
+            $ua = substr(trim((string)($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 250);
+            if ($endpoint === '' || $p256dh === '' || $auth === '') {
+                echo json_encode(['success' => false, 'error' => 'بيانات الاشتراك ناقصة'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            $ehash = hash('sha256', $endpoint);
+            $up = $pdo->prepare("INSERT INTO push_subscriptions (endpoint, endpoint_hash, p256dh, auth, user_agent, is_active)
+                                 VALUES (?, ?, ?, ?, ?, 1)
+                                 ON DUPLICATE KEY UPDATE endpoint = VALUES(endpoint), p256dh = VALUES(p256dh), auth = VALUES(auth), user_agent = VALUES(user_agent), is_active = 1");
+            $up->execute([$endpoint, $ehash, $p256dh, $auth, $ua]);
+            echo json_encode(['success' => true, 'message' => 'تم تفعيل إشعارات الخلفية لهذا الجهاز'], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'remove_push_subscription':
+            require_once __DIR__ . '/web_push_helper.php';
+            shEnsurePushTables($pdo);
+            $data = !empty($json_payload) ? $json_payload : $_POST;
+            $endpoint = trim((string)($data['endpoint'] ?? ''));
+            if ($endpoint !== '') {
+                $del = $pdo->prepare("UPDATE push_subscriptions SET is_active = 0 WHERE endpoint_hash = ?");
+                $del->execute([hash('sha256', $endpoint)]);
+            }
+            echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'send_test_push':
+            require_once __DIR__ . '/web_push_helper.php';
+            $res = shSendWebPushToAll(
+                $pdo,
+                'طلب جديد من المتجر #TEST',
+                'تجربة إشعار الخلفية الحقيقي — شغّال حتى والتطبيق مغلق',
+                '/pos/',
+                'sh-test-push-' . time()
+            );
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
+            break;
+
 
         // ============================================================
         // 3.1 حذف منتج من المتجر الإلكتروني

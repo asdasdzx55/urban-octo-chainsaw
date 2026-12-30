@@ -247,6 +247,25 @@ class SyrianHomeAPI {
   }
 
   /**
+   * 10.3 Real Background Web Push (VAPID)
+   */
+  async getVapidPublicKey() {
+    return await this.get('get_vapid_public_key');
+  }
+
+  async savePushSubscription(subscriptionJson) {
+    return await this.post('save_push_subscription', subscriptionJson);
+  }
+
+  async removePushSubscription(endpoint) {
+    return await this.post('remove_push_subscription', { endpoint });
+  }
+
+  async sendTestPush() {
+    return await this.post('send_test_push', {});
+  }
+
+  /**
    * 11. Record General Operating Expense
    */
   async recordExpense(expensePayload) {

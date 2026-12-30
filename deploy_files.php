@@ -75,6 +75,7 @@ $rootPhpFiles = [
     'ai_helpers.php',
     'ajax_ai_description.php',
     'admin_suppliers.php',
+    'web_push_helper.php',
     'manifest.json',
 ];
 foreach ($rootPhpFiles as $rootFile) {
@@ -227,7 +228,38 @@ PHP;
             }
         }
     }
+    $chkSrc = file_get_contents($checkoutPath);
+    if ($chkSrc !== false && strpos($chkSrc, 'SH_WEB_PUSH_HOOK') === false) {
+        $tgMarker = 'api.telegram.org/bot';
+        $tgPos = strpos($chkSrc, $tgMarker);
+        if ($tgPos !== false) {
+            $hookCode = "\n// SH_WEB_PUSH_HOOK\ntry {\n    if (file_exists(__DIR__ . '/web_push_helper.php')) {\n        require_once __DIR__ . '/web_push_helper.php';\n        shSendWebPushToAll(\$pdo, 'طلب جديد من المتجر #' . (\$order_id ?? ''), ((\$customer_name ?? 'عميل المتجر') . ' — ' . number_format((float)(\$final_total ?? \$total_amount ?? \$total ?? 0), 2) . ' ج.م'), '/pos/', 'sh-order-' . (\$order_id ?? time()));\n    }\n} catch (Throwable \$__wp_e) {}\n// END SH_WEB_PUSH_HOOK\n";
+            $lineStart = strrpos(substr($chkSrc, 0, $tgPos), "\n");
+            if ($lineStart !== false) {
+                $chkSrc = substr($chkSrc, 0, $lineStart) . $hookCode . substr($chkSrc, $lineStart);
+                if (file_put_contents($checkoutPath, $chkSrc) !== false) {
+                    if (function_exists('opcache_invalidate')) @opcache_invalidate($checkoutPath, true);
+                    $checkoutRoadPatched .= '+web_push_hook';
+                }
+            }
+        } else {
+            $checkoutRoadPatched .= '+tg_marker_not_found';
+        }
+    }
 }
+
+$pushCaps = [
+    'php' => PHP_VERSION,
+    'openssl' => extension_loaded('openssl'),
+    'curl' => extension_loaded('curl'),
+    'aes_gcm' => function_exists('openssl_get_cipher_methods') && in_array('aes-128-gcm', openssl_get_cipher_methods()),
+    'ec_derive' => function_exists('openssl_pkey_derive'),
+    'ec_p256' => (function() {
+        if (!function_exists('openssl_pkey_new')) return false;
+        $k = @openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+        return (bool)$k;
+    })(),
+];
 
 $posSrc = $sourceDir . '/pos';
 $posDst = $targetRoot . '/pos';
@@ -242,5 +274,6 @@ echo json_encode([
     'security_removed' => $deletedSecurityFiles,
     'redirect_updated' => $redirectUpdated,
     'checkout_road_distance' => $checkoutRoadPatched,
+    'push_caps' => $pushCaps,
     'errors' => $errors
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

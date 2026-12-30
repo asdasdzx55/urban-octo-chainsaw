@@ -55,8 +55,8 @@ if (!defined('SH_ASSET_VER')) {
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="المنزل السوري">
     <meta name="application-name" content="المنزل السوري">
-    <link rel="icon" type="image/png" href="images/store-icon-96.png?v=20261230">
-    <link rel="apple-touch-icon" href="images/store-icon-192.png?v=20261230">
+    <link rel="icon" type="image/png" href="images/store-icon-96.png?v=20261231">
+    <link rel="apple-touch-icon" href="images/store-icon-192.png?v=20261231">
 
     <title><?php echo htmlspecialchars($settings['store_name'] ?? 'المنزل السوري'); ?><?php echo !empty($settings['store_tagline']) ? ' | ' . htmlspecialchars($settings['store_tagline']) : ' | سوبر ماركت المنزل السوري'; ?></title>
 

@@ -87,15 +87,15 @@ include 'header.php';
 ?>
 
 <div class="min-h-[75vh] flex items-center justify-center py-10 sm:py-14 px-4">
-    <div class="w-full max-w-lg bg-white p-7 sm:p-9 border border-[#CE2C2D]/12 shadow-[0_20px_50px_-20px_rgba(143,29,30,0.22)] rounded-[28px]">
+    <div class="w-full max-w-lg bg-white p-7 sm:p-9 border border-[#E6E0D8] shadow-[0_20px_50px_-20px_rgba(35,31,32,0.22)] rounded-[28px]">
         <div class="text-center mb-6">
             <img src="images/logo.png?v=20261230" class="w-24 h-24 mx-auto mb-2 object-contain" alt="المنزل السوري">
-            <h2 class="text-2xl font-extrabold text-[#8F1D1E]">إنشاء حساب جديد</h2>
-            <p class="text-xs text-[#6E5B59] mt-1.5">سجّل بياناتك وعنوانك مرة واحدة واطلب في ثواني.</p>
+            <h2 class="text-2xl font-extrabold text-[#231F20]">إنشاء حساب جديد</h2>
+            <p class="text-xs text-[#6E6561] mt-1.5">سجّل بياناتك وعنوانك مرة واحدة واطلب في ثواني.</p>
         </div>
 
         <?php if (!empty($auth_error)): ?>
-            <div class="bg-[#FEF2F2] text-[#A61C1E] p-3.5 mb-5 text-xs border border-[#A61C1E]/25 rounded-2xl font-semibold flex items-center gap-2">
+            <div class="bg-[#FEF2F2] text-[#982025] p-3.5 mb-5 text-xs border border-[#982025]/25 rounded-2xl font-semibold flex items-center gap-2">
                 <i class="fa-solid fa-circle-exclamation shrink-0"></i>
                 <span><?php echo htmlspecialchars($auth_error); ?></span>
             </div>
@@ -104,8 +104,8 @@ include 'header.php';
         <?php if ($google_client_id !== ''): ?>
             <div class="mb-5">
                 <div class="sh-google-wrap">
-                    <span class="text-[11px] font-bold text-[#CE2C2D] mb-2.5 flex items-center gap-1.5">
-                        <i class="fa-solid fa-bolt text-[#FABC2A] text-[10px]"></i> تسجيل سريع بحساب جوجل
+                    <span class="text-[11px] font-bold text-[#B92B2F] mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-[#C99628] text-[10px]"></i> تسجيل سريع بحساب جوجل
                     </span>
                     <div id="g_id_onload"
                          data-client_id="<?php echo htmlspecialchars($google_client_id); ?>"
@@ -124,7 +124,7 @@ include 'header.php';
                 </div>
                 <div class="flex items-center gap-3 my-5">
                     <span class="flex-1 h-px bg-gray-200"></span>
-                    <span class="text-[11px] text-[#6E5B59] font-medium">أو التسجيل بالبيانات الأساسية</span>
+                    <span class="text-[11px] text-[#6E6561] font-medium">أو التسجيل بالبيانات الأساسية</span>
                     <span class="flex-1 h-px bg-gray-200"></span>
                 </div>
             </div>
@@ -132,7 +132,7 @@ include 'header.php';
             <script>
                 async function handleGoogleRegister(response) {
                     const statusEl = document.getElementById('google-reg-status');
-                    statusEl.className = 'text-center text-xs font-bold mt-2 text-[#CE2C2D]';
+                    statusEl.className = 'text-center text-xs font-bold mt-2 text-[#B92B2F]';
                     statusEl.textContent = 'جاري إنشاء الحساب عبر جوجل...';
                     try {
                         const res = await fetch('google_auth.php', {
@@ -146,11 +146,11 @@ include 'header.php';
                         const data = await res.json();
                         if (data.success && data.redirect) location.href = data.redirect;
                         else {
-                            statusEl.className = 'text-center text-xs font-bold mt-2 text-[#A61C1E]';
+                            statusEl.className = 'text-center text-xs font-bold mt-2 text-[#982025]';
                             statusEl.textContent = data.error || 'تعذر التسجيل بحساب جوجل.';
                         }
                     } catch (e) {
-                        statusEl.className = 'text-center text-xs font-bold mt-2 text-[#A61C1E]';
+                        statusEl.className = 'text-center text-xs font-bold mt-2 text-[#982025]';
                         statusEl.textContent = 'حدث خطأ في الاتصال.';
                     }
                 }
@@ -163,25 +163,25 @@ include 'header.php';
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">الاسم الكامل *</label>
-                    <input type="text" name="full_name" required value="<?php echo htmlspecialchars($_POST['full_name'] ?? ''); ?>" placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
+                    <label class="block text-[11px] font-bold text-[#231F20] mb-1">الاسم الكامل *</label>
+                    <input type="text" name="full_name" required value="<?php echo htmlspecialchars($_POST['full_name'] ?? ''); ?>" placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-3 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-sm focus:border-[#231F20] focus:bg-white transition">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">رقم الموبايل (واتساب) *</label>
-                    <input type="tel" name="phone" required dir="ltr" value="<?php echo htmlspecialchars($_POST['phone'] ?? ''); ?>" placeholder="01012345678" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm text-right focus:border-[#CE2C2D] focus:bg-white transition">
+                    <label class="block text-[11px] font-bold text-[#231F20] mb-1">رقم الموبايل (واتساب) *</label>
+                    <input type="tel" name="phone" required dir="ltr" value="<?php echo htmlspecialchars($_POST['phone'] ?? ''); ?>" placeholder="01012345678" class="w-full px-3.5 py-3 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-sm text-right focus:border-[#231F20] focus:bg-white transition">
                 </div>
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">البريد الإلكتروني (لاسترجاع الحساب) *</label>
-                <input type="email" name="email" required value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>" placeholder="name@gmail.com" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
+                <label class="block text-[11px] font-bold text-[#231F20] mb-1">البريد الإلكتروني (لاسترجاع الحساب) *</label>
+                <input type="email" name="email" required value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>" placeholder="name@gmail.com" class="w-full px-3.5 py-3 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-sm focus:border-[#231F20] focus:bg-white transition">
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold text-[#2A1A1A] mb-1">كلمة المرور (6 أحرف أو أكثر) *</label>
+                <label class="block text-[11px] font-bold text-[#231F20] mb-1">كلمة المرور (6 أحرف أو أكثر) *</label>
                 <div class="relative">
-                    <input type="password" id="reg-password" name="password" required minlength="6" placeholder="اختر كلمة مرور قوية" class="w-full px-3.5 py-3 pl-11 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-sm focus:border-[#CE2C2D] focus:bg-white transition">
-                    <button type="button" onclick="const i=document.getElementById('reg-password');i.type=i.type==='password'?'text':'password';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5B59] hover:text-[#CE2C2D]" aria-label="إظهار كلمة المرور">
+                    <input type="password" id="reg-password" name="password" required minlength="6" placeholder="اختر كلمة مرور قوية" class="w-full px-3.5 py-3 pl-11 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-sm focus:border-[#231F20] focus:bg-white transition">
+                    <button type="button" onclick="const i=document.getElementById('reg-password');i.type=i.type==='password'?'text':'password';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6561] hover:text-[#B92B2F]" aria-label="إظهار كلمة المرور">
                         <i class="fa-regular fa-eye text-sm"></i>
                     </button>
                 </div>
@@ -189,36 +189,36 @@ include 'header.php';
 
             <div class="pt-3 border-t border-gray-100 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#CE2C2D]"><i class="fa-solid fa-location-dot text-[#FABC2A] ml-1"></i> عنوان التوصيل الافتراضي</span>
-                    <span class="text-[10px] font-semibold bg-[#FFF8EB] text-[#9E6E08] px-2.5 py-0.5 rounded-full border border-[#FABC2A]/30">القاهرة • الجيزة • العبور • العاشر</span>
+                    <span class="text-xs font-bold text-[#B92B2F]"><i class="fa-solid fa-location-dot text-[#C99628] ml-1"></i> عنوان التوصيل الافتراضي</span>
+                    <span class="text-[10px] font-semibold bg-[#FBF6EA] text-[#8A6719] px-2.5 py-0.5 rounded-full border border-[#E6E0D8]">القاهرة • الجيزة • العبور • العاشر</span>
                 </div>
 
-                <select name="gov_id" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-xs text-[#2A1A1A] focus:border-[#CE2C2D] focus:bg-white">
+                <select name="gov_id" class="w-full px-3.5 py-3 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-xs text-[#231F20] focus:border-[#231F20] focus:bg-white">
                     <option value="">اختر المحافظة (اختياري الآن)</option>
                     <?php foreach ($govs as $g): ?>
                         <option value="<?php echo $g['id']; ?>" <?php echo (($_POST['gov_id'] ?? '') == $g['id']) ? 'selected' : ''; ?>><?php echo htmlspecialchars($g['gov_name']); ?></option>
                     <?php endforeach; ?>
                 </select>
 
-                <input type="text" name="street" value="<?php echo htmlspecialchars($_POST['street'] ?? ''); ?>" placeholder="الشارع / المنطقة / الحي" class="w-full px-3.5 py-3 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-2xl text-xs focus:border-[#CE2C2D] focus:bg-white transition">
+                <input type="text" name="street" value="<?php echo htmlspecialchars($_POST['street'] ?? ''); ?>" placeholder="الشارع / المنطقة / الحي" class="w-full px-3.5 py-3 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-2xl text-xs focus:border-[#231F20] focus:bg-white transition">
 
                 <div class="grid grid-cols-3 gap-2.5">
-                    <input type="text" name="building" value="<?php echo htmlspecialchars($_POST['building'] ?? ''); ?>" placeholder="عمارة" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-xl text-xs text-center focus:border-[#CE2C2D] focus:bg-white">
-                    <input type="text" name="floor" value="<?php echo htmlspecialchars($_POST['floor'] ?? ''); ?>" placeholder="دور" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-xl text-xs text-center focus:border-[#CE2C2D] focus:bg-white">
-                    <input type="text" name="apartment" value="<?php echo htmlspecialchars($_POST['apartment'] ?? ''); ?>" placeholder="شقة" class="w-full px-3 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-xl text-xs text-center focus:border-[#CE2C2D] focus:bg-white">
+                    <input type="text" name="building" value="<?php echo htmlspecialchars($_POST['building'] ?? ''); ?>" placeholder="عمارة" class="w-full px-3 py-2.5 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-xl text-xs text-center focus:border-[#231F20] focus:bg-white">
+                    <input type="text" name="floor" value="<?php echo htmlspecialchars($_POST['floor'] ?? ''); ?>" placeholder="دور" class="w-full px-3 py-2.5 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-xl text-xs text-center focus:border-[#231F20] focus:bg-white">
+                    <input type="text" name="apartment" value="<?php echo htmlspecialchars($_POST['apartment'] ?? ''); ?>" placeholder="شقة" class="w-full px-3 py-2.5 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-xl text-xs text-center focus:border-[#231F20] focus:bg-white">
                 </div>
 
-                <input type="text" name="landmark" value="<?php echo htmlspecialchars($_POST['landmark'] ?? ''); ?>" placeholder="أقرب علامة مميزة (اختياري)" class="w-full px-3.5 py-2.5 border border-[#CE2C2D]/15 bg-[#FBF7F2] outline-none rounded-xl text-xs focus:border-[#CE2C2D] focus:bg-white">
+                <input type="text" name="landmark" value="<?php echo htmlspecialchars($_POST['landmark'] ?? ''); ?>" placeholder="أقرب علامة مميزة (اختياري)" class="w-full px-3.5 py-2.5 border border-[#E6E0D8] bg-[#F7F5F2] outline-none rounded-xl text-xs focus:border-[#231F20] focus:bg-white">
             </div>
 
-            <button type="submit" name="register_submit" class="w-full bg-[#CE2C2D] hover:bg-[#8F1D1E] text-white font-bold py-3.5 mt-2 rounded-full shadow-md transition text-sm cursor-pointer">
+            <button type="submit" name="register_submit" class="w-full bg-[#B92B2F] hover:bg-[#231F20] text-white font-bold py-3.5 mt-2 rounded-full shadow-md transition text-sm cursor-pointer">
                 إنشاء حسابي الآن
             </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-gray-100 text-center text-xs text-[#6E5B59]">
+        <div class="mt-6 pt-5 border-t border-gray-100 text-center text-xs text-[#6E6561]">
             عندك حساب بالفعل؟
-            <a href="login.php<?php echo $safe_next !== 'index.php' ? '?next=' . urlencode($safe_next) : ''; ?>" class="text-[#CE2C2D] hover:text-[#A61C1E] font-extrabold underline underline-offset-4 mr-1">تسجيل الدخول</a>
+            <a href="login.php<?php echo $safe_next !== 'index.php' ? '?next=' . urlencode($safe_next) : ''; ?>" class="text-[#B92B2F] hover:text-[#982025] font-extrabold underline underline-offset-4 mr-1">تسجيل الدخول</a>
         </div>
     </div>
 </div>

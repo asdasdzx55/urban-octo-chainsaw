@@ -43,7 +43,7 @@ if (empty($gallery) && $resolved_main_image !== '') {
 $p['image_url'] = $resolved_main_image;
 if (empty($gallery) && !isAdmin()) {
     http_response_code(404);
-    die("<div style='direction:rtl; text-align:center; padding:60px 20px; font-family:tahoma;'><h2 style='color:#1f2937;'>عذراً، هذا المنتج غير معروض بالمتجر الإلكتروني حالياً.</h2><p style='color:#6b7280; margin:12px 0 24px;'>يتم نشر المنتجات على المتجر فور تجهيز صورها الرسمية.</p><a href='shop.php' style='display:inline-block; background:#1f2937; color:#D4AF37; padding:12px 24px; border-radius:12px; text-decoration:none; font-weight:bold;'>العودة لتصفح المتجر</a></div>");
+    die("<div style='direction:rtl; text-align:center; padding:60px 20px; font-family:tahoma;'><h2 style='color:#1f2937;'>عذراً، هذا المنتج غير معروض بالمتجر الإلكتروني حالياً.</h2><p style='color:#6b7280; margin:12px 0 24px;'>يتم نشر المنتجات على المتجر فور تجهيز صورها الرسمية.</p><a href='shop.php' style='display:inline-block; background:#1f2937; color:#B92B2F; padding:12px 24px; border-radius:12px; text-decoration:none; font-weight:bold;'>العودة لتصفح المتجر</a></div>");
 }
 if (empty($gallery)) {
     $gallery = [['image_path' => 'placeholder.php?w=800&h=1000']];
@@ -128,8 +128,8 @@ include 'header.php';
     .product-thumb-btn:hover,
     .product-thumb-btn.is-active {
         opacity: 1;
-        border-color: #CE2C2D;
-        box-shadow: 0 2px 8px rgba(206, 44, 45, 0.28);
+        border-color: #B92B2F;
+        box-shadow: 0 2px 8px rgba(35, 31, 32, 0.28);
     }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }

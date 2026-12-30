@@ -236,6 +236,17 @@ class SyrianHomeAPI {
   }
 
   /**
+   * 10.2 Quick update product unit type (تحويل سريع بين ميزان وقطعة)
+   */
+  async updateProductUnit(productId, isWeight) {
+    return await this.post('update_product_unit', {
+      product_id: productId,
+      is_weight_based: isWeight ? 1 : 0,
+      unit_type: isWeight ? 'weight' : 'piece'
+    });
+  }
+
+  /**
    * 11. Record General Operating Expense
    */
   async recordExpense(expensePayload) {

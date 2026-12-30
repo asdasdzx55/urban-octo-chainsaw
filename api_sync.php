@@ -4170,6 +4170,44 @@ try {
             ], JSON_UNESCAPED_UNICODE);
             break;
 
+        // ============================================================
+        // 3.06 تعديل سريع لوحدة الصنف (ميزان / قطعة) من كارت الكاشير
+        // ============================================================
+        case 'update_product_unit':
+            $data = !empty($json_payload) ? $json_payload : $_POST;
+            $productId = (int)($data['product_id'] ?? 0);
+            $rawUnit = trim((string)($data['unit_type'] ?? ''));
+            $isWeight = (!empty($data['is_weight_based']) || $rawUnit === 'weight' || $rawUnit === 'وزن' || $rawUnit === 'ميزان') ? 1 : 0;
+            $unitType = $isWeight ? 'weight' : 'piece';
+            $weightUnit = $isWeight ? 'كيلو' : 'قطعة';
+
+            if ($productId <= 0) {
+                echo json_encode(['success' => false, 'error' => 'معرف الصنف غير صحيح'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $chkStmt = $pdo->prepare("SELECT id, name FROM products WHERE id = ? LIMIT 1");
+            $chkStmt->execute([$productId]);
+            $prodRow = $chkStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$prodRow) {
+                echo json_encode(['success' => false, 'error' => 'الصنف غير موجود في قاعدة البيانات'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $upStmt = $pdo->prepare("UPDATE products SET is_weight_based = ?, unit_type = ?, weight_unit = ? WHERE id = ?");
+            $upStmt->execute([$isWeight, $unitType, $weightUnit, $productId]);
+
+            echo json_encode([
+                'success' => true,
+                'message' => $isWeight ? 'تم تحويل الصنف إلى ميزان (كيلو)' : 'تم تحويل الصنف إلى قطعة',
+                'product_id' => $productId,
+                'name' => $prodRow['name'],
+                'is_weight_based' => $isWeight,
+                'unit_type' => $unitType,
+                'weight_unit' => $weightUnit
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
 
         // ============================================================
         // 3.1 حذف منتج من المتجر الإلكتروني

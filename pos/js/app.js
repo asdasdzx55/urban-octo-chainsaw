@@ -431,10 +431,19 @@ class App {
           <!-- Top Badges Row -->
           <div class="flex items-center justify-between gap-1 text-[10px]">
             <div class="flex items-center gap-1 flex-wrap">
-              ${isWeight 
-                ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-bold border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-1"><span>⚖️</span> <span>وزن</span></span>` 
-                : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200/60 dark:border-indigo-800/60 flex items-center gap-1"><span>📦</span> <span>قطعة</span></span>`
-              }
+              <button type="button"
+                      data-unit-badge="${p.id}"
+                      title="اضغط مطولاً للتعديل بين ميزان وقطعة"
+                      onpointerdown="window.app.startUnitBadgeHold(event, ${p.id}, this)"
+                      onpointerup="window.app.cancelUnitBadgeHold(this)"
+                      onpointerleave="window.app.cancelUnitBadgeHold(this)"
+                      onpointercancel="window.app.cancelUnitBadgeHold(this)"
+                      oncontextmenu="event.preventDefault(); event.stopPropagation(); window.app.openQuickUnitModal(${p.id}); return false;"
+                      onclick="window.app.onUnitBadgeClick(event, ${p.id})"
+                      class="px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 cursor-pointer select-none touch-none transition-transform duration-150 ${isWeight ? 'bg-[#FBF6EA] dark:bg-amber-950/70 text-[#8A6719] dark:text-amber-300 border-[#E6D9B8] dark:border-amber-800/60' : 'bg-[#F2EFEA] dark:bg-white/10 text-[#4A4240] dark:text-gray-200 border-[#E2DDD5] dark:border-white/15'}">
+                <i data-lucide="${isWeight ? 'scale' : 'package'}" class="w-3 h-3 shrink-0"></i>
+                <span>${isWeight ? 'ميزان' : 'قطعة'}</span>
+              </button>
               ${hasPack ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 font-bold text-[9px]">دستة</span>` : ''}
             </div>
             <span class="font-bold px-2 py-0.5 rounded-full font-mono ${isLowStock ? 'bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-400 border border-rose-200 dark:border-rose-800' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'}">
@@ -505,14 +514,170 @@ class App {
   }
 
   onProductCardClick(productId) {
+    if (this._suppressNextCardClick) {
+      this._suppressNextCardClick = false;
+      return;
+    }
     const product = this.products.find(p => Number(p.id) === Number(productId));
     if (product) {
-      const isWeight = product.unit_type === 'weight' || product.unit === 'كجم' || product.is_weight;
+      const isWeight = product.unit_type === 'weight' || product.unit === 'كجم' || product.is_weight || product.is_weight_based == 1;
       if (isWeight) {
         this.openWeightModal(product, 0.250, false);
       } else {
         window.posScanner?.playSuccessBeep();
         window.cart?.addItem(product, 1);
+      }
+    }
+  }
+
+  /* ==================== LONG-PRESS QUICK UNIT EDIT (ميزان / قطعة) ==================== */
+  startUnitBadgeHold(event, productId, el) {
+    // Only trigger on primary mouse button or touch/pen
+    if (event && event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event) event.stopPropagation();
+    this.cancelUnitBadgeHold(el);
+    this._unitHoldTriggered = false;
+    if (el) {
+      el.classList.add('scale-90', 'ring-2', 'ring-[#B92B2F]/50');
+    }
+    this._unitHoldEl = el;
+    this._unitHoldTimer = setTimeout(() => {
+      this._unitHoldTriggered = true;
+      this._suppressNextCardClick = true;
+      if (el) el.classList.remove('scale-90', 'ring-2', 'ring-[#B92B2F]/50');
+      try { navigator.vibrate?.(35); } catch (e) {}
+      this.openQuickUnitModal(productId);
+    }, 480);
+  }
+
+  cancelUnitBadgeHold(el) {
+    if (this._unitHoldTimer) {
+      clearTimeout(this._unitHoldTimer);
+      this._unitHoldTimer = null;
+    }
+    const target = el || this._unitHoldEl;
+    if (target) target.classList.remove('scale-90', 'ring-2', 'ring-[#B92B2F]/50');
+  }
+
+  onUnitBadgeClick(event, productId) {
+    if (this._unitHoldTriggered) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      this._unitHoldTriggered = false;
+      setTimeout(() => { this._suppressNextCardClick = false; }, 120);
+      return;
+    }
+    // Short tap adds to cart normally
+    if (event) event.stopPropagation();
+    this.onProductCardClick(productId);
+  }
+
+  openQuickUnitModal(productId) {
+    const product = this.products.find(p => Number(p.id) === Number(productId));
+    if (!product) return;
+    const isWeight = product.unit_type === 'weight' || product.unit === 'كجم' || product.is_weight || product.is_weight_based == 1;
+    this._quickUnitProduct = product;
+    this._quickUnitSelected = isWeight ? 'weight' : 'piece';
+
+    const modal = document.getElementById('quick-unit-edit-modal');
+    const nameEl = document.getElementById('quick-unit-prod-name');
+    const currentEl = document.getElementById('quick-unit-current-label');
+    if (nameEl) nameEl.textContent = product.name;
+    if (currentEl) currentEl.textContent = isWeight ? 'الوضع الحالي: ميزان (كيلو)' : 'الوضع الحالي: قطعة';
+
+    this.selectQuickUnitOption(this._quickUnitSelected);
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons({ root: modal });
+    }
+  }
+
+  selectQuickUnitOption(unitType) {
+    this._quickUnitSelected = unitType === 'weight' ? 'weight' : 'piece';
+    const wBtn = document.getElementById('quick-unit-opt-weight');
+    const pBtn = document.getElementById('quick-unit-opt-piece');
+    const activeCls = ['bg-[#231F20]', 'text-white', 'border-[#231F20]', 'shadow-sm'];
+    const idleCls = ['bg-[#F7F5F2]', 'text-[#231F20]', 'border-[#E2DDD5]', 'dark:bg-white/5', 'dark:text-gray-200', 'dark:border-white/15'];
+    if (wBtn) {
+      wBtn.classList.remove(...activeCls, ...idleCls);
+      wBtn.classList.add(...(this._quickUnitSelected === 'weight' ? activeCls : idleCls));
+    }
+    if (pBtn) {
+      pBtn.classList.remove(...activeCls, ...idleCls);
+      pBtn.classList.add(...(this._quickUnitSelected === 'piece' ? activeCls : idleCls));
+    }
+  }
+
+  closeQuickUnitModal() {
+    const modal = document.getElementById('quick-unit-edit-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    this._quickUnitProduct = null;
+  }
+
+  async saveQuickUnit() {
+    const product = this._quickUnitProduct;
+    if (!product) return;
+    const isWeight = this._quickUnitSelected === 'weight';
+    const saveBtn = document.getElementById('quick-unit-save-btn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.dataset.orig = saveBtn.innerHTML;
+      saveBtn.textContent = 'جاري الحفظ...';
+    }
+
+    try {
+      const res = await window.api.updateProductUnit(product.id, isWeight);
+      if (res && res.success) {
+        const idx = this.products.findIndex(p => Number(p.id) === Number(product.id));
+        if (idx >= 0) {
+          this.products[idx] = {
+            ...this.products[idx],
+            is_weight_based: isWeight ? 1 : 0,
+            is_weight: isWeight,
+            unit_type: isWeight ? 'weight' : 'piece',
+            unit: isWeight ? 'كجم' : 'قطعة',
+            weight_unit: isWeight ? 'كيلو' : 'قطعة'
+          };
+          try { localStorage.setItem('syrian_home_products', JSON.stringify(this.products)); } catch (e) {}
+        }
+        if (Array.isArray(this._detailedFilteredList)) {
+          const dIdx = this._detailedFilteredList.findIndex(p => Number(p.id) === Number(product.id));
+          if (dIdx >= 0) {
+            this._detailedFilteredList[dIdx] = {
+              ...this._detailedFilteredList[dIdx],
+              is_weight_based: isWeight ? 1 : 0,
+              is_weight: isWeight,
+              unit_type: isWeight ? 'weight' : 'piece',
+              unit: isWeight ? 'كجم' : 'قطعة',
+              weight_unit: isWeight ? 'كيلو' : 'قطعة'
+            };
+          }
+          const advOpen = document.getElementById('advanced-search-panel') && !document.getElementById('advanced-search-panel').classList.contains('hidden');
+          if (advOpen && this._detailedFilteredList.length) {
+            this.renderProductsWithList(this._detailedFilteredList);
+          } else {
+            this.renderProducts();
+          }
+        } else {
+          this.renderProducts();
+        }
+        this.closeQuickUnitModal();
+        this.showToast(`تم تحويل "${product.name}" إلى ${isWeight ? 'ميزان (كيلو)' : 'قطعة'}`, 'success');
+      } else {
+        this.showToast(res?.error || 'تعذر حفظ التعديل، جرب مرة أخرى', 'error');
+      }
+    } catch (e) {
+      this.showToast('تعذر الاتصال بالسيرفر لتحديث الصنف', 'error');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        if (saveBtn.dataset.orig) saveBtn.innerHTML = saveBtn.dataset.orig;
       }
     }
   }
@@ -782,7 +947,18 @@ class App {
               <span class="text-xs sm:text-sm font-black text-indigo-600 dark:text-indigo-400 font-mono">
                 ${price.toFixed(2)} <span class="text-[10px] font-normal text-gray-500">ج.م</span>
               </span>
-              ${isWeight ? '<span class="text-[9px] text-amber-600 dark:text-amber-400 font-bold">⚖️ وزن ميزان</span>' : ''}
+              <button type="button"
+                      title="اضغط مطولاً للتعديل بين ميزان وقطعة"
+                      onpointerdown="window.app.startUnitBadgeHold(event, ${Number(p.id)}, this)"
+                      onpointerup="window.app.cancelUnitBadgeHold(this)"
+                      onpointerleave="window.app.cancelUnitBadgeHold(this)"
+                      onpointercancel="window.app.cancelUnitBadgeHold(this)"
+                      oncontextmenu="event.preventDefault(); event.stopPropagation(); window.app.openQuickUnitModal(${Number(p.id)}); return false;"
+                      onclick="window.app.onUnitBadgeClick(event, ${Number(p.id)})"
+                      class="mt-0.5 self-start px-1.5 py-0.5 rounded-full text-[9px] font-bold border flex items-center gap-1 cursor-pointer select-none touch-none transition-transform duration-150 ${isWeight ? 'bg-[#FBF6EA] dark:bg-amber-950/70 text-[#8A6719] dark:text-amber-300 border-[#E6D9B8]' : 'bg-[#F2EFEA] dark:bg-white/10 text-[#6E6561] dark:text-gray-300 border-[#E2DDD5]'}">
+                <i data-lucide="${isWeight ? 'scale' : 'package'}" class="w-2.5 h-2.5 shrink-0"></i>
+                <span>${isWeight ? 'ميزان' : 'قطعة'}</span>
+              </button>
             </div>
 
             <button type="button" class="w-7 h-7 rounded-xl bg-indigo-50 group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white dark:bg-gray-700 dark:group-hover:bg-indigo-600 dark:text-gray-300 dark:group-hover:text-white flex items-center justify-center transition-all shadow-2xs pointer-events-none">

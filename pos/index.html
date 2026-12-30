@@ -125,7 +125,7 @@
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '3.8.0';
+    window.APP_VERSION = '3.8.1';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -474,7 +474,7 @@
           <span>قفل الكاشير</span>
         </button>
 
-        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v3.8.0</p>
+        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v3.8.1</p>
       </div>
 
     </div>
@@ -6143,12 +6143,48 @@
     </div>
   </div>
 
+  <!-- ==================== QUICK UNIT EDIT MODAL (تحرير سريع: ميزان / قطعة) ==================== -->
+  <div id="quick-unit-edit-modal" class="fixed inset-0 z-[80] bg-black/55 hidden items-center justify-center p-4" onclick="if(event.target === this) window.app?.closeQuickUnitModal()">
+    <div class="bg-white dark:bg-[#1E1B1C] rounded-3xl w-full max-w-xs p-5 shadow-2xl border border-[#EAE5DE] dark:border-white/10 text-right space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-black text-[#231F20] dark:text-white">تعديل نوع الصنف</h3>
+          <p id="quick-unit-prod-name" class="text-xs font-bold text-[#4A4240] dark:text-gray-300 mt-1 line-clamp-2"></p>
+          <p id="quick-unit-current-label" class="text-[11px] text-[#6E6561] dark:text-gray-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="window.app?.closeQuickUnitModal()" class="w-8 h-8 rounded-xl bg-[#F2EFEA] dark:bg-white/10 text-[#6E6561] hover:text-[#231F20] dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="quick-unit-opt-weight" onclick="window.app?.selectQuickUnitOption('weight')" class="py-3.5 px-3 rounded-2xl border font-bold text-xs flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="scale" class="w-5 h-5"></i>
+          <span>ميزان (كيلو)</span>
+        </button>
+        <button type="button" id="quick-unit-opt-piece" onclick="window.app?.selectQuickUnitOption('piece')" class="py-3.5 px-3 rounded-2xl border font-bold text-xs flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="package" class="w-5 h-5"></i>
+          <span>قطعة</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="window.app?.closeQuickUnitModal()" class="flex-1 py-2.5 rounded-xl bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-gray-200 font-bold text-xs transition cursor-pointer">
+          إلغاء
+        </button>
+        <button type="button" id="quick-unit-save-btn" onclick="window.app?.saveQuickUnit()" class="flex-1 py-2.5 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white font-bold text-xs transition cursor-pointer">
+          حفظ التعديل
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Thermal Print Invisible Target Area -->
   <div id="receipt-print-area"></div>
 
   <!-- Application Scripts -->
   <script src="js/barcode-parser.js?v=2.9.2"></script>
-  <script src="js/api.js?v=3.7.1"></script>
+  <script src="js/api.js?v=3.8.1"></script>
   <script src="js/sync-manager.js?v=3.6.6"></script>
   <script src="js/pos-scanner.js?v=2.7.5"></script>
   <script src="js/settings.js?v=3.6.8"></script>
@@ -6165,7 +6201,7 @@
   <script src="js/pwa.js?v=3.2.2"></script>
   <script src="js/auth.js?v=2.7.5"></script>
   <script src="js/customers.js?v=3.6.0"></script>
-  <script src="js/app.js?v=3.6.3"></script>
+  <script src="js/app.js?v=3.8.1"></script>
   <!-- ==================== PURCHASE INVOICE DETAILS MODAL (تفاصيل وأصناف فاتورة الشراء) ==================== -->
   <div id="purchase-details-modal" class="fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 hidden" onclick="if(event.target === this) window.expensesController?.closePurchaseDetailsModal()">
     <div class="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-150 text-right">

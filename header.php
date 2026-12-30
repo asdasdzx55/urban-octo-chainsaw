@@ -291,8 +291,9 @@ if (!defined('SH_ASSET_VER')) {
             position: static !important;
         }
 
-        /* Legacy compatibility helpers mapped to new palette */
-        .bg-[#231F20] { background: linear-gradient(135deg, #B92B2F 0%, #982025 100%); }
+        /* Legacy compatibility helpers mapped to calm Syrian House palette */
+        .bg-gold-gradient { background: linear-gradient(135deg, #B92B2F 0%, #982025 100%); color: #FFFFFF; }
+        .bg-gold-gradient:hover, .bg-gold-gradient-hover:hover { background: linear-gradient(135deg, #982025 0%, #7F191D 100%); }
         .btn-shine { position: relative; overflow: hidden; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

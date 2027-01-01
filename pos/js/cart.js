@@ -2356,13 +2356,16 @@ class POSCart {
     this.orderType = (val === 'delivery') ? 'delivery' : 'hall';
     const statusText = document.getElementById('ds-status-indicator-text');
     if (statusText) {
-      statusText.textContent = this.orderType === 'delivery' ? 'فاتورة مبيعات : دليفرى' : 'فاتورة مبيعات : نقدى';
+      statusText.textContent = this.orderType === 'delivery' ? 'فاتورة مبيعات : دليفري' : 'فاتورة مبيعات : نقدي';
     }
     const delivFeeDisplay = document.getElementById('ds-delivery-fee-display');
     if (delivFeeDisplay) {
       delivFeeDisplay.value = this.orderType === 'delivery' ? parseFloat(this.deliveryFee || 0).toFixed(2) : '0.00';
     }
     this.render();
+    if (this.orderType === 'delivery' && Array.isArray(this.items) && this.items.length > 0 && window.app?.openCheckoutModal) {
+      window.app.openCheckoutModal();
+    }
   }
 
   removeLastItem() {

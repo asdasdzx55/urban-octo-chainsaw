@@ -337,6 +337,18 @@ button:active, .mobile-tab-btn:active {
   border-color: rgba(255, 255, 255, 0.15);
 }
 
+.ds-win-input option,
+select option {
+  background-color: #FFFFFF;
+  color: #231F20;
+}
+
+.dark .ds-win-input option,
+.dark select option {
+  background-color: #1E1B1C;
+  color: #FFFFFF;
+}
+
 .ds-win-input:focus {
   border-color: #231F20;
   background-color: #FFFFFF;

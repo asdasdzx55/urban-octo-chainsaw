@@ -120,12 +120,12 @@
   <link rel="icon" type="image/png" href="icons/icon-96.png?v=20261231">
 
   <!-- Custom POS Styles -->
-  <link rel="stylesheet" href="css/pos.css?v=4.0.1">
+  <link rel="stylesheet" href="css/pos.css?v=4.0.2">
   <link rel="stylesheet" href="css/receipt.css?v=2.8.2">
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '4.0.1';
+    window.APP_VERSION = '4.0.2';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -533,7 +533,7 @@
           <span>قفل الكاشير</span>
         </button>
 
-        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v4.0.1</p>
+        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v4.0.2</p>
       </div>
 
     </div>
@@ -4601,21 +4601,21 @@
       </div>
 
       <!-- Order Type Switcher (Hall / In-Store vs Home Delivery) -->
-      <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 dark:bg-gray-700/60 rounded-2xl shrink-0">
-        <button type="button" onclick="window.app.setOrderType('hall')" id="btn-ordertype-hall" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs flex items-center justify-center gap-2 transition">
+      <div class="grid grid-cols-2 gap-2 p-1 bg-[#F2EFEA] dark:bg-white/10 rounded-2xl shrink-0">
+        <button type="button" onclick="window.app.setOrderType('hall')" id="btn-ordertype-hall" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#B92B2F] text-white shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
           <i data-lucide="store" class="w-4 h-4"></i>
           <span>استلام بالمحل / صالة</span>
         </button>
-        <button type="button" onclick="window.app.setOrderType('delivery')" id="btn-ordertype-delivery" class="py-2.5 px-3 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 transition hover:bg-gray-200 dark:hover:bg-gray-600">
-          <i data-lucide="bike" class="w-4 h-4 text-emerald-500"></i>
-          <span>🛵 دليفري وتوصيل</span>
+        <button type="button" onclick="window.app.setOrderType('delivery')" id="btn-ordertype-delivery" class="py-2.5 px-3 rounded-xl text-xs font-bold text-[#4A4240] dark:text-gray-200 flex items-center justify-center gap-2 transition hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
+          <i data-lucide="bike" class="w-4 h-4"></i>
+          <span>دليفري وتوصيل</span>
         </button>
       </div>
 
       <!-- Total Amount Banner -->
-      <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between shrink-0">
-        <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">المبلغ الإجمالي للفاتورة:</span>
-        <span id="checkout-modal-total" class="text-xl font-black text-indigo-600 dark:text-indigo-400 font-mono">0.00 ج.م</span>
+      <div class="p-3.5 rounded-2xl bg-[#F7F5F2] dark:bg-[#151313] border border-[#E6E0D8] dark:border-white/10 flex items-center justify-between shrink-0">
+        <span class="text-xs font-bold text-[#4A4240] dark:text-gray-300">المبلغ الإجمالي للفاتورة:</span>
+        <span id="checkout-modal-total" class="text-xl font-black text-[#B92B2F] dark:text-[#EFCC7A] font-mono">0.00 ج.م</span>
       </div>
 
       <!-- ==================== 1. DELIVERY SECTION ==================== -->
@@ -6190,7 +6190,7 @@
   <script src="js/sync-manager.js?v=3.6.6"></script>
   <script src="js/pos-scanner.js?v=2.7.5"></script>
   <script src="js/settings.js?v=3.6.8"></script>
-  <script src="js/cart.js?v=4.0.1"></script>
+  <script src="js/cart.js?v=4.0.2"></script>
   <script src="js/categories.js?v=2.7.5"></script>
   <script src="js/inventory.js?v=3.7.0"></script>
   <script src="js/purchases.js?v=4.0.1"></script>
@@ -6204,7 +6204,7 @@
   <script src="js/pwa.js?v=3.2.2"></script>
   <script src="js/auth.js?v=2.7.5"></script>
   <script src="js/customers.js?v=3.6.0"></script>
-  <script src="js/app.js?v=3.8.1"></script>
+  <script src="js/app.js?v=4.0.2"></script>
   <!-- ==================== PURCHASE INVOICE DETAILS MODAL (تفاصيل وأصناف فاتورة الشراء) ==================== -->
   <div id="purchase-details-modal" class="fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 hidden" onclick="if(event.target === this) window.expensesController?.closePurchaseDetailsModal()">
     <div class="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-150 text-right">
@@ -6487,41 +6487,41 @@
     </div>
   </div>
 
-  <!-- ==================== DREAMSOFT PRODUCT SEARCH MODAL (F1) ==================== -->
-  <div id="ds-product-search-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-5 hidden">
-    <div class="w-full max-w-4xl bg-[#cce4f7] rounded-xl border-2 border-sky-400 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden select-none animate-in fade-in zoom-in-95 duration-150">
+  <!-- ==================== PRODUCT SEARCH MODAL (F1 - Calm Syrian House Edition) ==================== -->
+  <div id="ds-product-search-modal" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target === this) window.app?.closeDsProductSearchModal()">
+    <div class="w-full max-w-4xl bg-white dark:bg-[#1E1B1C] rounded-2xl border border-[#E6E0D8] dark:border-white/10 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden select-none">
       
       <!-- Modal Title Bar -->
-      <div class="px-3 py-2 bg-gradient-to-r from-sky-200 via-blue-200 to-sky-300 border-b border-sky-400 flex items-center justify-between">
+      <div class="px-4 py-2.5 bg-[#231F20] text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-          <span class="w-5 h-5 rounded bg-blue-700 text-white flex items-center justify-center text-xs font-bold">🔍</span>
-          <h3 class="text-xs font-black text-blue-950">شاشة البحث عن الأصناف - دريم سوفت (F1)</h3>
+          <i data-lucide="search" class="w-4 h-4 text-[#EFCC7A]"></i>
+          <h3 class="text-xs sm:text-sm font-black text-white">البحث عن الأصناف (F1)</h3>
         </div>
-        <button type="button" onclick="window.app?.closeDsProductSearchModal()" class="w-6 h-6 rounded bg-rose-500 hover:bg-rose-600 text-white font-bold flex items-center justify-center text-xs cursor-pointer shadow-2xs">✕</button>
+        <button type="button" onclick="window.app?.closeDsProductSearchModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#B92B2F] text-white flex items-center justify-center cursor-pointer transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
 
       <!-- Search Controls Bar -->
-      <div class="p-3 bg-gradient-to-b from-sky-100 to-sky-200 border-b border-sky-300 flex flex-col sm:flex-row items-center gap-2.5">
+      <div class="p-3 bg-[#F7F5F2] dark:bg-[#151313] border-b border-[#EAE5DE] dark:border-white/10 flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
         <div class="flex-1 w-full flex items-center gap-2">
-          <label class="ds-win-label text-blue-950 font-black shrink-0">اسم / كود الصنف:</label>
-          <div class="relative flex-1">
-            <input type="search" id="ds-modal-search-input" autocomplete="off" placeholder="اكتب للبحث بالاسم أو الباركود أو الكود..." oninput="window.app?.filterDsSearchModal(this.value)" onkeydown="window.app?.handleDsSearchKeydown(event)" class="ds-win-input w-full text-sm font-bold text-blue-900 border-2 border-blue-500 focus:bg-yellow-50 focus:border-blue-700 shadow-inner px-3 py-1.5">
-          </div>
+          <label class="ds-win-label shrink-0">اسم / كود الصنف:</label>
+          <input type="search" id="ds-modal-search-input" autocomplete="off" placeholder="اكتب للبحث بالاسم أو الباركود أو الكود..." oninput="window.app?.filterDsSearchModal(this.value)" onkeydown="window.app?.handleDsSearchKeydown(event)" class="ds-win-input flex-1 text-sm font-bold border-2 border-[#231F20] dark:border-[#EFCC7A]/60 px-3 py-1.5">
         </div>
 
         <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-          <label class="ds-win-label text-blue-950">القسم:</label>
-          <select id="ds-modal-cat-filter" onchange="window.app?.filterDsSearchModal()" class="ds-win-input text-xs font-bold text-blue-900 bg-white">
+          <label class="ds-win-label">القسم:</label>
+          <select id="ds-modal-cat-filter" onchange="window.app?.filterDsSearchModal()" class="ds-win-input text-xs font-bold">
             <option value="">جميع الأقسام</option>
           </select>
-          <span id="ds-modal-results-badge" class="px-2 py-1 rounded bg-white border border-sky-400 font-mono font-bold text-xs text-blue-900">0 صنف</span>
+          <span id="ds-modal-results-badge" class="px-2.5 py-1 rounded-full bg-white dark:bg-white/10 border border-[#E2DDD5] dark:border-white/10 font-mono font-bold text-xs text-[#231F20] dark:text-[#EFCC7A] whitespace-nowrap">0 صنف</span>
         </div>
       </div>
 
       <!-- Results Table -->
-      <div class="flex-1 overflow-y-auto min-h-0 bg-[#e8ecf8]">
+      <div class="flex-1 overflow-y-auto min-h-0 bg-white dark:bg-[#1E1B1C]">
         <table class="ds-table-replica">
-          <thead class="sticky top-0 z-10 shadow-2xs">
+          <thead class="sticky top-0 z-10">
             <tr>
               <th class="w-8">م</th>
               <th class="w-24">كود الصنف</th>
@@ -6540,13 +6540,13 @@
       </div>
 
       <!-- Modal Footer Guide -->
-      <div class="ds-footer-bar flex items-center justify-between shrink-0 text-xs text-slate-700">
-        <div class="flex items-center gap-3">
-          <span>الأسهم <kbd class="px-1 rounded bg-white border">↑</kbd> <kbd class="px-1 rounded bg-white border">↓</kbd> للتنقل</span>
-          <span><kbd class="px-1.5 rounded bg-blue-600 text-white font-mono">Enter</kbd> أو <kbd class="px-1.5 rounded bg-emerald-600 text-white font-mono">نقرة مزدوجة</kbd> لإضافة الصنف للفاتورة</span>
-          <span><kbd class="px-1 rounded bg-white border">Esc</kbd> للخروج</span>
+      <div class="bg-[#EFECE6] dark:bg-[#2A2627] border-t border-[#E2DDD5] dark:border-white/10 px-3.5 py-2 flex items-center justify-between shrink-0 text-[11px] text-[#4A4240] dark:text-gray-300">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span>الأسهم <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">↓</kbd> للتنقل</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-[#B92B2F] text-white font-mono text-[10px]">Enter</kbd> أو نقرة مزدوجة للإضافة</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">Esc</kbd> للخروج</span>
         </div>
-        <button type="button" onclick="window.app?.closeDsProductSearchModal()" class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">إغلاق</button>
+        <button type="button" onclick="window.app?.closeDsProductSearchModal()" class="px-3 py-1 rounded-lg bg-[#231F20] hover:bg-[#151313] dark:bg-white/15 dark:hover:bg-white/25 text-white font-bold text-xs cursor-pointer">إغلاق</button>
       </div>
 
     </div>

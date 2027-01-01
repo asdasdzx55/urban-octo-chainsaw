@@ -1242,10 +1242,10 @@ class App {
     const inStorePayment = document.getElementById('checkout-instore-payment');
 
     if (type === 'delivery') {
-      btnDelivery?.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
-      btnDelivery?.classList.remove('text-gray-600', 'dark:text-gray-300');
-      btnHall?.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
-      btnHall?.classList.add('text-gray-600', 'dark:text-gray-300');
+      btnDelivery?.classList.add('bg-[#B92B2F]', 'text-white', 'shadow-sm');
+      btnDelivery?.classList.remove('text-[#4A4240]', 'text-gray-600', 'dark:text-gray-200', 'dark:text-gray-300', 'hover:bg-black/5', 'dark:hover:bg-white/10');
+      btnHall?.classList.remove('bg-[#B92B2F]', 'bg-indigo-600', 'text-white', 'shadow-sm', 'shadow-xs');
+      btnHall?.classList.add('text-[#4A4240]', 'dark:text-gray-200', 'hover:bg-black/5', 'dark:hover:bg-white/10');
 
       deliveryFields?.classList.remove('hidden');
       deliveryPayment?.classList.remove('hidden');
@@ -1266,10 +1266,10 @@ class App {
       }
       this.updateDeliveryPaymentUI();
     } else {
-      btnHall?.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
-      btnHall?.classList.remove('text-gray-600', 'dark:text-gray-300');
-      btnDelivery?.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
-      btnDelivery?.classList.add('text-gray-600', 'dark:text-gray-300');
+      btnHall?.classList.add('bg-[#B92B2F]', 'text-white', 'shadow-sm');
+      btnHall?.classList.remove('text-[#4A4240]', 'text-gray-600', 'dark:text-gray-200', 'dark:text-gray-300', 'hover:bg-black/5', 'dark:hover:bg-white/10');
+      btnDelivery?.classList.remove('bg-[#B92B2F]', 'bg-indigo-600', 'text-white', 'shadow-sm', 'shadow-xs');
+      btnDelivery?.classList.add('text-[#4A4240]', 'dark:text-gray-200', 'hover:bg-black/5', 'dark:hover:bg-white/10');
 
       deliveryFields?.classList.add('hidden');
       deliveryPayment?.classList.add('hidden');
@@ -1309,10 +1309,10 @@ class App {
     methods.forEach(m => {
       const el = document.getElementById(ids[m]);
       if (m === method) {
-        el?.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
-        el?.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300', 'border');
+        el?.classList.add('bg-[#B92B2F]', 'text-white', 'shadow-sm');
+        el?.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300', 'border', 'bg-indigo-600');
       } else {
-        el?.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
+        el?.classList.remove('bg-[#B92B2F]', 'bg-indigo-600', 'text-white', 'shadow-sm', 'shadow-xs');
         el?.classList.add('bg-white', 'dark:bg-gray-800', 'border', 'border-gray-200', 'dark:border-gray-600', 'text-gray-700', 'dark:text-gray-300');
       }
     });
@@ -1371,9 +1371,9 @@ class App {
 
     document.querySelectorAll('.pay-method-btn').forEach(btn => {
       if (btn.getAttribute('data-method') === method) {
-        btn.className = 'pay-method-btn flex-1 py-3 px-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md flex flex-col items-center justify-center gap-1';
+        btn.className = 'pay-method-btn flex-1 py-3 px-1.5 rounded-xl text-xs font-bold bg-[#B92B2F] text-white shadow-sm flex flex-col items-center justify-center gap-1 cursor-pointer';
       } else {
-        btn.className = 'pay-method-btn flex-1 py-3 px-1.5 rounded-xl text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex flex-col items-center justify-center gap-1';
+        btn.className = 'pay-method-btn flex-1 py-3 px-1.5 rounded-xl text-xs font-bold bg-[#F2EFEA] dark:bg-white/10 text-[#4A4240] dark:text-gray-200 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-[#E2DDD5] dark:hover:bg-white/15';
       }
     });
 
@@ -2079,8 +2079,7 @@ class App {
     if (displayList.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8" class="text-center py-10 text-slate-500 font-bold">
-            <span class="text-2xl block mb-1">🔍</span>
+          <td colspan="8" class="text-center py-10 text-[#6E6561] dark:text-gray-400 font-bold">
             لم يتم العثور على أصناف مطابقة لكلمة البحث
           </td>
         </tr>
@@ -2093,21 +2092,21 @@ class App {
       const code = p.local_code || p.barcode || p.id;
       const stockVal = parseFloat(p.stock || 0);
       const stockBadge = stockVal > 0 
-        ? `<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">${stockVal}</span>`
-        : `<span class="px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 font-mono font-bold text-[10px]">0</span>`;
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50 font-mono font-bold text-[10px]">${stockVal}</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-[#B92B2F] dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/50 font-mono font-bold text-[10px]">0</span>`;
 
       return `
-        <tr id="ds-modal-row-${idx}" onclick="window.app?.selectDsModalRowIndex(${idx})" ondblclick="window.app?.selectDsModalItem(${p.id})" class="ds-modal-row hover:bg-sky-100 cursor-pointer transition ${idx === 0 ? 'bg-sky-200/90 font-bold border-l-4 border-blue-600' : 'bg-white'}">
-          <td class="text-center font-mono text-slate-600 py-1.5 px-1 text-[11px]">${idx + 1}</td>
-          <td class="font-mono font-bold text-slate-800 py-1.5 px-2 text-[11px] truncate max-w-[95px]">${code}</td>
-          <td class="py-1.5 px-2 font-bold text-blue-950 text-xs truncate max-w-xs">${p.name}</td>
-          <td class="text-center text-slate-600 py-1.5 px-1 text-[11px] truncate max-w-[100px]">${p.category_name || p.category || '-'}</td>
-          <td class="text-center font-bold text-slate-700 py-1.5 px-1 text-[11px]">${p.unit || (isWeight ? 'كجم' : 'قطعة')}</td>
-          <td class="text-center font-mono font-black text-xs text-blue-900 py-1.5 px-2 whitespace-nowrap">${parseFloat(p.price || 0).toFixed(2)} ج.م</td>
-          <td class="text-center py-1.5 px-1">${stockBadge}</td>
-          <td class="text-center py-1.5 px-1">
-            <button type="button" onclick="event.stopPropagation(); window.app?.selectDsModalItem(${p.id})" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition active:scale-95 cursor-pointer">
-              <span>إضافة ↵</span>
+        <tr id="ds-modal-row-${idx}" onclick="window.app?.selectDsModalRowIndex(${idx})" ondblclick="window.app?.selectDsModalItem(${p.id})" class="ds-modal-row cursor-pointer transition ${idx === 0 ? '!bg-[#FBF1F1] dark:!bg-[#3A2627] font-bold' : 'bg-white dark:bg-[#1E1B1C]'} hover:bg-[#F2EFEA] dark:hover:bg-[#2F2A2B]">
+          <td class="text-center font-mono text-[#6E6561] dark:text-gray-400 py-2 px-1 text-[11px]">${idx + 1}</td>
+          <td class="font-mono font-bold text-[#4A4240] dark:text-gray-300 py-2 px-2 text-[11px] truncate max-w-[95px]">${code}</td>
+          <td class="py-2 px-2 font-bold text-[#231F20] dark:text-white text-xs truncate max-w-xs">${p.name}</td>
+          <td class="text-center text-[#6E6561] dark:text-gray-300 py-2 px-1 text-[11px] truncate max-w-[100px]">${p.category_name || p.category || '-'}</td>
+          <td class="text-center font-bold text-[#4A4240] dark:text-gray-300 py-2 px-1 text-[11px]">${p.unit || (isWeight ? 'كجم' : 'قطعة')}</td>
+          <td class="text-center font-mono font-black text-xs text-[#B92B2F] dark:text-[#EFCC7A] py-2 px-2 whitespace-nowrap">${parseFloat(p.price || 0).toFixed(2)} ج.م</td>
+          <td class="text-center py-2 px-1">${stockBadge}</td>
+          <td class="text-center py-2 px-1">
+            <button type="button" onclick="event.stopPropagation(); window.app?.selectDsModalItem(${p.id})" class="px-2.5 py-1 rounded-lg bg-[#B92B2F] hover:bg-[#982025] text-white font-bold text-[11px] transition active:scale-95 cursor-pointer whitespace-nowrap">
+              إضافة
             </button>
           </td>
         </tr>
@@ -2119,12 +2118,12 @@ class App {
     this._dsModalSelectedIdx = idx;
     document.querySelectorAll('.ds-modal-row').forEach((r, i) => {
       if (i === idx) {
-        r.classList.add('bg-sky-200/90', 'font-bold', 'border-l-4', 'border-blue-600');
-        r.classList.remove('bg-white');
+        r.classList.add('!bg-[#FBF1F1]', 'dark:!bg-[#3A2627]', 'font-bold');
+        r.classList.remove('bg-white', 'dark:bg-[#1E1B1C]');
         r.scrollIntoView({ block: 'nearest' });
       } else {
-        r.classList.remove('bg-sky-200/90', 'font-bold', 'border-l-4', 'border-blue-600');
-        r.classList.add('bg-white');
+        r.classList.remove('!bg-[#FBF1F1]', 'dark:!bg-[#3A2627]', 'font-bold');
+        r.classList.add('bg-white', 'dark:bg-[#1E1B1C]');
       }
     });
   }

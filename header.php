@@ -343,17 +343,27 @@ if (!defined('SH_ASSET_VER')) {
         }
         .sh-floating-dock > a,
         .sh-floating-dock > button {
-            flex: 1 1 0%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border: 0;
+            flex: 1 1 0% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 46px !important;
+            min-height: 46px !important;
+            margin: 0 !important;
+            border: 0 !important;
             background: transparent;
-            cursor: pointer;
+            cursor: pointer !important;
             border-radius: 999px !important;
-            padding: 5px 4px !important;
-            gap: 2px !important;
+            padding: 4px !important;
+            gap: 3px !important;
+            line-height: 1 !important;
+            font-family: 'IBM Plex Sans Arabic', sans-serif !important;
+            font-size: 13px !important;
+            vertical-align: middle !important;
+            box-sizing: border-box !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
             color: rgba(255, 255, 255, 0.72) !important;
             transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
             transform: none !important;
@@ -361,12 +371,19 @@ if (!defined('SH_ASSET_VER')) {
         }
         .sh-floating-dock > a i,
         .sh-floating-dock > button i {
-            font-size: 13px !important;
+            display: block !important;
+            font-size: 14px !important;
+            line-height: 1 !important;
+            height: 14px !important;
+            margin: 0 !important;
         }
         .sh-floating-dock > a span,
         .sh-floating-dock > button span {
-            font-size: 9px !important;
+            display: block !important;
+            font-size: 9.5px !important;
             font-weight: 600 !important;
+            line-height: 1.15 !important;
+            margin: 0 !important;
             font-family: 'IBM Plex Sans Arabic', sans-serif !important;
         }
         .sh-floating-dock > a > span.absolute,
@@ -770,8 +787,9 @@ if (!defined('SH_ASSET_VER')) {
                     const searchBtn = document.createElement('button');
                     searchBtn.type = 'button';
                     searchBtn.id = 'sh-dock-search-btn';
+                    searchBtn.className = 'flex flex-col items-center gap-1 transition-all duration-200';
                     searchBtn.setAttribute('aria-label', 'بحث عن منتج');
-                    searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><span>بحث</span>';
+                    searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass text-base"></i><span class="text-[9px] font-sans">بحث</span>';
                     searchBtn.addEventListener('click', openQuickSearch);
                     cartLink.replaceWith(searchBtn);
 

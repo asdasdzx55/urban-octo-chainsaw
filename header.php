@@ -790,7 +790,9 @@ if (!defined('SH_ASSET_VER')) {
             document.querySelectorAll('.sh-auto-gallery').forEach((box, cardIdx) => {
                 let imgs = [];
                 try { imgs = JSON.parse(box.getAttribute('data-images') || '[]'); } catch (e) {}
-                if (!Array.isArray(imgs) || imgs.length < 2) return;
+                if (!Array.isArray(imgs)) return;
+                imgs = imgs.filter(Boolean);
+                if (imgs.length < 2) return;
 
                 const imgA = box.querySelector('img.card-primary-img');
                 if (!imgA) return;
@@ -801,12 +803,19 @@ if (!defined('SH_ASSET_VER')) {
                     imgB = document.createElement('img');
                     imgB.className = 'card-hover-img w-full h-full object-cover';
                     imgB.alt = imgA.alt || '';
-                    imgB.style.opacity = '0';
                     imgA.parentElement.appendChild(imgB);
                 }
+                imgB.style.opacity = '0';
 
-                // Preload extra photos quietly so transitions never flash white
-                imgs.slice(1).forEach(src => { const pre = new Image(); pre.src = src; });
+                // Preload extra photos eagerly and track readiness so transitions NEVER flash white
+                const readySet = new Set([imgs[0]]);
+                const failedSet = new Set();
+                imgs.slice(1).forEach(src => {
+                    const pre = new Image();
+                    pre.onload = () => { readySet.add(src); };
+                    pre.onerror = () => { failedSet.add(src); };
+                    pre.src = src;
+                });
 
                 const dotsWrap = box.querySelector('.sh-gallery-dots');
                 const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.sh-gallery-dot')) : [];
@@ -820,11 +829,20 @@ if (!defined('SH_ASSET_VER')) {
                 box.addEventListener('touchstart', () => { paused = true; }, { passive: true });
                 box.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2000); }, { passive: true });
 
-                const startDelay = 1200 + ((cardIdx % 5) * 450);
+                const startDelay = 900 + ((cardIdx % 5) * 400);
                 setTimeout(() => {
                     setInterval(() => {
                         if (paused || document.hidden) return;
-                        idx = (idx + 1) % imgs.length;
+                        // Find next loaded image (skip any broken/unloaded URL so cards never flash blank)
+                        let nextIdx = -1;
+                        for (let step = 1; step < imgs.length; step++) {
+                            const cand = (idx + step) % imgs.length;
+                            if (failedSet.has(imgs[cand])) continue;
+                            if (readySet.has(imgs[cand])) { nextIdx = cand; break; }
+                        }
+                        if (nextIdx === -1) return;
+
+                        idx = nextIdx;
                         const nextSrc = imgs[idx];
                         if (!showingB) {
                             imgB.src = nextSrc;
@@ -838,7 +856,7 @@ if (!defined('SH_ASSET_VER')) {
                         if (dots.length === imgs.length) {
                             dots.forEach((d, di) => d.classList.toggle('active', di === idx));
                         }
-                    }, 2800);
+                    }, 2500);
                 }, startDelay);
             });
             // Real Road Distance (OSRM) + Priority City Override on checkout.php

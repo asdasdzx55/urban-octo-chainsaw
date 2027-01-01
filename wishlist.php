@@ -123,11 +123,24 @@ if (!empty($wishlist_ids)) {
         </div>
     <?php else: ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="wishlist-grid">
-            <?php $wish_variant_map = getProductVariantSummaryMap($pdo, array_column($wishlist_products, 'id')); ?>
-            <?php foreach ($wishlist_products as $p): $p['image_url'] = resolveProductDisplayImage($pdo, $p); $p_var_info = $wish_variant_map[(int)$p['id']] ?? null; ?>
+            <?php
+            $wish_variant_map = getProductVariantSummaryMap($pdo, array_column($wishlist_products, 'id'));
+            foreach ($wishlist_products as &$wp_ref) {
+                $wp_ref['image_url'] = resolveProductDisplayImage($pdo, $wp_ref);
+            }
+            unset($wp_ref);
+            $wish_images_map = getProductAllImagesMap($pdo, $wishlist_products);
+            ?>
+            <?php foreach ($wishlist_products as $p):
+                $p_var_info = $wish_variant_map[(int)$p['id']] ?? null;
+                $all_imgs = $wish_images_map[(int)$p['id']] ?? [];
+                if (empty($all_imgs) && !empty($p['image_url'])) $all_imgs = [$p['image_url']];
+                $first_img = $all_imgs[0] ?? 'placeholder.php?w=600&h=600';
+                $second_img = $all_imgs[1] ?? '';
+            ?>
                 <div class="product-card group relative flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm border border-royal-gold/10 p-3 hover:shadow-lg transition-all duration-300" id="item-card-<?php echo $p['id']; ?>">
                     <!-- الصورة والتأثيرات -->
-                    <div class="product-image-container block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner">
+                    <div class="product-image-container sh-auto-gallery block overflow-hidden bg-gray-50 aspect-[4/5] relative rounded-xl shadow-inner" data-images='<?php echo htmlspecialchars(json_encode(array_values($all_imgs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
                         <?php if($p['old_price'] && $p['old_price'] > $p['price']): $discount = round((($p['old_price'] - $p['price']) / $p['old_price']) * 100); ?>
                             <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold tracking-wider py-1.5 px-3 rounded-full z-10">خصم <?php echo $discount; ?>%</span>
                         <?php elseif(!empty($p_var_info)): ?>
@@ -139,7 +152,20 @@ if (!empty($wishlist_ids)) {
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
 
-                        <img src="<?php echo htmlspecialchars($p['image_url']); ?>" class="w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>">
+                        <a href="product.php?id=<?php echo $p['id']; ?>" class="block relative w-full h-full">
+                            <img src="<?php echo htmlspecialchars($first_img); ?>" class="card-primary-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy">
+                            <?php if($second_img !== ''): ?>
+                                <img src="<?php echo htmlspecialchars($second_img); ?>" class="card-hover-img w-full h-full object-cover" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" onerror="this.style.display='none'">
+                            <?php endif; ?>
+                        </a>
+
+                        <?php if(count($all_imgs) > 1): ?>
+                            <div class="sh-gallery-dots" style="bottom: 62px;">
+                                <?php foreach($all_imgs as $di => $_unused): ?>
+                                    <span class="sh-gallery-dot <?php echo $di === 0 ? 'active' : ''; ?>"></span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                         
                         <!-- زر الإضافة للسلة أو اختيار الوزن / الطعم السريع -->
                         <div class="absolute inset-x-0 bottom-0 p-3 z-10 add-to-cart-btn">

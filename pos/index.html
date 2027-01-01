@@ -120,12 +120,12 @@
   <link rel="icon" type="image/png" href="icons/icon-96.png?v=20261231">
 
   <!-- Custom POS Styles -->
-  <link rel="stylesheet" href="css/pos.css?v=4.0.0">
+  <link rel="stylesheet" href="css/pos.css?v=4.0.1">
   <link rel="stylesheet" href="css/receipt.css?v=2.8.2">
 
   <!-- Global Application Version Guard & Resilient Sub-View Dispatchers -->
   <script>
-    window.APP_VERSION = '4.0.0';
+    window.APP_VERSION = '4.0.1';
     (function() {
       const stored = localStorage.getItem('pos_installed_version');
       if (stored !== window.APP_VERSION) {
@@ -533,7 +533,7 @@
           <span>قفل الكاشير</span>
         </button>
 
-        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v4.0.0</p>
+        <p class="text-[10px] text-[#6E6561] text-center mt-1">المنزل السوري • v4.0.1</p>
       </div>
 
     </div>
@@ -916,54 +916,54 @@
       <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0 overflow-hidden">
         
         <!-- ==================== LEFT: TOTALS PANEL ==================== -->
-        <div class="col-span-3 flex flex-col gap-2 bg-white dark:bg-[#1E1B1C] border border-[#E6E0D8] dark:border-white/10 rounded-2xl p-3 h-full min-h-0 justify-between">
+        <div class="col-span-3 flex flex-col gap-1.5 bg-white dark:bg-[#1E1B1C] border border-[#E6E0D8] dark:border-white/10 rounded-2xl p-2.5 h-full min-h-0 overflow-y-auto justify-between">
           
-          <div class="flex flex-col gap-2.5">
+          <div class="flex flex-col gap-1.5">
             <!-- 1. صافي القيمة -->
-            <div class="flex flex-col gap-1">
-              <label class="text-center font-extrabold text-[#4A4240] dark:text-gray-300 text-xs">صافي القيمة</label>
-              <div class="ds-total-card p-3 flex flex-col items-center justify-center">
-                <span id="ds-led-total" class="ds-total-red">
+            <div class="flex flex-col gap-0.5">
+              <label class="text-center font-extrabold text-[#4A4240] dark:text-gray-300 text-[11px]">صافي القيمة</label>
+              <div class="ds-total-card py-2 px-2 flex flex-col items-center justify-center">
+                <span id="ds-led-total" class="ds-total-red !text-[1.85rem]">
                   0.000
                 </span>
-                <span class="text-[10px] font-bold text-[#6E6561]">جنيه مصري</span>
+                <span class="text-[10px] font-bold text-[#6E6561] dark:text-gray-400">جنيه مصري</span>
               </div>
             </div>
 
             <!-- 2. المدفوع -->
             <div class="flex flex-col gap-1">
-              <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-xs">المدفوع</label>
-              <input type="number" id="ds-cash-paid-input" min="0" step="1" placeholder="0.00" oninput="window.cart?.updateDsChange()" class="ds-win-input w-full text-center font-mono font-black text-base py-1.5">
-              <div class="grid grid-cols-4 gap-1 mt-1">
-                <button type="button" onclick="window.cart?.setDsExactCash()" class="py-1 px-1 rounded-lg bg-[#231F20] hover:bg-[#151313] text-white text-[10px] font-bold text-center cursor-pointer">بالضبط</button>
-                <button type="button" onclick="window.cart?.addDsCash(50)" class="py-1 px-1 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+50</button>
-                <button type="button" onclick="window.cart?.addDsCash(100)" class="py-1 px-1 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+100</button>
-                <button type="button" onclick="window.cart?.addDsCash(200)" class="py-1 px-1 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+200</button>
+              <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-[11px]">المدفوع</label>
+              <input type="number" id="ds-cash-paid-input" min="0" step="1" placeholder="0.00" oninput="window.cart?.updateDsChange()" class="ds-win-input w-full text-center font-mono font-black text-sm py-1">
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" onclick="window.cart?.setDsExactCash()" class="py-1 px-0.5 rounded-lg bg-[#231F20] hover:bg-[#151313] dark:bg-white/15 dark:hover:bg-white/25 text-white text-[10px] font-bold text-center cursor-pointer">بالضبط</button>
+                <button type="button" onclick="window.cart?.addDsCash(50)" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+50</button>
+                <button type="button" onclick="window.cart?.addDsCash(100)" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+100</button>
+                <button type="button" onclick="window.cart?.addDsCash(200)" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+200</button>
               </div>
             </div>
 
             <!-- 3. المتبقي -->
-            <div class="flex flex-col gap-1">
-              <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-xs">المتبقي</label>
-              <div class="ds-win-input w-full text-center font-mono font-black text-sm py-1.5 h-[36px] flex items-center justify-center bg-[#F7F5F2] dark:bg-[#151313]">
-                <span id="ds-led-change">0.00</span>
+            <div class="flex flex-col gap-0.5">
+              <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-[11px]">المتبقي</label>
+              <div class="ds-win-input w-full text-center font-mono font-black text-sm py-1 h-[32px] flex items-center justify-center text-[#231F20] dark:text-white bg-[#F7F5F2] dark:bg-[#151313]">
+                <span id="ds-led-change" class="text-[#231F20] dark:text-white">0.00</span>
               </div>
             </div>
 
             <!-- 4. ملاحظات -->
-            <div class="flex flex-col gap-1">
-              <label class="text-xs font-bold text-[#6E6561] dark:text-gray-400">ملاحظات</label>
-              <textarea id="ds-invoice-notes" rows="2" placeholder="أي ملاحظات على الفاتورة..." class="ds-win-input w-full text-xs font-medium resize-none"></textarea>
+            <div class="flex flex-col gap-0.5">
+              <label class="text-[11px] font-bold text-[#6E6561] dark:text-gray-400">ملاحظات</label>
+              <textarea id="ds-invoice-notes" rows="1" placeholder="أي ملاحظات..." class="ds-win-input w-full text-xs font-medium resize-none py-1"></textarea>
             </div>
           </div>
 
-          <!-- Fast Action Buttons -->
-          <div class="flex flex-col gap-1.5 pt-2 border-t border-[#EAE5DE] dark:border-white/10">
-            <button type="button" id="ds-btn-save-print" onclick="window.app?.quickSaveWithPrint()" class="w-full py-2.5 px-3 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white font-black text-xs sm:text-sm shadow-sm flex items-center justify-between cursor-pointer transition active:scale-98">
-              <span class="flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> حفظ وطباعة</span>
-              <kbd class="px-1.5 py-0.5 bg-black/20 text-white font-mono text-[10px] rounded">F5</kbd>
+          <!-- Fast Action Buttons (Always visible without clipping) -->
+          <div class="flex flex-col gap-1.5 pt-1.5 border-t border-[#EAE5DE] dark:border-white/10 shrink-0">
+            <button type="button" id="ds-btn-save-print" onclick="window.app?.quickSaveWithPrint()" class="w-full py-2 px-3 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white font-black text-xs shadow-sm flex items-center justify-between cursor-pointer transition active:scale-98 whitespace-nowrap">
+              <span class="flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> حفظ وطباعة</span>
+              <kbd class="px-1.5 py-0.5 bg-black/25 text-white font-mono text-[10px] rounded">F5</kbd>
             </button>
-            <button type="button" onclick="window.cart?.showTempInvoicesModal()" class="w-full py-2 px-3 rounded-xl bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white font-bold text-xs flex items-center justify-between cursor-pointer transition active:scale-98">
+            <button type="button" onclick="window.cart?.showTempInvoicesModal()" class="w-full py-1.5 px-3 rounded-xl bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white font-bold text-xs flex items-center justify-between cursor-pointer transition active:scale-98 whitespace-nowrap">
               <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> استدعاء معلق</span>
               <kbd class="px-1.5 py-0.5 bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px] rounded">F8</kbd>
             </button>
@@ -2178,84 +2178,79 @@
         </div>
 
         <!-- ==================== FORM 0: PURCHASE INVOICE (POS STYLE REGISTER) ==================== -->
-                <!-- ==================== DESKTOP DREAMSOFT PURCHASES WINDOW REPLICA ==================== -->
-        <div id="purchases-desktop-dreamsoft-view" class="hidden lg:flex flex-col gap-1.5 h-full overflow-hidden min-h-0 select-none p-2 rounded-xl border border-sky-400/80 shadow-md" style="background-color: #cce4f7;">
+                <!-- ==================== DESKTOP PURCHASES WINDOW (Calm Syrian House Edition) ==================== -->
+        <div id="purchases-desktop-dreamsoft-view" class="hidden lg:flex flex-col gap-2 h-full overflow-hidden min-h-0 select-none p-2 rounded-2xl bg-[#F7F5F2] dark:bg-[#151313] border border-[#E6E0D8] dark:border-white/10">
           
-          <!-- Window Title Bar & Navigation Ribbon -->
-          <div class="flex items-center justify-between px-2.5 py-1 bg-gradient-to-r from-sky-200 via-blue-200 to-sky-300 border border-sky-400/80 rounded-t-lg shadow-2xs shrink-0">
-            <div class="flex items-center gap-2">
-              <span class="w-5 h-5 rounded bg-blue-700 text-white flex items-center justify-center text-xs shadow-2xs font-bold">📦</span>
-              <span class="text-xs font-black text-blue-950">المشتريات - دريم سوفت (فاتورة توريد بضاعة وزيادة المخزون)</span>
+          <!-- Top Action Ribbon -->
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#231F20] text-white rounded-2xl shrink-0 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-6 h-6 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0">
+                <img src="../images/logo-icon.png?v=20261230" alt="المنزل السوري" class="w-full h-full object-contain">
+              </span>
+              <span class="text-xs font-extrabold text-white whitespace-nowrap">المشتريات — فاتورة توريد</span>
             </div>
 
             <!-- Action Buttons Ribbon -->
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="window.purchasesController?.submitPurchaseInvoice()" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="حفظ وترحيل الفاتورة (F5)">
-                <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="window.purchasesController?.submitPurchaseInvoice()" class="px-2.5 py-1 rounded-lg bg-[#B92B2F] hover:bg-[#982025] text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="حفظ وترحيل الفاتورة (F5)">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
                 <span>حفظ (F5)</span>
               </button>
 
-              <button type="button" onclick="window.purchasesController?.clearPurchaseCart()" class="px-2 py-0.5 rounded bg-white hover:bg-blue-50 text-blue-800 border border-blue-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="فاتورة جديدة (F2)">
-                <i data-lucide="plus" class="w-3.5 h-3.5 text-blue-600"></i>
-                <span>جديد (F2)</span>
+              <button type="button" onclick="window.purchasesController?.clearPurchaseCart()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="فاتورة جديدة (F2)">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>جديد</span>
               </button>
 
-              <button type="button" onclick="window.purchasesController?.removeLastItem()" class="px-2 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-800 border border-rose-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="حذف الصنف الأخير (Delete)">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
-                <span>حذف (Del)</span>
+              <button type="button" onclick="window.purchasesController?.removeLastItem()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#B92B2F] text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="حذف الصنف الأخير (Delete)">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>حذف</span>
               </button>
 
-              <button type="button" onclick="window.app?.openDsProductSearchModal()" class="px-2 py-0.5 rounded bg-white hover:bg-sky-50 text-blue-800 border border-blue-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="بحث عن صنف بالاسم أو الباركود (F1)">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-blue-600"></i>
-                <span>بحث صنف (F1)</span>
+              <button type="button" onclick="window.app?.openDsProductSearchModal()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="بحث عن صنف (F1)">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                <span>بحث (F1)</span>
               </button>
 
-              <button type="button" onclick="window.purchasesController?.openNewCustomProductModal()" class="px-2 py-0.5 rounded bg-white hover:bg-purple-50 text-purple-800 border border-purple-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="إضافة صنف جديد مخصص">
-                <i data-lucide="package-plus" class="w-3.5 h-3.5 text-purple-600"></i>
-                <span>+ صنف جديد</span>
+              <button type="button" onclick="window.purchasesController?.openNewCustomProductModal()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="إضافة صنف جديد">
+                <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                <span>+ صنف</span>
               </button>
 
-              <button type="button" onclick="window.purchasesController?.openNewSupplierModal()" class="px-2 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="إضافة مورد جديد">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <button type="button" onclick="window.purchasesController?.openNewSupplierModal()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="إضافة مورد جديد">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                 <span>+ مورد</span>
               </button>
 
-              <button type="button" onclick="window.purchasesController?.openSelectedSupplierStatement()" class="px-2 py-0.5 rounded bg-white hover:bg-slate-50 text-slate-800 border border-slate-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="كشف حساب المورد">
-                <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-600"></i>
+              <button type="button" onclick="window.purchasesController?.openSelectedSupplierStatement()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="كشف حساب المورد">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                 <span>كشف حساب</span>
               </button>
 
-              <button type="button" onclick="window.expensesController?.setMode('history')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-50 text-amber-800 border border-amber-400 font-bold text-[11px] flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer" title="سجل فواتير المشتريات السابقة">
-                <i data-lucide="history" class="w-3.5 h-3.5 text-amber-600"></i>
-                <span>سجل المشتريات</span>
+              <button type="button" onclick="window.expensesController?.setMode('history')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] flex items-center gap-1 transition active:scale-95 cursor-pointer whitespace-nowrap" title="سجل المشتريات">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                <span>السجل</span>
               </button>
-            </div>
-
-            <!-- Left Controls -->
-            <div class="flex items-center gap-1">
-              <span class="w-3 h-3 rounded-full bg-slate-300 border border-slate-400 inline-block"></span>
-              <span class="w-3 h-3 rounded-full bg-slate-300 border border-slate-400 inline-block"></span>
-              <span class="w-3 h-3 rounded-full bg-rose-400 border border-rose-500 inline-block"></span>
             </div>
           </div>
 
-          <!-- Header Form Fields -->
-          <div class="bg-gradient-to-b from-sky-100 to-sky-200/90 border-x border-b border-sky-400/80 p-2 flex flex-col gap-1.5 shrink-0 shadow-2xs">
+          <!-- Header Form Fields (Zero Overlap Responsive Grid) -->
+          <div class="bg-white dark:bg-[#1E1B1C] border border-[#E6E0D8] dark:border-white/10 rounded-2xl p-2.5 flex flex-col gap-2 shrink-0">
             <!-- Row 1: رقم الفاتورة | تاريخ الفاتورة | طريقة الدفع -->
-            <div class="grid grid-cols-12 gap-2 items-center">
-              <div class="col-span-4 flex items-center gap-1.5">
-                <label class="ds-win-label w-20">رقم الفاتورة:</label>
-                <input type="text" id="ds-purch-invoice-num" readonly value="PUR-..." class="ds-win-input flex-1 text-center font-mono font-black text-rose-700 bg-white">
+            <div class="grid grid-cols-12 gap-2.5 items-center">
+              <div class="col-span-4 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-16 shrink-0">الفاتورة:</label>
+                <input type="text" id="ds-purch-invoice-num" readonly value="PUR-..." class="ds-win-input flex-1 min-w-0 text-center font-mono font-black text-[#B92B2F] dark:text-[#EFCC7A]">
               </div>
 
-              <div class="col-span-5 flex items-center gap-1.5">
-                <label class="ds-win-label w-20">تاريخ الفاتورة:</label>
-                <input type="text" id="ds-purch-invoice-date" readonly value="..." class="ds-win-input flex-1 font-mono text-center text-slate-800 bg-white">
+              <div class="col-span-4 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-14 shrink-0">التاريخ:</label>
+                <input type="text" id="ds-purch-invoice-date" readonly value="..." class="ds-win-input flex-1 min-w-0 font-mono text-center">
               </div>
 
-              <div class="col-span-3 flex items-center gap-1.5">
-                <label class="ds-win-label w-18">طريقة الدفع:</label>
-                <select id="ds-purch-pay-method" onchange="window.purchasesController?.setDsPaymentMethod(this.value)" class="ds-win-input flex-1 text-center font-bold text-blue-900 bg-white">
+              <div class="col-span-4 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-14 shrink-0">الدفع:</label>
+                <select id="ds-purch-pay-method" onchange="window.purchasesController?.setDsPaymentMethod(this.value)" class="ds-win-input flex-1 min-w-0 text-center font-bold">
                   <option value="آجل">1 | آجل (على الحساب)</option>
                   <option value="كاش">2 | نقدي (خزينة المحل)</option>
                   <option value="إنستاباي">3 | إنستاباي</option>
@@ -2264,51 +2259,47 @@
               </div>
             </div>
 
-            <!-- Row 2: المورد | المخزن | رقم إذن التوريد -->
-            <div class="grid grid-cols-12 gap-2 items-center">
-              <div class="col-span-6 flex items-center gap-1.5">
-                <label class="ds-win-label w-20">المورد:</label>
-                <div class="flex-1 flex gap-1 items-center">
-                  <select id="ds-purch-supplier-select" onchange="window.purchasesController?.onDsSupplierSelected(this.value)" class="ds-win-input flex-1 font-bold text-blue-900 bg-white">
-                    <option value="">-- اختر المورد --</option>
-                  </select>
-                  <button type="button" onclick="window.purchasesController?.openNewSupplierModal()" class="px-2 py-1 bg-white hover:bg-sky-50 text-blue-700 border border-sky-400 rounded text-xs font-bold shrink-0 cursor-pointer" title="إضافة مورد جديد">+ مورد</button>
-                  <span id="ds-purch-supplier-bal-badge" class="px-2 py-1 rounded bg-white border border-sky-300 font-mono font-bold text-xs text-rose-700 shrink-0">الرصيد: 0.00</span>
-                </div>
+            <!-- Row 2: المورد | الفرع | رقم إذن التوريد (Proper min-w-0 spacing) -->
+            <div class="grid grid-cols-12 gap-2.5 items-center">
+              <div class="col-span-5 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-16 shrink-0">المورد:</label>
+                <select id="ds-purch-supplier-select" onchange="window.purchasesController?.onDsSupplierSelected(this.value)" class="ds-win-input flex-1 min-w-0 font-bold">
+                  <option value="">-- اختر المورد --</option>
+                </select>
+                <button type="button" onclick="window.purchasesController?.openNewSupplierModal()" class="px-2 py-1 bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer whitespace-nowrap" title="إضافة مورد جديد">+ مورد</button>
               </div>
 
-              <div class="col-span-3 flex items-center gap-1.5">
-                <label class="ds-win-label w-14">المخزن:</label>
-                <input type="text" readonly value="1 | البيت السوري" class="ds-win-input flex-1 font-bold text-slate-800 bg-white">
+              <div class="col-span-3 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-12 shrink-0">الفرع:</label>
+                <input type="text" readonly value="المنزل السوري" class="ds-win-input flex-1 min-w-0 font-bold text-center">
               </div>
 
-              <div class="col-span-3 flex items-center gap-1.5">
-                <label class="ds-win-label w-20">إذن التوريد:</label>
-                <input type="text" id="ds-purch-ref-num" placeholder="رقم بون المورد..." oninput="window.purchasesController?.setDsRefNum(this.value)" class="ds-win-input flex-1 font-mono font-bold text-slate-800 bg-white">
+              <div class="col-span-4 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-14 shrink-0">الإذن:</label>
+                <input type="text" id="ds-purch-ref-num" placeholder="رقم بون المورد..." oninput="window.purchasesController?.setDsRefNum(this.value)" class="ds-win-input flex-1 min-w-0 font-mono font-bold">
               </div>
             </div>
 
-            <!-- Row 3: كود الصنف / الباركود | مضاعف الكمية | شارة الحالة الحمراء -->
-            <div class="grid grid-cols-12 gap-2 items-center pt-0.5">
-              <div class="col-span-6 flex items-center gap-1.5">
-                <label class="ds-win-label w-20 text-blue-900 font-black">كود الصنف:</label>
-                <div class="flex-1 flex gap-1 items-center">
-                  <input type="search" id="ds-purch-barcode-input" placeholder="امسح باركود الصنف أو اكتب الكود واضغط Enter..." onkeydown="window.purchasesController?.handleDsBarcodeInput(event)" class="ds-win-input flex-1 font-mono font-black text-blue-900 text-sm border-2 border-blue-500 focus:bg-yellow-50 focus:border-blue-700 shadow-inner px-2 py-1">
-                  <button type="button" onclick="window.app?.openDsProductSearchModal()" class="px-2.5 py-1 bg-gradient-to-b from-sky-100 to-sky-200 hover:from-sky-200 hover:to-sky-300 text-blue-900 border border-sky-400 rounded text-xs font-bold flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95 shrink-0" title="بحث عن صنف (F1)">
-                    <i data-lucide="search" class="w-3.5 h-3.5 text-blue-700"></i>
-                    <span>بحث (F1)</span>
-                  </button>
-                </div>
+            <!-- Row 3: كود الصنف | الكمية | الرصيد | شارة الحالة -->
+            <div class="grid grid-cols-12 gap-2.5 items-center pt-0.5">
+              <div class="col-span-5 min-w-0 flex items-center gap-1.5">
+                <label class="ds-win-label w-16 shrink-0 font-black">كود الصنف:</label>
+                <input type="search" id="ds-purch-barcode-input" placeholder="امسح الباركود واضغط Enter..." onkeydown="window.purchasesController?.handleDsBarcodeInput(event)" class="ds-win-input flex-1 min-w-0 font-mono font-bold text-xs border-2 border-[#231F20] dark:border-[#EFCC7A]/60 py-1.5 px-2.5">
+                <button type="button" onclick="window.app?.openDsProductSearchModal()" class="px-2.5 py-1.5 bg-[#231F20] hover:bg-[#151313] dark:bg-white/15 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap" title="بحث عن صنف (F1)">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                  <span>بحث</span>
+                </button>
               </div>
 
-              <div class="col-span-2 flex items-center gap-1">
-                <label class="ds-win-label">الكمية:</label>
-                <input type="number" id="ds-purch-qty-multiplier" value="1" min="1" step="1" class="ds-win-input w-14 text-center font-mono font-black text-blue-900">
-                <span class="text-xs font-black text-slate-500">×</span>
+              <div class="col-span-2 min-w-0 flex items-center gap-1">
+                <label class="ds-win-label shrink-0">الكمية:</label>
+                <input type="number" id="ds-purch-qty-multiplier" value="1" min="1" step="1" class="ds-win-input w-14 text-center font-mono font-black">
+                <span class="text-xs font-bold text-[#6E6561]">×</span>
               </div>
 
-              <div class="col-span-4 flex items-center justify-end gap-2">
-                <span id="ds-purch-status-indicator" class="text-xs font-black text-rose-600 animate-pulse tracking-wide">
+              <div class="col-span-5 min-w-0 flex items-center justify-end gap-2">
+                <span id="ds-purch-supplier-bal-badge" class="px-2.5 py-1 rounded-full bg-[#F7F5F2] dark:bg-white/10 border border-[#E2DDD5] dark:border-white/10 font-mono font-bold text-[11px] text-[#231F20] dark:text-[#EFCC7A] whitespace-nowrap">الرصيد: 0.00</span>
+                <span id="ds-purch-status-indicator" class="px-2.5 py-1 rounded-full bg-[#FBF1F1] dark:bg-rose-950/50 text-[#B92B2F] dark:text-[#EFCC7A] text-[11px] font-bold border border-[#F0D5D6] dark:border-white/10 whitespace-nowrap">
                   فاتورة مشتريات : آجل
                 </span>
               </div>
@@ -2316,82 +2307,76 @@
           </div>
 
           <!-- Main Central Section: Left Totals Box (3 cols) + Right Invoice Table (9 cols) -->
-          <div class="flex-1 grid grid-cols-12 gap-2 min-h-0 overflow-hidden">
+          <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0 overflow-hidden">
             
-            <!-- Left Totals Panel -->
-            <div class="col-span-3 flex flex-col gap-2 bg-gradient-to-b from-sky-100 to-sky-200/90 border border-sky-400/80 rounded-lg p-2.5 shadow-2xs h-full min-h-0 justify-between">
-              <div class="flex flex-col gap-2">
+            <!-- Left Totals Panel (Compact + Scrollable so Save F5 is NEVER clipped) -->
+            <div class="col-span-3 flex flex-col gap-1.5 bg-white dark:bg-[#1E1B1C] border border-[#E6E0D8] dark:border-white/10 rounded-2xl p-2.5 h-full min-h-0 overflow-y-auto justify-between">
+              <div class="flex flex-col gap-1.5">
                 
-                <!-- 1. إجمالي الفاتورة (Large Bold Red Digits) -->
                 <div class="flex flex-col gap-0.5">
-                  <label class="text-center font-black text-blue-950 text-sm tracking-wide">صافي الفاتورة</label>
-                  <div class="ds-total-card p-2 flex flex-col items-center justify-center">
-                    <span id="ds-purch-led-total" class="ds-total-red">
-                      0.000
-                    </span>
-                    <span class="text-[10px] font-bold text-slate-500">جنيه مصري</span>
+                  <label class="text-center font-extrabold text-[#4A4240] dark:text-gray-300 text-[11px]">صافي الفاتورة</label>
+                  <div class="ds-total-card py-2 px-2 flex flex-col items-center justify-center">
+                    <span id="ds-purch-led-total" class="ds-total-red !text-[1.85rem]">0.000</span>
+                    <span class="text-[10px] font-bold text-[#6E6561] dark:text-gray-400">جنيه مصري</span>
                   </div>
                 </div>
 
-                <!-- 2. المدفوع للمورد -->
-                <div class="flex flex-col gap-0.5">
-                  <label class="text-center font-black text-blue-950 text-xs">المدفوع للمورد</label>
-                  <input type="number" id="ds-purch-paid-input" min="0" step="1" placeholder="0.00" oninput="window.purchasesController?.onDsPaidInput(this.value)" class="ds-win-input w-full text-center font-mono font-black text-base py-1 text-slate-900 border-2 border-slate-400">
-                  <div class="grid grid-cols-4 gap-1 mt-1">
-                    <button type="button" onclick="document.getElementById('ds-purch-paid-input').value = window.purchasesController?.calcTotalAmount() || 0; window.purchasesController?.onDsPaidInput(document.getElementById('ds-purch-paid-input').value);" class="py-0.5 px-1 rounded bg-white hover:bg-blue-50 text-blue-800 border border-blue-300 text-[10px] font-bold shadow-2xs text-center cursor-pointer">بالضبط</button>
-                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 100); window.purchasesController?.onDsPaidInput(el.value);" class="py-0.5 px-1 rounded bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 text-[10px] font-mono font-bold shadow-2xs text-center cursor-pointer">+100</button>
-                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 500); window.purchasesController?.onDsPaidInput(el.value);" class="py-0.5 px-1 rounded bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 text-[10px] font-mono font-bold shadow-2xs text-center cursor-pointer">+500</button>
-                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 1000); window.purchasesController?.onDsPaidInput(el.value);" class="py-0.5 px-1 rounded bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 text-[10px] font-mono font-bold shadow-2xs text-center cursor-pointer">+1000</button>
+                <div class="flex flex-col gap-1">
+                  <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-[11px]">المدفوع للمورد</label>
+                  <input type="number" id="ds-purch-paid-input" min="0" step="1" placeholder="0.00" oninput="window.purchasesController?.onDsPaidInput(this.value)" class="ds-win-input w-full text-center font-mono font-black text-sm py-1">
+                  <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="document.getElementById('ds-purch-paid-input').value = window.purchasesController?.calcTotalAmount() || 0; window.purchasesController?.onDsPaidInput(document.getElementById('ds-purch-paid-input').value);" class="py-1 px-0.5 rounded-lg bg-[#231F20] hover:bg-[#151313] dark:bg-white/15 dark:hover:bg-white/25 text-white text-[10px] font-bold text-center cursor-pointer">بالضبط</button>
+                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 100); window.purchasesController?.onDsPaidInput(el.value);" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+100</button>
+                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 500); window.purchasesController?.onDsPaidInput(el.value);" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+500</button>
+                    <button type="button" onclick="const el = document.getElementById('ds-purch-paid-input'); el.value = (parseFloat(el.value || 0) + 1000); window.purchasesController?.onDsPaidInput(el.value);" class="py-1 px-0.5 rounded-lg bg-[#F2EFEA] hover:bg-[#E2DDD5] dark:bg-white/10 text-[#231F20] dark:text-white text-[10px] font-mono font-bold text-center cursor-pointer">+1000</button>
                   </div>
                 </div>
 
-                <!-- 3. المتبقي للمورد (الآجل) -->
-                <div class="flex flex-col gap-0.5">
-                  <label class="text-center font-black text-blue-950 text-xs">المتبقي للمورد (آجل يُضاف لرصيده)</label>
-                  <div class="ds-win-input w-full text-center font-mono font-black text-sm py-1 text-blue-900 bg-white border-2 border-slate-400 h-[34px] flex items-center justify-center">
-                    <span id="ds-purch-led-remind">0.00</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="flex flex-col gap-0.5">
+                    <label class="text-center font-bold text-[#4A4240] dark:text-gray-300 text-[10px] truncate">المتبقي (آجل)</label>
+                    <div class="ds-win-input w-full text-center font-mono font-black text-xs py-1 h-[30px] flex items-center justify-center bg-[#F7F5F2] dark:bg-[#151313]">
+                      <span id="ds-purch-led-remind" class="text-[#231F20] dark:text-white">0.00</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <label class="text-center font-bold text-[#6E6561] dark:text-gray-400 text-[10px] truncate">خصم المورد</label>
+                    <input type="number" id="ds-purch-discount-input" min="0" step="1" placeholder="0.00" oninput="window.purchasesController?.onDsDiscountInput(this.value)" class="ds-win-input w-full text-center font-mono font-bold text-xs py-1 h-[30px] text-[#B92B2F] dark:text-rose-400">
                   </div>
                 </div>
 
-                <!-- 4. خصم التوريد -->
                 <div class="flex flex-col gap-0.5">
-                  <label class="text-xs font-bold text-rose-700">خصم من المورد</label>
-                  <input type="number" id="ds-purch-discount-input" min="0" step="1" placeholder="0.00" oninput="window.purchasesController?.onDsDiscountInput(this.value)" class="ds-win-input w-full text-center font-mono font-bold text-rose-600 bg-white">
-                </div>
-
-                <!-- 5. ملاحظات -->
-                <div class="flex flex-col gap-0.5">
-                  <label class="text-xs font-bold text-slate-700">ملاحظات التوريد</label>
-                  <textarea id="ds-purch-notes" rows="2" placeholder="أي ملاحظات أو تفاصيل..." oninput="window.purchasesController?.setDsNotes(this.value)" class="ds-win-input w-full text-xs font-medium resize-none bg-white"></textarea>
+                  <label class="text-[11px] font-bold text-[#6E6561] dark:text-gray-400">ملاحظات</label>
+                  <textarea id="ds-purch-notes" rows="1" placeholder="أي ملاحظات..." oninput="window.purchasesController?.setDsNotes(this.value)" class="ds-win-input w-full text-xs font-medium resize-none py-1"></textarea>
                 </div>
 
               </div>
 
-              <!-- Save Button -->
-              <div class="pt-2 border-t border-sky-300">
-                <button type="button" onclick="window.purchasesController?.submitPurchaseInvoice()" class="w-full py-2.5 px-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md flex items-center justify-between cursor-pointer transition active:scale-98">
-                  <span>💾 حفظ وترحيل فاتورة المشتريات</span>
-                  <kbd class="px-1.5 py-0.2 bg-emerald-800 text-white font-mono text-[10px] rounded">F5</kbd>
+              <!-- Save Button (Single Clean Line) -->
+              <div class="pt-1.5 border-t border-[#EAE5DE] dark:border-white/10 shrink-0">
+                <button type="button" onclick="window.purchasesController?.submitPurchaseInvoice()" class="w-full py-2 px-3 rounded-xl bg-[#B92B2F] hover:bg-[#982025] text-white font-black text-xs shadow-sm flex items-center justify-between cursor-pointer transition active:scale-98 whitespace-nowrap">
+                  <span class="flex items-center gap-1.5"><i data-lucide="save" class="w-3.5 h-3.5"></i> حفظ وترحيل</span>
+                  <kbd class="px-1.5 py-0.5 bg-black/25 text-white font-mono text-[10px] rounded">F5</kbd>
                 </button>
               </div>
 
             </div>
 
             <!-- Right Items Table -->
-            <div class="col-span-9 flex flex-col bg-white border border-sky-400/80 rounded-lg shadow-2xs overflow-hidden h-full min-h-0">
+            <div class="col-span-9 flex flex-col bg-white dark:bg-[#1E1B1C] border border-[#E6E0D8] dark:border-white/10 rounded-2xl overflow-hidden h-full min-h-0">
               
-              <div class="flex-1 overflow-y-auto min-h-0" style="background-color: #e8ecf8;">
+              <div class="flex-1 overflow-y-auto min-h-0">
                 <table class="ds-table-replica">
-                  <thead class="sticky top-0 z-10 shadow-2xs">
+                  <thead class="sticky top-0 z-10">
                     <tr>
                       <th class="w-8">م</th>
                       <th class="w-24">كود الصنف</th>
                       <th>اسم الصنف</th>
                       <th class="w-24">الكمية</th>
                       <th class="w-16">الوحدة</th>
-                      <th class="w-24">سعر الشراء (التكلفة)</th>
-                      <th class="w-24">سعر البيع المقترح</th>
-                      <th class="w-24">إجمالي التكلفة</th>
+                      <th class="w-24">التكلفة</th>
+                      <th class="w-24">سعر البيع</th>
+                      <th class="w-24">الإجمالي</th>
                       <th class="w-10">حذف</th>
                     </tr>
                   </thead>
@@ -2400,25 +2385,23 @@
                   </tbody>
                 </table>
 
-                <div id="ds-purch-empty-notice" class="flex flex-col items-center justify-center py-24 text-slate-500">
-                  <span class="text-4xl mb-2 opacity-50">📦</span>
-                  <p class="text-sm font-bold text-slate-700">فاتورة المشتريات فارغة • ابدأ بمسح باركود البضاعة</p>
-                  <p class="text-xs text-slate-500 mt-0.5">أو اضغط زر [بحث صنف F1] لاختيار الأصناف الموردة</p>
+                <div id="ds-purch-empty-notice" class="flex flex-col items-center justify-center py-20 text-[#6E6561] dark:text-gray-400">
+                  <i data-lucide="package-open" class="w-10 h-10 mb-2 opacity-30"></i>
+                  <p class="text-sm font-bold text-[#231F20] dark:text-white">فاتورة المشتريات فارغة — ابدأ بمسح الباركود</p>
+                  <p class="text-xs text-[#6E6561] dark:text-gray-400 mt-0.5">أو اضغط [بحث F1] لاختيار الأصناف الموردة</p>
                 </div>
               </div>
 
               <!-- Table Summary Bar -->
-              <div class="bg-gradient-to-r from-sky-100 via-sky-200 to-sky-100 border-t border-sky-400/80 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 text-xs font-bold text-blue-950">
-                <div class="flex items-center gap-3">
-                  <div class="flex items-center gap-1">
-                    <span>إجمالي التكلفة:</span>
-                    <input type="text" id="ds-purch-summary-subtotal" readonly value="0.000" class="ds-win-input w-24 text-center font-mono font-black text-blue-900 bg-white">
-                  </div>
+              <div class="bg-[#EFECE6] dark:bg-[#2A2627] border-t border-[#E2DDD5] dark:border-white/10 px-3 py-2 flex items-center justify-between gap-2 shrink-0 text-xs font-bold text-[#231F20] dark:text-gray-200">
+                <div class="flex items-center gap-2">
+                  <span>إجمالي التكلفة:</span>
+                  <input type="text" id="ds-purch-summary-subtotal" readonly value="0.000" class="ds-win-input w-24 text-center font-mono font-black text-[#B92B2F] dark:text-[#EFCC7A]">
                 </div>
 
-                <div class="flex items-center gap-4 text-[11px] text-slate-600 font-mono">
-                  <span>عدد الأصناف: <strong id="ds-purch-items-count" class="text-blue-900">0</strong></span>
-                  <span>إجمالي القطع/الكمية: <strong id="ds-purch-qty-count" class="text-blue-900">0</strong></span>
+                <div class="flex items-center gap-4 text-[11px] text-[#6E6561] dark:text-gray-400 font-mono">
+                  <span>الأصناف: <strong id="ds-purch-items-count" class="text-[#231F20] dark:text-white">0</strong></span>
+                  <span>الكمية: <strong id="ds-purch-qty-count" class="text-[#231F20] dark:text-white">0</strong></span>
                 </div>
               </div>
 
@@ -2427,37 +2410,31 @@
           </div>
 
           <!-- Bottom Function Keys Toolbar -->
-          <div class="ds-footer-bar flex items-center justify-between shrink-0 text-[11px] shadow-xs">
+          <div class="ds-footer-bar flex items-center justify-between shrink-0 text-[11px]">
             <div class="flex items-center gap-3 flex-wrap">
-              <span class="text-emerald-700 font-black flex items-center gap-1">
-                <kbd class="px-1 py-0.2 rounded bg-emerald-100 border border-emerald-300 text-emerald-800 font-mono">F5</kbd>
-                <span>حفظ الفاتورة</span>
+              <span class="flex items-center gap-1 font-bold text-[#B92B2F] dark:text-[#EFCC7A]">
+                <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">F5</kbd>
+                <span>حفظ وترحيل</span>
               </span>
-
-              <span class="text-rose-600 font-bold flex items-center gap-1">
-                <kbd class="px-1 py-0.2 rounded bg-rose-100 border border-rose-300 text-rose-700 font-mono">Delete</kbd>
-                <span>لحذف صنف</span>
+              <span class="flex items-center gap-1">
+                <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">Del</kbd>
+                <span>حذف صنف</span>
               </span>
-
-              <span class="text-blue-800 font-bold flex items-center gap-1">
-                <kbd class="px-1 py-0.2 rounded bg-blue-100 border border-blue-300 text-blue-800 font-mono">Home</kbd>
-                <span>للرجوع لكود الصنف</span>
+              <span class="flex items-center gap-1">
+                <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">Home</kbd>
+                <span>كود الصنف</span>
               </span>
-
-              <span class="text-blue-900 font-bold flex items-center gap-1">
-                <kbd class="px-1 py-0.2 rounded bg-blue-100 border border-blue-300 text-blue-800 font-mono">F1</kbd>
-                <span>بحث عن صنف</span>
+              <span class="flex items-center gap-1">
+                <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">F1</kbd>
+                <span>بحث</span>
               </span>
-
-              <span class="text-slate-700 font-bold flex items-center gap-1">
-                <kbd class="px-1 py-0.2 rounded bg-slate-200 border border-slate-300 text-slate-800 font-mono">F2</kbd>
-                <span>فاتورة جديدة</span>
+              <span class="flex items-center gap-1">
+                <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#151313] border border-[#E2DDD5] dark:border-white/15 font-mono text-[10px]">F2</kbd>
+                <span>جديد</span>
               </span>
             </div>
 
-            <div class="flex items-center gap-2 text-slate-500 font-mono text-[10px]">
-              <span>DreamSoft Purchases Mode</span>
-            </div>
+            <span class="text-[#6E6561] dark:text-gray-400 font-mono text-[10px]">المنزل السوري • المشتريات</span>
           </div>
 
         </div>
@@ -6213,10 +6190,10 @@
   <script src="js/sync-manager.js?v=3.6.6"></script>
   <script src="js/pos-scanner.js?v=2.7.5"></script>
   <script src="js/settings.js?v=3.6.8"></script>
-  <script src="js/cart.js?v=3.6.1"></script>
+  <script src="js/cart.js?v=4.0.1"></script>
   <script src="js/categories.js?v=2.7.5"></script>
   <script src="js/inventory.js?v=3.7.0"></script>
-  <script src="js/purchases.js?v=3.6.5"></script>
+  <script src="js/purchases.js?v=4.0.1"></script>
   <script src="js/expenses.js?v=3.6.1"></script>
   <script src="js/orders.js?v=3.7.1"></script>
   <script src="js/order-notifier.js?v=4.0.0"></script>

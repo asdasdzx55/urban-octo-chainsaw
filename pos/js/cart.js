@@ -1558,33 +1558,33 @@ class POSCart {
       const itemCode = item.local_code || item.barcode || item.product_id;
 
       return `
-        <tr class="hover:bg-blue-100/60 transition bg-white">
-          <td class="text-center font-bold font-mono text-slate-700 py-1 px-1 text-[11px]">${idx + 1}</td>
-          <td class="font-mono font-bold text-slate-800 py-1 px-2 text-[11px] truncate max-w-[95px]" title="${itemCode}">${itemCode}</td>
-          <td class="py-1 px-2">
-            <div class="font-bold text-blue-950 leading-tight truncate max-w-xs text-xs" title="${item.name}">${item.name}</div>
-            ${isWeight ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">⚖️ وزن: ${gramsVal} جم</span>` : ''}
-            ${item.is_pack ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">📦 كرتونة</span>` : ''}
+        <tr class="transition">
+          <td class="text-center font-bold font-mono text-[#6E6561] dark:text-gray-400 py-1.5 px-1 text-[11px]">${idx + 1}</td>
+          <td class="font-mono font-bold text-[#4A4240] dark:text-gray-300 py-1.5 px-2 text-[11px] truncate max-w-[95px]" title="${itemCode}">${itemCode}</td>
+          <td class="py-1.5 px-2">
+            <div class="font-bold text-[#231F20] dark:text-white leading-tight truncate max-w-xs text-xs" title="${item.name}">${item.name}</div>
+            ${isWeight ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#FBF6EA] dark:bg-amber-900/50 text-[#8A6719] dark:text-amber-300 border border-[#E6D9B8] dark:border-amber-700/50 text-[9px] font-bold">وزن: ${gramsVal} جم</span>` : ''}
+            ${item.is_pack ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">كرتونة</span>` : ''}
           </td>
-          <td class="text-center py-1 px-1">
-            <div class="inline-flex items-center gap-1 bg-white p-0.5 rounded border border-slate-300 shadow-2xs">
-              <button type="button" onclick="window.cart?.updateQty('${item.cart_key || item.product_id}', ${prevQty})" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs cursor-pointer active:scale-95 transition">-</button>
-              <span onclick="${isWeight ? `window.app?.openWeightModalForItem(${item.product_id})` : ''}" class="px-1 min-w-[34px] text-center font-mono font-bold text-xs text-slate-900 ${isWeight ? 'cursor-pointer hover:text-amber-600 underline' : ''}" title="${isWeight ? 'اضغط لتعديل الوزن بالجرام' : ''}">
+          <td class="text-center py-1.5 px-1">
+            <div class="inline-flex items-center gap-1 bg-[#F7F5F2] dark:bg-[#151313] p-0.5 rounded-lg border border-[#E2DDD5] dark:border-white/15">
+              <button type="button" onclick="window.cart?.updateQty('${item.cart_key || item.product_id}', ${prevQty})" class="w-5 h-5 rounded bg-white dark:bg-white/10 hover:bg-[#E2DDD5] dark:hover:bg-white/20 text-[#231F20] dark:text-white flex items-center justify-center font-bold text-xs cursor-pointer active:scale-95 transition">-</button>
+              <span onclick="${isWeight ? `window.app?.openWeightModalForItem(${item.product_id})` : ''}" class="px-1.5 min-w-[38px] text-center font-mono font-bold text-[11px] whitespace-nowrap text-[#231F20] dark:text-white ${isWeight ? 'cursor-pointer hover:text-[#B92B2F] dark:hover:text-[#EFCC7A] underline' : ''}" title="${isWeight ? 'اضغط لتعديل الوزن بالجرام' : ''}">
                 ${qtyLabel}
               </span>
-              <button type="button" onclick="window.cart?.updateQty('${item.cart_key || item.product_id}', ${nextQty})" class="w-5 h-5 rounded bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center font-bold text-xs cursor-pointer active:scale-95 transition">+</button>
+              <button type="button" onclick="window.cart?.updateQty('${item.cart_key || item.product_id}', ${nextQty})" class="w-5 h-5 rounded bg-[#231F20] dark:bg-[#B92B2F] hover:bg-[#B92B2F] dark:hover:bg-[#982025] text-white flex items-center justify-center font-bold text-xs cursor-pointer active:scale-95 transition">+</button>
             </div>
           </td>
-          <td class="text-center font-bold text-slate-700 py-1 px-1 text-[11px]">${item.unit || (isWeight ? 'كجم' : 'قطعة')}</td>
-          <td class="text-center py-1 px-1">
-            <button type="button" onclick="window.cart?.openEditPriceModal('${item.cart_key || item.product_id}')" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-blue-900 font-mono font-black text-xs border border-sky-300 transition cursor-pointer" title="تعديل السعر (F3)">
+          <td class="text-center font-bold text-[#4A4240] dark:text-gray-300 py-1.5 px-1 text-[11px] whitespace-nowrap">${item.unit || (isWeight ? 'كجم' : 'قطعة')}</td>
+          <td class="text-center py-1.5 px-1">
+            <button type="button" onclick="window.cart?.openEditPriceModal('${item.cart_key || item.product_id}')" class="px-2 py-0.5 rounded-md bg-[#F7F5F2] dark:bg-[#151313] hover:bg-[#EFECE6] dark:hover:bg-white/15 text-[#231F20] dark:text-white font-mono font-bold text-xs border border-[#DCD5CB] dark:border-white/15 transition cursor-pointer whitespace-nowrap" title="تعديل السعر (F3)">
               <span>${item.price.toFixed(2)}</span>
             </button>
           </td>
-          <td class="text-center font-mono text-rose-600 font-bold py-1 px-1 text-[11px]">0.000</td>
-          <td class="text-center font-mono font-black text-xs text-blue-950 py-1 px-1 whitespace-nowrap">${lineTotal}</td>
-          <td class="text-center py-1 px-1">
-            <button type="button" onclick="window.cart?.removeItem('${item.cart_key || item.product_id}')" class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer" title="حذف هذا الصنف">
+          <td class="text-center font-mono text-[#6E6561] dark:text-gray-400 font-bold py-1.5 px-1 text-[11px]">0.000</td>
+          <td class="text-center font-mono font-black text-xs text-[#B92B2F] dark:text-[#EFCC7A] py-1.5 px-1 whitespace-nowrap">${lineTotal}</td>
+          <td class="text-center py-1.5 px-1">
+            <button type="button" onclick="window.cart?.removeItem('${item.cart_key || item.product_id}')" class="p-1 rounded-md text-[#B92B2F] dark:text-rose-400 hover:bg-[#FBF1F1] dark:hover:bg-rose-950/60 transition cursor-pointer" title="حذف هذا الصنف">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </td>
@@ -1674,17 +1674,17 @@ class POSCart {
 
     if (paid === 0) {
       changeEl.textContent = '0.00';
-      changeEl.className = 'text-sm font-black font-mono text-blue-900';
+      changeEl.className = 'text-sm font-black font-mono text-[#231F20] dark:text-white';
       return;
     }
 
     const change = paid - total;
     if (change >= 0) {
       changeEl.textContent = change.toFixed(2);
-      changeEl.className = 'text-sm font-black font-mono text-emerald-700';
+      changeEl.className = 'text-sm font-black font-mono text-emerald-700 dark:text-emerald-400';
     } else {
       changeEl.textContent = `متبقي: ${Math.abs(change).toFixed(2)}`;
-      changeEl.className = 'text-xs font-black font-mono text-rose-700';
+      changeEl.className = 'text-xs font-black font-mono text-[#B92B2F] dark:text-rose-400';
     }
   }
 

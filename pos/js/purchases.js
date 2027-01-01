@@ -1191,28 +1191,28 @@ class PurchasesController {
           const lineTotal = (item.qty * item.cost_price).toFixed(3);
           const itemCode = item.barcode || item.product_id;
 
-          return '<tr class="hover:bg-blue-100/60 transition bg-white">' +
-            '<td class="text-center font-bold font-mono text-slate-700 py-1 px-1 text-[11px]">' + (idx + 1) + '</td>' +
-            '<td class="font-mono font-bold text-slate-800 py-1 px-2 text-[11px] truncate max-w-[95px]" title="' + itemCode + '">' + itemCode + '</td>' +
-            '<td class="py-1 px-2">' +
-              '<div class="font-bold text-blue-950 leading-tight truncate max-w-xs text-xs">' + item.name + '</div>' +
-              (isWeight ? '<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">⚖️ وزن</span>' : '') +
+          return '<tr class="transition">' +
+            '<td class="text-center font-bold font-mono text-[#6E6561] dark:text-gray-400 py-1.5 px-1 text-[11px]">' + (idx + 1) + '</td>' +
+            '<td class="font-mono font-bold text-[#4A4240] dark:text-gray-300 py-1.5 px-2 text-[11px] truncate max-w-[95px]" title="' + itemCode + '">' + itemCode + '</td>' +
+            '<td class="py-1.5 px-2">' +
+              '<div class="font-bold text-[#231F20] dark:text-white leading-tight truncate max-w-xs text-xs">' + item.name + '</div>' +
+              (isWeight ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#FBF6EA] dark:bg-amber-900/50 text-[#8A6719] dark:text-amber-300 border border-[#E6D9B8] dark:border-amber-700/50 text-[9px] font-bold">وزن</span>' : '') +
             '</td>' +
-            '<td class="text-center py-1 px-1">' +
-              '<div class="inline-flex items-center gap-1 bg-white p-0.5 rounded border border-slate-300 shadow-2xs">' +
-                '<button type="button" onclick="window.purchasesController.changeItemQty(' + idx + ', -1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs cursor-pointer">-</button>' +
-                '<input type="number" step="' + step + '" value="' + item.qty + '" onchange="window.purchasesController.updateItemQty(' + idx + ', this.value)" class="w-12 text-center font-mono font-bold text-xs text-slate-900 border-0 p-0 focus:ring-0">' +
-                '<button type="button" onclick="window.purchasesController.changeItemQty(' + idx + ', 1)" class="w-5 h-5 rounded bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center font-bold text-xs cursor-pointer">+</button>' +
+            '<td class="text-center py-1.5 px-1">' +
+              '<div class="inline-flex items-center gap-1 bg-[#F7F5F2] dark:bg-[#151313] p-0.5 rounded-lg border border-[#E2DDD5] dark:border-white/15">' +
+                '<button type="button" onclick="window.purchasesController.changeItemQty(' + idx + ', -1)" class="w-5 h-5 rounded bg-white dark:bg-white/10 hover:bg-[#E2DDD5] dark:hover:bg-white/20 text-[#231F20] dark:text-white flex items-center justify-center font-bold text-xs cursor-pointer">-</button>' +
+                '<input type="number" step="' + step + '" value="' + item.qty + '" onchange="window.purchasesController.updateItemQty(' + idx + ', this.value)" class="w-12 text-center font-mono font-bold text-xs bg-transparent text-[#231F20] dark:text-white border-0 p-0 focus:ring-0">' +
+                '<button type="button" onclick="window.purchasesController.changeItemQty(' + idx + ', 1)" class="w-5 h-5 rounded bg-[#231F20] dark:bg-[#B92B2F] hover:bg-[#B92B2F] dark:hover:bg-[#982025] text-white flex items-center justify-center font-bold text-xs cursor-pointer">+</button>' +
               '</div>' +
             '</td>' +
-            '<td class="text-center font-bold text-slate-700 py-1 px-1 text-[11px]">' + (isWeight ? 'كجم' : 'قطعة') + '</td>' +
-            '<td class="text-center py-1 px-1">' +
-              '<input type="number" step="0.25" value="' + item.cost_price.toFixed(2) + '" onchange="window.purchasesController.updateItemCost(' + idx + ', this.value)" class="w-20 text-center font-mono font-black text-xs text-blue-900 bg-sky-50 border border-sky-300 rounded py-0.5">' +
+            '<td class="text-center font-bold text-[#4A4240] dark:text-gray-300 py-1.5 px-1 text-[11px] whitespace-nowrap">' + (isWeight ? 'كجم' : 'قطعة') + '</td>' +
+            '<td class="text-center py-1.5 px-1">' +
+              '<input type="number" step="0.25" value="' + item.cost_price.toFixed(2) + '" onchange="window.purchasesController.updateItemCost(' + idx + ', this.value)" class="w-20 text-center font-mono font-bold text-xs text-[#231F20] dark:text-white bg-[#F7F5F2] dark:bg-[#151313] border border-[#DCD5CB] dark:border-white/15 rounded-md py-0.5">' +
             '</td>' +
-            '<td class="text-center py-1 px-1">' +
-              '<input type="number" step="0.25" value="' + (item.selling_price || 0).toFixed(2) + '" onchange="window.purchasesController.updateItemSellingPrice(' + idx + ', this.value)" class="w-20 text-center font-mono font-bold text-xs text-slate-800 bg-white border border-slate-300 rounded py-0.5">' +
+            '<td class="text-center py-1.5 px-1">' +
+              '<input type="number" step="0.25" value="' + (item.selling_price || 0).toFixed(2) + '" onchange="window.purchasesController.updateItemSellingPrice(' + idx + ', this.value)" class="w-20 text-center font-mono font-bold text-xs text-[#231F20] dark:text-white bg-[#F7F5F2] dark:bg-[#151313] border border-[#DCD5CB] dark:border-white/15 rounded-md py-0.5">' +
             '</td>' +
-            '<td class="text-center font-mono font-black text-xs text-blue-950 py-1 px-1 whitespace-nowrap">' + lineTotal + '</td>' +
+            '<td class="text-center font-mono font-black text-xs text-[#B92B2F] dark:text-[#EFCC7A] py-1.5 px-1 whitespace-nowrap">' + lineTotal + '</td>' +
             '<td class="text-center py-1 px-1">' +
               '<button type="button" onclick="window.purchasesController.removeItem(' + idx + ')" class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer" title="حذف هذا الصنف">' +
                 '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +

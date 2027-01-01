@@ -306,7 +306,8 @@ if (!defined('SH_ASSET_VER')) {
         /* Safety: ensure closed modals NEVER block clicks regardless of Tailwind class order */
         #pwa-ios-modal.hidden,
         #lightbox-modal.hidden,
-        #sh-install-guide-modal.hidden {
+        #sh-install-guide-modal.hidden,
+        #sh-quick-search-modal.hidden {
             display: none !important;
             pointer-events: none !important;
         }
@@ -340,8 +341,16 @@ if (!defined('SH_ASSET_VER')) {
                 gap: 2px !important;
             }
         }
-        .sh-floating-dock > a {
+        .sh-floating-dock > a,
+        .sh-floating-dock > button {
             flex: 1 1 0%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
             border-radius: 999px !important;
             padding: 5px 4px !important;
             gap: 2px !important;
@@ -350,10 +359,12 @@ if (!defined('SH_ASSET_VER')) {
             transform: none !important;
             text-decoration: none !important;
         }
-        .sh-floating-dock > a i {
+        .sh-floating-dock > a i,
+        .sh-floating-dock > button i {
             font-size: 13px !important;
         }
-        .sh-floating-dock > a span {
+        .sh-floating-dock > a span,
+        .sh-floating-dock > button span {
             font-size: 9px !important;
             font-weight: 600 !important;
             font-family: 'IBM Plex Sans Arabic', sans-serif !important;
@@ -373,20 +384,24 @@ if (!defined('SH_ASSET_VER')) {
             justify-content: center !important;
         }
         .sh-floating-dock > a.sh-dock-active,
-        .sh-floating-dock > a.text-royal-darkgold {
+        .sh-floating-dock > a.text-royal-darkgold,
+        .sh-floating-dock > button.sh-dock-active {
             background: rgba(255, 255, 255, 0.14) !important;
             color: #FFFFFF !important;
             font-weight: 700 !important;
         }
         .sh-floating-dock > a.sh-dock-active i,
-        .sh-floating-dock > a.text-royal-darkgold i {
+        .sh-floating-dock > a.text-royal-darkgold i,
+        .sh-floating-dock > button.sh-dock-active i {
             color: #EFCC7A !important;
         }
         .sh-floating-dock > a.sh-dock-active span,
-        .sh-floating-dock > a.text-royal-darkgold span {
+        .sh-floating-dock > a.text-royal-darkgold span,
+        .sh-floating-dock > button.sh-dock-active span {
             color: #FFFFFF !important;
         }
-        .sh-floating-dock > a:active {
+        .sh-floating-dock > a:active,
+        .sh-floating-dock > button:active {
             transform: scale(0.95) !important;
         }
 
@@ -563,6 +578,46 @@ if (!defined('SH_ASSET_VER')) {
     <!-- خلفية ضبابية (Blur Backdrop) خارج الهيدر لتغطية كامل الشاشة بلا قص -->
     <div id="sh-menu-backdrop" class="hidden lg:hidden fixed inset-0 bg-[#231F20]/45 backdrop-blur-md z-[99980]" aria-hidden="true"></div>
 
+    <!-- ================= نافذة البحث السريع (تُفتح من زر البحث في الشريط السفلي) ================= -->
+    <div id="sh-quick-search-modal" class="hidden fixed inset-0 bg-[#231F20]/45 backdrop-blur-md z-[100001] items-start justify-center p-4 pt-16" dir="rtl" role="dialog" aria-modal="true" aria-label="البحث عن منتج">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-[#E6E0D8] overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#EAE5DE] bg-[#F7F5F2]">
+                <h4 class="font-bold text-sm text-[#231F20] flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-[#B92B2F]"></i>
+                    ابحث في المنزل السوري
+                </h4>
+                <button type="button" id="sh-quick-search-close" class="w-8 h-8 rounded-full bg-white border border-[#E6E0D8] text-[#6E6561] hover:text-[#231F20] flex items-center justify-center cursor-pointer" aria-label="إغلاق البحث">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-4">
+                <form method="GET" action="shop.php" class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <input id="sh-quick-search-input" type="search" name="search"
+                               placeholder="دوّر على مشللة، زيت عفرين، بن الحموي..."
+                               value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>"
+                               autocomplete="off"
+                               class="w-full bg-[#F7F5F2] border border-[#E6E0D8] focus:border-[#231F20] focus:bg-white rounded-full py-3 pr-10 pl-4 text-sm text-[#231F20] outline-none transition">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E6561] text-xs pointer-events-none"></i>
+                    </div>
+                    <button type="submit" class="shrink-0 h-[44px] px-5 rounded-full bg-[#B92B2F] hover:bg-[#982025] text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer">
+                        بحث
+                    </button>
+                </form>
+                <div>
+                    <p class="text-[11px] font-bold text-[#6E6561] mb-2">أكثر ما يبحث عنه العملاء:</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <?php foreach(['مشللة', 'مسنرة', 'حلوم', 'قشقوان', 'لبنة', 'زيت عفرين', 'بن الحموي', 'زعتر', 'زيتون', 'معلبات'] as $qChip): ?>
+                            <a href="shop.php?search=<?php echo urlencode($qChip); ?>" class="px-3 py-1.5 rounded-full bg-[#F5F2EE] hover:bg-[#231F20] hover:text-white border border-[#E6E0D8] text-[#231F20] text-xs font-semibold transition">
+                                <?php echo htmlspecialchars($qChip); ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= مودال مساعدة التثبيت (للمتصفحات بدون Prompt تلقائي) ================= -->
     <div id="sh-install-guide-modal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-[100000] hidden items-center justify-center p-4" dir="rtl">
         <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#E6E0D8]">
@@ -665,10 +720,61 @@ if (!defined('SH_ASSET_VER')) {
                 }
             });
 
+            // Quick Search Modal controller (for mobile bottom dock Search button)
+            const qsModal = document.getElementById('sh-quick-search-modal');
+            const qsInput = document.getElementById('sh-quick-search-input');
+            const qsClose = document.getElementById('sh-quick-search-close');
+            const openQuickSearch = () => {
+                if (!qsModal) return;
+                qsModal.classList.remove('hidden');
+                qsModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                const dockSearch = document.getElementById('sh-dock-search-btn');
+                if (dockSearch) dockSearch.classList.add('sh-dock-active');
+                setTimeout(() => {
+                    if (qsInput) {
+                        qsInput.focus();
+                        const len = qsInput.value.length;
+                        try { qsInput.setSelectionRange(len, len); } catch (e) {}
+                    }
+                }, 60);
+            };
+            const closeQuickSearch = () => {
+                if (!qsModal) return;
+                qsModal.classList.add('hidden');
+                qsModal.classList.remove('flex');
+                document.body.style.overflow = '';
+                const dockSearch = document.getElementById('sh-dock-search-btn');
+                if (dockSearch) dockSearch.classList.remove('sh-dock-active');
+            };
+            window.openSyrianQuickSearch = openQuickSearch;
+            if (qsClose) qsClose.addEventListener('click', closeQuickSearch);
+            if (qsModal) {
+                qsModal.addEventListener('click', (e) => {
+                    if (e.target === qsModal) closeQuickSearch();
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && qsModal && !qsModal.classList.contains('hidden')) {
+                    closeQuickSearch();
+                }
+            });
+
             // Upgrade legacy attached mobile bottom navigation bar into Detached Floating Pill Dock
+            // Replace the duplicate bottom Cart button with a thumb-friendly Search button (top header keeps Cart + live badge)
             document.querySelectorAll('div.fixed.bottom-0').forEach(el => {
-                if (el.querySelector('a[href="index.php"]') && el.querySelector('a[href="cart.php"]')) {
+                const cartLink = el.querySelector('a[href="cart.php"]');
+                if (el.querySelector('a[href="index.php"]') && cartLink) {
                     el.classList.add('sh-floating-dock');
+
+                    const searchBtn = document.createElement('button');
+                    searchBtn.type = 'button';
+                    searchBtn.id = 'sh-dock-search-btn';
+                    searchBtn.setAttribute('aria-label', 'بحث عن منتج');
+                    searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i><span>بحث</span>';
+                    searchBtn.addEventListener('click', openQuickSearch);
+                    cartLink.replaceWith(searchBtn);
+
                     // Mark active link cleanly
                     const cur = location.pathname.split('/').pop() || 'index.php';
                     el.querySelectorAll('a').forEach(a => {
